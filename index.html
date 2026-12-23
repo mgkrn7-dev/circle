@@ -1189,7 +1189,7 @@ function updateTensionHum(remSec) {
   } catch (e) {}
 }
 
-// 2. ضربة التعادل الكهربائية الحادة (مطابقة للثانية 00:44 في الفيديو)
+// 2. ضربة التعادل الكهربائية الحادة
 function playTieHornSound() {
   try {
     unlockAudio();
@@ -1240,7 +1240,7 @@ function playTieHornSound() {
   } catch (e) {}
 }
 
-// 3. رنة الإنذار المتكررة "تنين.. تنين.. تنين.." (ثابتة ومنتظمة من الثانية 40 إلى 0)
+// 3. رنة الإنذار السينمائية الغامضة "تنين.. تنين.." (أسرع شوي مع صدى عميق)
 function playTeeneenLoop() {
   try {
     unlockAudio();
@@ -1250,35 +1250,44 @@ function playTeeneenLoop() {
     function firePing(startTime, freq, dur, vol) {
       const osc1 = audioCtx.createOscillator();
       const osc2 = audioCtx.createOscillator();
+      const subOsc = audioCtx.createOscillator();
       const filter = audioCtx.createBiquadFilter();
       const gain = audioCtx.createGain();
 
       osc1.type = 'sawtooth';
       osc2.type = 'triangle';
+      subOsc.type = 'sine';
+
       osc1.frequency.setValueAtTime(freq, startTime);
       osc2.frequency.setValueAtTime(freq * 1.5, startTime);
+      subOsc.frequency.setValueAtTime(freq * 0.5, startTime);
 
       filter.type = 'bandpass';
-      filter.Q.setValueAtTime(4.2, startTime);
-      filter.frequency.setValueAtTime(freq * 2.2, startTime);
+      filter.Q.setValueAtTime(3.2, startTime);
+      filter.frequency.setValueAtTime(freq * 1.9, startTime);
 
       gain.gain.setValueAtTime(0.001, startTime);
-      gain.gain.linearRampToValueAtTime(vol, startTime + 0.015);
+      gain.gain.linearRampToValueAtTime(vol, startTime + 0.02);
       gain.gain.exponentialRampToValueAtTime(0.001, startTime + dur);
 
       osc1.connect(filter);
       osc2.connect(filter);
+      subOsc.connect(gain);
       filter.connect(gain);
       gain.connect(audioCtx.destination);
 
       osc1.start(startTime);
       osc2.start(startTime);
-      osc1.stop(startTime + dur + 0.02);
-      osc2.stop(startTime + dur + 0.02);
+      subOsc.start(startTime);
+
+      osc1.stop(startTime + dur + 0.03);
+      osc2.stop(startTime + dur + 0.03);
+      subOsc.stop(startTime + dur + 0.03);
     }
 
-    firePing(now, 185.0, 0.24, 0.30);
-    firePing(now + 0.28, 185.0, 0.32, 0.26);
+    firePing(now, 178.0, 0.24, 0.30);
+    firePing(now + 0.22, 178.0, 0.30, 0.26);
+    firePing(now + 0.46, 178.0, 0.34, 0.09);
   } catch (e) {}
 }
 
@@ -1344,7 +1353,6 @@ function updateMagneticBuildUp(remSec, remMs) {
       magNodes.filter.frequency.setTargetAtTime(260 + (curve * 2800), now, 0.03);
       magNodes.mainGain.gain.setTargetAtTime(0.08 + (curve * 0.48), now, 0.03);
     } else {
-      // سكتة خاطفة (180ms) قبل ضربة الصاعقة تماماً مثل الثانية 00:59 في المقطع
       stopMagneticBuildUp();
     }
   } catch (e) {}
@@ -1813,23 +1821,28 @@ function startBotAmbientChatter() {
   if (botChatterInterval) clearInterval(botChatterInterval);
   botChatterInterval = setInterval(() => {
     if (!isBotPractice || !roomData) return;
-    if (roomData.status !== 'voting' && roomData.status !== 'tiebreak') return;
+    if (roomData.status === 'game_over' || roomData.status === 'lobby') return;
 
     const aliveBots = getSortedPlayers(roomData).filter(p => p.alive && p.isBot);
-    if (aliveBots.length < 2) return;
+    if (aliveBots.length === 0) return;
 
     const speaker = aliveBots[Math.floor(Math.random() * aliveBots.length)];
-    const other = aliveBots.filter(b => b.id !== speaker.id)[Math.floor(Math.random() * (aliveBots.length - 1))];
+    const otherBots = aliveBots.filter(b => b.id !== speaker.id);
+    const other = otherBots.length > 0 ? otherBots[Math.floor(Math.random() * otherBots.length)] : null;
 
     const lines = [
-      `انتبهوا يا شباب، لا نستعجل بالتصويت خلنا نتشاور أول عشان ما نطير الكبار!`,
-      `يا ${other.name} أحس مبلغك صغير وما بتخسرنا شي لو طلعت، اعترف؟`,
-      `أفضل شي الحين نشيل أصحاب الأرقام الطايحة ونخلي الصندوق صامد.`,
-      `يا ${myName} وش رايك في ${other.name}؟ تحس رقمه عالي ولا قليل؟`,
-      `والله السالفة تخوف، لو انصعق واحد مبلغه كبير بنطلع كلنا بفتات.`
+      `لا تستعجلون يا شباب، خلنا نتشاور قبل ما يقفل الوقت!`,
+      `يا ${myName} وش رايك بالوضع؟ تحس في أحد يمثل علينا؟`,
+      `أهم شي لا يطير واحد مبلغه كبير من الصندوق.`,
+      `والله الجولة ذي مشدودة، كل واحد يخبي رقمه.`
     ];
+    if (other) {
+      lines.push(`يا ${other.name} أنت ساكت ليه؟ لا يكون مبلغك قليل؟`);
+      lines.push(`أنا مرتاح شوي لـ ${other.name}، بس عيني على البقية.`);
+    }
+
     addChatMessage(speaker.name, lines[Math.floor(Math.random() * lines.length)], 'other', speaker.id);
-  }, 5500);
+  }, 4500);
 }
 
 // ======================= 1. طور التدريب ضد الكمبيوتر =======================
@@ -2575,7 +2588,7 @@ function localTimerTick() {
 
     if (remMs > 0 && remSec <= 40 && now >= nextPulseAt) {
       playTeeneenLoop();
-      nextPulseAt = now + 2000;
+      nextPulseAt = now + 1350;
     }
 
     if (remSec > 0 && remSec <= 5) {
