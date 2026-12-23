@@ -1010,21 +1010,21 @@
       <li>يبدأ الصندوق بمبلغ يحدده المضيف (<b>50,000</b> أو <b>100,000</b> أو <b>150,000 ريال</b>) ويُوزع سراً بأرقام عشوائية فريدة على جميع اللاعبين.</li>
       <li>الهدف هو الحفاظ على أكبر مبلغ في الصندوق! إذا أُقصي أصحاب المبالغ الكبيرة يقل الصندوق على الجميع.</li>
       <li>في كل دور (<b>دقيقتان</b>) يضغط كل لاعب على دائرة اللاعب الذي يريد إقصاءه، ويُقفل تصويته سراً (يومض باللون الأحمر له هو فقط).</li>
-      <li>إذا حدث <b>تعادل</b>، يُسمع صوت التعادل وتُفتح جولة حسم (<b>20 ثانية</b>) بين المتعادلين فقط؛ وإذا استمر التعادل يُصعق أحدهم عشوائياً.</li>
+      <li>إذا حدث <b>تعادل</b>، يُسمع صوت التعادل وتُفتح جولة حسم (<b>20 ثانية</b>) بين المتعادلين فقط؛ <b>وإذا استمر التعادل بعد التصويت يُصعق ويُقصى جميع المتعادلين معاً!</b></li>
       <li>عند بقاء <b>آخر لاعبين</b>، يختاران سراً بين <b>🤝 تقاسم</b> (تنطفئ الدائرة ويتقاسمان المتبقي) أو <b>🗡️ غدر</b> (يُصعق المخدوع ويأخذ الغادر كامل الصندوق).</li>
     </ol>
     <button class="btn btn-red" style="margin-bottom:0;" onclick="closeRules()">فهمت القواعد</button>
   </div>
 </div>
 
-<!-- نافذة كشف الضحية بعد البرق -->
+<!-- نافذة كشف الضحية / الضحايا بعد البرق -->
 <div id="victimModal" class="modal-backdrop hidden">
   <div class="modal-box victim-card">
     <div style="font-size:2.4rem;">⚡</div>
-    <h2 style="margin:6px 0; color:var(--red-bright);">تم صعق اللاعب</h2>
-    <div id="victimNameText" style="font-size:1.6rem; font-weight:900; margin:8px 0;">---</div>
+    <h2 id="victimTitleText" style="margin:6px 0; color:var(--red-bright);">تم صعق اللاعب</h2>
+    <div id="victimNameText" style="font-size:1.5rem; font-weight:900; margin:8px 0;">---</div>
     <div style="background:rgba(225,29,72,0.14); border:1px solid rgba(225,29,72,0.4); border-radius:14px; padding:12px; margin:12px 0;">
-      <div style="font-size:0.84rem; color:#fda4af;">قيمته الأساسية التي انخصمت من الصندوق:</div>
+      <div style="font-size:0.84rem; color:#fda4af;">القيمة التي انخصمت من الصندوق:</div>
       <div id="victimDeductionText" style="font-size:1.5rem; font-weight:900; color:#fff; margin-top:4px;">-0</div>
     </div>
     <div id="remainingPotText" style="font-size:0.95rem; color:var(--gold); font-weight:800;">المتبقي في الصندوق: 0</div>
@@ -1107,10 +1107,10 @@ let pollInterval = null;
 let uiTickInterval = null;
 let botChatterInterval = null;
 let lastRenderedChatCount = 0;
-let activeShockTargetId = '';
+let activeShockTargetIds = [];
 let delayModalUntil = 0;
 
-// ==================== محرك الصوتيات السينمائي ====================
+// ==================== محرك الصوتيات السينمائي المطابق لـ video_1.mp4 ====================
 let audioCtx = null;
 let humOsc1 = null;
 let humOsc2 = null;
@@ -1147,7 +1147,7 @@ function unlockAudio() {
   } catch (e) {}
 }
 
-// 1. طنين التوتر السينمائي العميق (00:00 -> 00:36)
+// 1. طنين التوتر السينمائي العميق الخافت في الخلفية (00:00 -> 00:35)
 function startTensionHum() {
   try {
     unlockAudio();
@@ -1165,9 +1165,9 @@ function startTensionHum() {
     humOsc2.frequency.setValueAtTime(96.5, audioCtx.currentTime);
 
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(125, audioCtx.currentTime);
+    filter.frequency.setValueAtTime(118, audioCtx.currentTime);
 
-    humGain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+    humGain.gain.setValueAtTime(0.055, audioCtx.currentTime);
 
     humOsc1.connect(filter);
     humOsc2.connect(filter);
@@ -1183,19 +1183,18 @@ function startTensionHum() {
 function updateTensionHum(remSec) {
   try {
     if (!humRunning || !audioCtx || !humGain || !humOsc1) return;
-    const targetGain = (remSec <= 40 && remSec > 0) ? 0.095 : 0.055;
+    const targetGain = (remSec <= 40 && remSec > 0) ? 0.08 : 0.05;
     humGain.gain.setTargetAtTime(targetGain, audioCtx.currentTime, 0.25);
-    humOsc1.frequency.setTargetAtTime(48, audioCtx.currentTime, 0.25);
   } catch (e) {}
 }
 
-// 2. ضربة التعادل الكهربائية الحادة
+// 2. صفارة التعادل الكهربائية الحادة (مطابقة للثانية 00:43 - 00:45)
 function playTieHornSound() {
   try {
     unlockAudio();
     if (!audioCtx) return;
     const now = audioCtx.currentTime;
-    const duration = 1.45;
+    const duration = 1.4;
 
     const osc1 = audioCtx.createOscillator();
     const osc2 = audioCtx.createOscillator();
@@ -1205,29 +1204,29 @@ function playTieHornSound() {
 
     osc1.type = 'sawtooth';
     osc2.type = 'square';
-    osc3.type = 'sine';
+    osc3.type = 'sawtooth';
 
-    osc1.frequency.setValueAtTime(108, now);
-    osc1.frequency.exponentialRampToValueAtTime(68, now + duration);
+    osc1.frequency.setValueAtTime(142, now);
+    osc1.frequency.exponentialRampToValueAtTime(118, now + duration);
 
-    osc2.frequency.setValueAtTime(109.2, now);
-    osc2.frequency.exponentialRampToValueAtTime(68.8, now + duration);
+    osc2.frequency.setValueAtTime(144.5, now);
+    osc2.frequency.exponentialRampToValueAtTime(120, now + duration);
 
-    osc3.frequency.setValueAtTime(54, now);
-    osc3.frequency.exponentialRampToValueAtTime(34, now + duration);
+    osc3.frequency.setValueAtTime(284, now);
+    osc3.frequency.exponentialRampToValueAtTime(236, now + duration);
 
-    filter.type = 'lowpass';
-    filter.Q.setValueAtTime(3.0, now);
-    filter.frequency.setValueAtTime(1100, now);
-    filter.frequency.exponentialRampToValueAtTime(120, now + duration);
+    filter.type = 'bandpass';
+    filter.Q.setValueAtTime(2.6, now);
+    filter.frequency.setValueAtTime(950, now);
+    filter.frequency.exponentialRampToValueAtTime(420, now + duration);
 
     gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.62, now + 0.025);
+    gain.gain.linearRampToValueAtTime(0.55, now + 0.02);
     gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
     osc1.connect(filter);
     osc2.connect(filter);
-    osc3.connect(gain);
+    osc3.connect(filter);
     filter.connect(gain);
     gain.connect(audioCtx.destination);
 
@@ -1240,55 +1239,48 @@ function playTieHornSound() {
   } catch (e) {}
 }
 
-// 3. نبضة الـ 40 ثانية السينمائية العميقة (مطابقة لمقطع video_1.mp4 بدون أي أصوات حادة)
+// 3. نبضة الـ 40 ثانية الإلكترونية العالية والغامضة (مطابقة تماماً لـ 00:46 - 00:58 بدون طبول)
 function playTeeneenLoop() {
   try {
     unlockAudio();
     if (!audioCtx) return;
     const now = audioCtx.currentTime;
 
-    function fireCinemaPulse(startTime, vol, dur) {
-      // باس عميق يعطي هيبة وتوتر مثل أفلام الإثارة
-      const sub = audioCtx.createOscillator();
-      const subGain = audioCtx.createGain();
-      sub.type = 'sine';
-      sub.frequency.setValueAtTime(62, startTime);
-      sub.frequency.exponentialRampToValueAtTime(38, startTime + dur);
-
-      subGain.gain.setValueAtTime(0.001, startTime);
-      subGain.gain.linearRampToValueAtTime(vol, startTime + 0.035);
-      subGain.gain.exponentialRampToValueAtTime(0.001, startTime + dur);
-
-      sub.connect(subGain);
-      subGain.connect(audioCtx.destination);
-      sub.start(startTime);
-      sub.stop(startTime + dur + 0.05);
-
-      // طبقة همس معدني خفيف مفلتر للعمق السينمائي
-      const tex = audioCtx.createOscillator();
+    function fireThrillerPing(startTime, freq, dur, vol) {
+      const osc1 = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
       const filter = audioCtx.createBiquadFilter();
-      const texGain = audioCtx.createGain();
-      tex.type = 'triangle';
-      tex.frequency.setValueAtTime(124, startTime);
-      tex.frequency.exponentialRampToValueAtTime(86, startTime + dur);
+      const gain = audioCtx.createGain();
+
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(freq, startTime);
+
+      osc2.type = 'triangle';
+      osc2.frequency.setValueAtTime(freq * 2.0, startTime);
 
       filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(220, startTime);
-      filter.Q.setValueAtTime(2.0, startTime);
+      filter.frequency.setValueAtTime(freq * 2.6, startTime);
+      filter.Q.setValueAtTime(3.2, startTime);
 
-      texGain.gain.setValueAtTime(0.001, startTime);
-      texGain.gain.linearRampToValueAtTime(vol * 0.28, startTime + 0.03);
-      texGain.gain.exponentialRampToValueAtTime(0.001, startTime + dur * 0.9);
+      gain.gain.setValueAtTime(0.001, startTime);
+      gain.gain.linearRampToValueAtTime(vol, startTime + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + dur);
 
-      tex.connect(filter);
-      filter.connect(texGain);
-      texGain.connect(audioCtx.destination);
-      tex.start(startTime);
-      tex.stop(startTime + dur + 0.05);
+      osc1.connect(filter);
+      osc2.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc1.start(startTime);
+      osc2.start(startTime);
+      osc1.stop(startTime + dur + 0.04);
+      osc2.stop(startTime + dur + 0.04);
     }
 
-    fireCinemaPulse(now, 0.52, 0.55);
-    fireCinemaPulse(now + 0.36, 0.20, 0.45);
+    // رنة سونار/إثارة سريعة ونظيفة (تن.. تن..) متبوعة بصدى خافت
+    fireThrillerPing(now, 880.0, 0.22, 0.20);
+    fireThrillerPing(now + 0.26, 880.0, 0.28, 0.14);
+    fireThrillerPing(now + 0.54, 880.0, 0.30, 0.05);
   } catch (e) {}
 }
 
@@ -1507,9 +1499,13 @@ function generateSingleBoltPath(x1, y1, x2, y2) {
   return pts;
 }
 
-function triggerVisualLightning(targetPlayerId) {
+// يدعم صعق لاعب واحد أو عدة لاعبين متعادلين في نفس اللحظة!
+function triggerVisualLightning(targetPlayerIds) {
+  const ids = Array.isArray(targetPlayerIds) ? targetPlayerIds.filter(Boolean) : [targetPlayerIds].filter(Boolean);
+  if (ids.length === 0) return;
+
   playLightningSound();
-  activeShockTargetId = targetPlayerId;
+  activeShockTargetIds = ids;
   delayModalUntil = Date.now() + 1100;
 
   document.getElementById('redVignette').classList.remove('active', 'critical');
@@ -1520,58 +1516,67 @@ function triggerVisualLightning(targetPlayerId) {
     flash.style.opacity = '0.82';
     setTimeout(() => { flash.style.opacity = '0'; }, 160);
 
-    const targetNode = document.getElementById('node_' + targetPlayerId);
-    if (targetNode) targetNode.classList.add('electrocuted');
+    ids.forEach(id => {
+      const tn = document.getElementById('node_' + id);
+      if (tn) tn.classList.add('electrocuted');
+    });
 
     const canvas = document.getElementById('lightningCanvas');
     const ctx = canvas.getContext('2d');
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     const arenaEl = document.getElementById('arenaWrap');
-    if (!targetNode || !arenaEl) return;
+    if (!arenaEl) return;
 
     const aRect = arenaEl.getBoundingClientRect();
-    const tRect = targetNode.getBoundingClientRect();
-
     const startX = canvas.width / 2;
     const startY = canvas.height / 2;
-    const endX = ((tRect.left + tRect.width / 2 - aRect.left) / aRect.width) * canvas.width;
-    const endY = ((tRect.top + tRect.height / 2 - aRect.top) / aRect.height) * canvas.height;
 
     let frames = 0;
     const boltInterval = setInterval(() => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       if (frames > 9) {
         clearInterval(boltInterval);
-        activeShockTargetId = '';
-        if (targetNode) targetNode.classList.remove('electrocuted');
+        activeShockTargetIds = [];
+        ids.forEach(id => {
+          const tn = document.getElementById('node_' + id);
+          if (tn) tn.classList.remove('electrocuted');
+        });
         return;
       }
 
-      const pts = generateSingleBoltPath(startX, startY, endX, endY);
-      const trace = () => {
-        ctx.beginPath();
-        ctx.moveTo(pts[0].x, pts[0].y);
-        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
-        ctx.stroke();
-      };
+      ids.forEach(id => {
+        const targetNode = document.getElementById('node_' + id);
+        if (!targetNode) return;
+        const tRect = targetNode.getBoundingClientRect();
+        const endX = ((tRect.left + tRect.width / 2 - aRect.left) / aRect.width) * canvas.width;
+        const endY = ((tRect.top + tRect.height / 2 - aRect.top) / aRect.height) * canvas.height;
 
-      ctx.save();
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
+        const pts = generateSingleBoltPath(startX, startY, endX, endY);
+        const trace = () => {
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+          ctx.stroke();
+        };
 
-      ctx.strokeStyle = 'rgba(255, 23, 68, 0.7)';
-      ctx.shadowColor = '#ff1744';
-      ctx.shadowBlur = 22;
-      ctx.lineWidth = 8;
-      trace();
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
 
-      ctx.strokeStyle = '#ffffff';
-      ctx.shadowColor = '#ffffff';
-      ctx.shadowBlur = 6;
-      ctx.lineWidth = 2.6;
-      trace();
-      ctx.restore();
+        ctx.strokeStyle = 'rgba(255, 23, 68, 0.7)';
+        ctx.shadowColor = '#ff1744';
+        ctx.shadowBlur = 22;
+        ctx.lineWidth = 8;
+        trace();
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.shadowColor = '#ffffff';
+        ctx.shadowBlur = 6;
+        ctx.lineWidth = 2.6;
+        trace();
+        ctx.restore();
+      });
 
       frames++;
     }, 55);
@@ -1980,7 +1985,9 @@ async function botLoopTick() {
       } else if (alivePlayers.length <= 1) {
         stopAllTensionAudio();
         roomData.status = 'game_over';
-        roomData.roundSummary = 'انتهت الجولة التدريبية!';
+        roomData.roundSummary = alivePlayers.length === 1
+          ? `انتهت الجولة! الناجي الوحيد: ${alivePlayers[0].name}`
+          : 'انتهت الجولة! تم إقصاء جميع اللاعبين المتبقين في التعادل!';
       } else {
         roomData.status = 'voting';
         roomData.tiedIds = [];
@@ -2017,6 +2024,7 @@ function resolveBotVoting(alivePlayers) {
   Object.values(counts).forEach(v => { if (v > maxVotes) maxVotes = v; });
   const top = candidates.filter(c => counts[c.id] === maxVotes);
 
+  // تعادل أول → فتح جولة حسم 20 ثانية
   if (top.length > 1 && roomData.status === 'voting') {
     stopMagneticBuildUp();
     playTieHornSound();
@@ -2028,33 +2036,44 @@ function resolveBotVoting(alivePlayers) {
     nextHeartbeatAt = 0;
     nextPulseAt = Date.now() + 650;
     getSortedPlayers(roomData).forEach(p => { p.voteTarget = ''; });
-    addChatMessage('النظام', `⚖️ تعادل بين (${top.map(t => t.name).join(' و ')})! جولة حسم 20 ثانية!`, 'system');
+    addChatMessage('النظام', `⚖️ تعادل بين (${top.map(t => t.name).join(' و ')})! جولة حسم 20 ثانية — وإذا استمر التعادل يطلعون كلهم!`, 'system');
     scheduleBotVotes();
     return;
   }
 
-  const victim = top[Math.floor(Math.random() * top.length)];
-  roomData.pot = Math.max(0, roomData.pot - victim.secretVal);
+  // بعد جولة الحسم (أو فائز واحد بالأصوات): إقصاء كل اللاعبين في `top` معاً!
+  const victims = top;
+  const totalDeducted = victims.reduce((sum, v) => sum + (v.secretVal || 0), 0);
+  roomData.pot = Math.max(0, roomData.pot - totalDeducted);
   getSortedPlayers(roomData).forEach(p => { p.voteTarget = ''; });
+
+  const victimIds = victims.map(v => v.id);
+  const victimNamesStr = victims.map(v => v.name).join(' و ');
 
   roomData.status = 'victim_reveal';
   roomData.phaseEndTime = Date.now() + 4500;
   roomData.lastEvent = {
     id: 'ev_' + Date.now(),
-    targetId: victim.id,
-    victimName: victim.name,
-    deducted: victim.secretVal,
+    targetIds: victimIds,
+    targetId: victimIds[0],
+    victimName: victimNamesStr,
+    victimCount: victims.length,
+    deducted: totalDeducted,
     remainingPot: roomData.pot
   };
 
-  triggerVisualLightning(victim.id);
+  triggerVisualLightning(victimIds);
 
   setTimeout(() => {
-    if (roomData && roomData.players[victim.id]) {
-      roomData.players[victim.id].alive = false;
-      addChatMessage('النظام', `⚡ صُعق (${victim.name})! انخصم مبلغه (${victim.secretVal.toLocaleString()} ريال) من الصندوق.`, 'system');
-      renderAll();
-    }
+    if (!roomData) return;
+    victims.forEach(v => {
+      if (roomData.players[v.id]) roomData.players[v.id].alive = false;
+    });
+    const msg = victims.length > 1
+      ? `⚡ استمر التعادل! صُعق جميع المتعادلين (${victimNamesStr}) وانخصم إجمالي مبالغهم (${totalDeducted.toLocaleString()} ريال) من الصندوق.`
+      : `⚡ صُعق (${victimNamesStr})! انخصم مبلغه (${totalDeducted.toLocaleString()} ريال) من الصندوق.`;
+    addChatMessage('النظام', msg, 'system');
+    renderAll();
   }, 1150);
 }
 
@@ -2080,7 +2099,7 @@ function resolveBotShowdown(p1, p2) {
     const stealer = c1 === 'steal' ? p1 : p2;
     const betrayed = c1 === 'share' ? p1 : p2;
     stealer.totalEarnings += pot;
-    triggerVisualLightning(betrayed.id);
+    triggerVisualLightning([betrayed.id]);
     setTimeout(() => {
       betrayed.alive = false;
       roomData.status = 'game_over';
@@ -2090,7 +2109,7 @@ function resolveBotShowdown(p1, p2) {
     return;
   }
 
-  triggerVisualLightning(p1.id);
+  triggerVisualLightning([p1.id, p2.id]);
   setTimeout(() => {
     p1.alive = false;
     p2.alive = false;
@@ -2346,8 +2365,9 @@ async function syncOnlineRoomState() {
 
     if (roomData.lastEvent && roomData.lastEvent.id !== lastProcessedEventId) {
       lastProcessedEventId = roomData.lastEvent.id;
-      if (roomData.lastEvent.targetId) {
-        triggerVisualLightning(roomData.lastEvent.targetId);
+      const targets = roomData.lastEvent.targetIds || (roomData.lastEvent.targetId ? [roomData.lastEvent.targetId] : []);
+      if (targets.length > 0) {
+        triggerVisualLightning(targets);
       }
     }
 
@@ -2382,7 +2402,8 @@ async function hostCheckOnlineTransitions() {
         players.forEach(p => { resetChoices[p.id] = { ...p, voteTarget: '', showdownChoice: '' }; });
         await fbPatch(`rooms/${currentRoomCode}`, { status: 'showdown', players: resetChoices });
       } else if (alivePlayers.length <= 1) {
-        await finishOnlineRound(alivePlayers[0] ? [alivePlayers[0]] : [], 'آخر ناجٍ في الدائرة');
+        const msg = alivePlayers[0] ? `آخر ناجٍ في الدائرة: ${alivePlayers[0].name}` : 'تم إقصاء جميع اللاعبين المتبقين في التعادل!';
+        await finishOnlineRound(alivePlayers[0] ? [alivePlayers[0]] : [], msg);
       } else {
         const resetVotes = {};
         players.forEach(p => { resetVotes[p.id] = { ...p, voteTarget: '' }; });
@@ -2425,6 +2446,7 @@ async function resolveOnlineVoting(alivePlayers) {
   Object.values(counts).forEach(v => { if (v > maxVotes) maxVotes = v; });
   const top = candidates.filter(c => counts[c.id] === maxVotes);
 
+  // تعادل أول → فتح جولة حسم 20 ثانية
   if (top.length > 1 && roomData.status === 'voting') {
     const resetVotes = {};
     getSortedPlayers(roomData).forEach(p => { resetVotes[p.id] = { ...p, voteTarget: '' }; });
@@ -2437,13 +2459,18 @@ async function resolveOnlineVoting(alivePlayers) {
     return;
   }
 
-  const victim = top[Math.floor(Math.random() * top.length)];
-  const newPot = Math.max(0, roomData.pot - victim.secretVal);
+  // بعد جولة الحسم (أو لاعب واحد بالأغلبية): إقصاء كل اللاعبين في `top` معاً!
+  const victims = top;
+  const victimIds = victims.map(v => v.id);
+  const victimNamesStr = victims.map(v => v.name).join(' و ');
+  const totalDeducted = victims.reduce((sum, v) => sum + (v.secretVal || 0), 0);
+  const newPot = Math.max(0, roomData.pot - totalDeducted);
+
   const updatedPlayers = {};
   getSortedPlayers(roomData).forEach(p => {
     updatedPlayers[p.id] = {
       ...p,
-      alive: p.id === victim.id ? false : p.alive,
+      alive: victimIds.includes(p.id) ? false : p.alive,
       voteTarget: ''
     };
   });
@@ -2454,9 +2481,11 @@ async function resolveOnlineVoting(alivePlayers) {
     phaseEndTime: Date.now() + 4500,
     lastEvent: {
       id: 'ev_' + Date.now(),
-      targetId: victim.id,
-      victimName: victim.name,
-      deducted: victim.secretVal,
+      targetIds: victimIds,
+      targetId: victimIds[0],
+      victimName: victimNamesStr,
+      victimCount: victims.length,
+      deducted: totalDeducted,
       remainingPot: newPot
     },
     players: updatedPlayers
@@ -2492,6 +2521,7 @@ async function resolveOnlineShowdown(p1, p2) {
       lastEvent: {
         id: 'ev_' + Date.now(),
         type: 'betrayal',
+        targetIds: [betrayed.id],
         targetId: betrayed.id
       }
     });
@@ -2505,7 +2535,7 @@ async function resolveOnlineShowdown(p1, p2) {
   updatedPlayers[p2.id].alive = false;
   await fbPatch(`rooms/${currentRoomCode}`, {
     players: updatedPlayers,
-    lastEvent: { id: 'ev_' + Date.now(), type: 'double_steal', targetId: p1.id }
+    lastEvent: { id: 'ev_' + Date.now(), type: 'double_steal', targetIds: [p1.id, p2.id], targetId: p1.id }
   });
   setTimeout(async () => {
     await finishOnlineRound([], `⚡ كلاهما اختار الغدر! صُعق الاثنان وضاع الصندوق بالكامل!`);
@@ -2732,10 +2762,10 @@ function renderAll() {
     const tiedNames = (roomData.tiedIds || []).map(id => roomData.players[id]?.name).join(' و ');
     if (me && me.alive && me.voteTarget) {
       lockStrip.textContent = 'تم قفل تصويتك في التعادل 🔒';
-      instrPill.textContent = 'الوميض الأحمر يظهر لك أنت فقط حتى نهاية الـ 20 ثانية';
+      instrPill.textContent = 'إذا استمر التعادل يطلع جميع المتعادلين معاً!';
     } else {
-      lockStrip.textContent = `⚖️ تعادل! جولة حسم 20 ثانية بين: ${tiedNames}`;
-      instrPill.textContent = `صوّت خلال 20 ثانية بين المتعادلين فقط (${tiedNames})`;
+      lockStrip.textContent = `⚖️ تعادل! حسم 20 ثانية بين: ${tiedNames}`;
+      instrPill.textContent = `صوّت خلال 20 ثانية — إذا استمر التعادل يُقصى الجميع!`;
     }
   }
 
@@ -2755,7 +2785,7 @@ function renderAll() {
     node.className = 'player-node';
     if (p.id === myId) node.classList.add('is-me');
     if (!p.alive) node.classList.add('dead');
-    if (p.id === activeShockTargetId) node.classList.add('electrocuted');
+    if (activeShockTargetIds.includes(p.id)) node.classList.add('electrocuted');
 
     const isMyVoteTarget = Boolean(me && me.voteTarget === p.id && (roomData.status === 'voting' || roomData.status === 'tiebreak'));
     if (isMyVoteTarget) node.classList.add('voted-target');
@@ -2793,6 +2823,10 @@ function renderAll() {
 
   const victimModal = document.getElementById('victimModal');
   if (roomData.status === 'victim_reveal' && roomData.lastEvent && Date.now() >= delayModalUntil) {
+    const isMulti = (roomData.lastEvent.victimCount || 1) > 1;
+    document.getElementById('victimTitleText').textContent = isMulti
+      ? 'تم صعق جميع المتعادلين!'
+      : 'تم صعق اللاعب';
     document.getElementById('victimNameText').textContent = roomData.lastEvent.victimName;
     document.getElementById('victimDeductionText').textContent = `-${Number(roomData.lastEvent.deducted).toLocaleString()} ريال`;
     document.getElementById('remainingPotText').textContent = `المتبقي في الصندوق: ${Number(roomData.lastEvent.remainingPot).toLocaleString()} ريال`;
