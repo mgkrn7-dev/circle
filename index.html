@@ -1147,7 +1147,7 @@ function unlockAudio() {
   } catch (e) {}
 }
 
-// 1. طنين التوتر العميق (00:00 -> 00:36)
+// 1. طنين التوتر السينمائي العميق (00:00 -> 00:36)
 function startTensionHum() {
   try {
     unlockAudio();
@@ -1240,58 +1240,59 @@ function playTieHornSound() {
   } catch (e) {}
 }
 
-// 3. رنة الإنذار السينمائية الغامضة "تنين.. تنين.." (أسرع شوي مع صدى عميق)
+// 3. نبضة الـ 40 ثانية السينمائية العميقة (مطابقة لمقطع video_1.mp4 بدون أي أصوات حادة)
 function playTeeneenLoop() {
   try {
     unlockAudio();
     if (!audioCtx) return;
     const now = audioCtx.currentTime;
 
-    function firePing(startTime, freq, dur, vol) {
-      const osc1 = audioCtx.createOscillator();
-      const osc2 = audioCtx.createOscillator();
-      const subOsc = audioCtx.createOscillator();
+    function fireCinemaPulse(startTime, vol, dur) {
+      // باس عميق يعطي هيبة وتوتر مثل أفلام الإثارة
+      const sub = audioCtx.createOscillator();
+      const subGain = audioCtx.createGain();
+      sub.type = 'sine';
+      sub.frequency.setValueAtTime(62, startTime);
+      sub.frequency.exponentialRampToValueAtTime(38, startTime + dur);
+
+      subGain.gain.setValueAtTime(0.001, startTime);
+      subGain.gain.linearRampToValueAtTime(vol, startTime + 0.035);
+      subGain.gain.exponentialRampToValueAtTime(0.001, startTime + dur);
+
+      sub.connect(subGain);
+      subGain.connect(audioCtx.destination);
+      sub.start(startTime);
+      sub.stop(startTime + dur + 0.05);
+
+      // طبقة همس معدني خفيف مفلتر للعمق السينمائي
+      const tex = audioCtx.createOscillator();
       const filter = audioCtx.createBiquadFilter();
-      const gain = audioCtx.createGain();
+      const texGain = audioCtx.createGain();
+      tex.type = 'triangle';
+      tex.frequency.setValueAtTime(124, startTime);
+      tex.frequency.exponentialRampToValueAtTime(86, startTime + dur);
 
-      osc1.type = 'sawtooth';
-      osc2.type = 'triangle';
-      subOsc.type = 'sine';
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(220, startTime);
+      filter.Q.setValueAtTime(2.0, startTime);
 
-      osc1.frequency.setValueAtTime(freq, startTime);
-      osc2.frequency.setValueAtTime(freq * 1.5, startTime);
-      subOsc.frequency.setValueAtTime(freq * 0.5, startTime);
+      texGain.gain.setValueAtTime(0.001, startTime);
+      texGain.gain.linearRampToValueAtTime(vol * 0.28, startTime + 0.03);
+      texGain.gain.exponentialRampToValueAtTime(0.001, startTime + dur * 0.9);
 
-      filter.type = 'bandpass';
-      filter.Q.setValueAtTime(3.2, startTime);
-      filter.frequency.setValueAtTime(freq * 1.9, startTime);
-
-      gain.gain.setValueAtTime(0.001, startTime);
-      gain.gain.linearRampToValueAtTime(vol, startTime + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, startTime + dur);
-
-      osc1.connect(filter);
-      osc2.connect(filter);
-      subOsc.connect(gain);
-      filter.connect(gain);
-      gain.connect(audioCtx.destination);
-
-      osc1.start(startTime);
-      osc2.start(startTime);
-      subOsc.start(startTime);
-
-      osc1.stop(startTime + dur + 0.03);
-      osc2.stop(startTime + dur + 0.03);
-      subOsc.stop(startTime + dur + 0.03);
+      tex.connect(filter);
+      filter.connect(texGain);
+      texGain.connect(audioCtx.destination);
+      tex.start(startTime);
+      tex.stop(startTime + dur + 0.05);
     }
 
-    firePing(now, 178.0, 0.24, 0.30);
-    firePing(now + 0.22, 178.0, 0.30, 0.26);
-    firePing(now + 0.46, 178.0, 0.34, 0.09);
+    fireCinemaPulse(now, 0.52, 0.55);
+    fireCinemaPulse(now + 0.36, 0.20, 0.45);
   } catch (e) {}
 }
 
-// 4. التموج الكهرومغناطيسي المتجمع في آخر 3.5 ثوانٍ ثم ينقطع فجأة قبل الصعقة
+// 4. التموج الكهرومغناطيسي المتجمع في آخر 3.5 ثوانٍ ثم سكتة خاطفة قبل الصعقة
 function updateMagneticBuildUp(remSec, remMs) {
   try {
     if (!audioCtx) return;
@@ -1798,7 +1799,7 @@ function triggerSmartBotRepliesToUser(userText) {
       ];
       addChatMessage(bot1.name, replies[Math.floor(Math.random() * replies.length)], 'other', bot1.id);
     }
-  }, 900);
+  }, 800);
 
   setTimeout(() => {
     if (!roomData || !isBotPractice) return;
@@ -1814,7 +1815,7 @@ function triggerSmartBotRepliesToUser(userText) {
       ];
       addChatMessage(bot2.name, reactions[Math.floor(Math.random() * reactions.length)], 'other', bot2.id);
     }
-  }, 2400);
+  }, 2200);
 }
 
 function startBotAmbientChatter() {
@@ -1834,15 +1835,17 @@ function startBotAmbientChatter() {
       `لا تستعجلون يا شباب، خلنا نتشاور قبل ما يقفل الوقت!`,
       `يا ${myName} وش رايك بالوضع؟ تحس في أحد يمثل علينا؟`,
       `أهم شي لا يطير واحد مبلغه كبير من الصندوق.`,
-      `والله الجولة ذي مشدودة، كل واحد يخبي رقمه.`
+      `والله الجولة ذي مشدودة، كل واحد يخبي رقمه.`,
+      `يا ${myName} كم تقريباً جاك؟ مو لازم الرقم بالضبط بس طمنا!`
     ];
     if (other) {
       lines.push(`يا ${other.name} أنت ساكت ليه؟ لا يكون مبلغك قليل؟`);
       lines.push(`أنا مرتاح شوي لـ ${other.name}، بس عيني على البقية.`);
+      lines.push(`تتوقعون ${other.name} صادق ولا قاعد يلف ويدور؟`);
     }
 
     addChatMessage(speaker.name, lines[Math.floor(Math.random() * lines.length)], 'other', speaker.id);
-  }, 4500);
+  }, 4200);
 }
 
 // ======================= 1. طور التدريب ضد الكمبيوتر =======================
@@ -2588,7 +2591,7 @@ function localTimerTick() {
 
     if (remMs > 0 && remSec <= 40 && now >= nextPulseAt) {
       playTeeneenLoop();
-      nextPulseAt = now + 1350;
+      nextPulseAt = now + 1150;
     }
 
     if (remSec > 0 && remSec <= 5) {
