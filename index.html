@@ -1212,58 +1212,51 @@ function playTieHornSound() {
   } catch (e) {}
 }
 
-// 2. لحن "تينين .. تئنّين" الثابت من الثانية 40 حتى 0 بدون أي تصاعد
+// 2. رنة واحدة ثابتة: "تنين.. تنين.. تنين.." تتكرر من الثانية 40 حتى 0 بدون أي تصاعد
 function playTeeneenLoop() {
   try {
     unlockAudio();
     if (!audioCtx) return;
     const now = audioCtx.currentTime;
 
-    function playSingleTone(startTime, duration, freq, peakVol) {
-      const osc1 = audioCtx.createOscillator();
-      const osc2 = audioCtx.createOscillator();
-      const filter = audioCtx.createBiquadFilter();
-      const gain = audioCtx.createGain();
+    const osc1 = audioCtx.createOscillator();
+    const osc2 = audioCtx.createOscillator();
+    const filter = audioCtx.createBiquadFilter();
+    const gain = audioCtx.createGain();
 
-      osc1.type = 'triangle';
-      osc2.type = 'sine';
-      osc1.frequency.setValueAtTime(freq, startTime);
-      osc2.frequency.setValueAtTime(freq * 1.004, startTime); // نعومة ورنين خفيف
+    osc1.type = 'sawtooth';
+    osc2.type = 'triangle';
+    osc1.frequency.setValueAtTime(196.0, now);   // G3
+    osc2.frequency.setValueAtTime(392.0, now);   // G4
 
-      filter.type = 'bandpass';
-      filter.Q.setValueAtTime(3.0, startTime);
-      filter.frequency.setValueAtTime(freq * 1.35, startTime);
+    filter.type = 'bandpass';
+    filter.Q.setValueAtTime(3.2, now);
+    filter.frequency.setValueAtTime(520, now);
 
-      gain.gain.setValueAtTime(0.001, startTime);
-      gain.gain.linearRampToValueAtTime(peakVol, startTime + 0.035);
-      gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.28, now + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
 
-      osc1.connect(filter);
-      osc2.connect(filter);
-      filter.connect(gain);
-      gain.connect(audioCtx.destination);
+    osc1.connect(filter);
+    osc2.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
 
-      osc1.start(startTime);
-      osc2.start(startTime);
-      osc1.stop(startTime + duration + 0.03);
-      osc2.stop(startTime + duration + 0.03);
-    }
-
-    // "تينين" (نغمة أولى قصيرة ثم الثانية)
-    playSingleTone(now, 0.24, 246.9, 0.24);        // B3
-    playSingleTone(now + 0.26, 0.36, 220.0, 0.20); // A3
-
-    // "تئنّين" (أعمق قليلاً وممتدة)
-    playSingleTone(now + 0.78, 0.24, 233.1, 0.22); // Bb3
-    playSingleTone(now + 1.04, 0.52, 196.0, 0.24); // G3
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + 0.45);
+    osc2.stop(now + 0.45);
   } catch (e) {}
 }
 
-// 3. صوت التموج الكهرومغناطيسي (يستمر طوال الموسيقى من 40 حتى 0)
+// 3. صوت التموج الكهرومغناطيسي المتجمع في آخر 3.5 ثوانٍ قبل الصعقة
 function updateMagneticBuildUp(remSec, remMs) {
   try {
     if (!audioCtx) return;
-    if (remSec <= 40 && remMs > 0) {
+    const windowMs = 3500;
+    if (remMs > 0 && remMs <= windowMs) {
+      const progress = 1 - (remMs / windowMs); // 0 -> 1
+
       if (!magRunning) {
         const sub = audioCtx.createOscillator();
         const wave1 = audioCtx.createOscillator();
@@ -1282,14 +1275,14 @@ function updateMagneticBuildUp(remSec, remMs) {
         wave2.frequency.setValueAtTime(165.4, audioCtx.currentTime);
 
         lfo.type = 'sine';
-        lfo.frequency.setValueAtTime(4.2, audioCtx.currentTime);
-        lfoGain.gain.setValueAtTime(160, audioCtx.currentTime);
+        lfo.frequency.setValueAtTime(3.5, audioCtx.currentTime);
+        lfoGain.gain.setValueAtTime(150, audioCtx.currentTime);
 
         filter.type = 'bandpass';
-        filter.Q.setValueAtTime(4.2, audioCtx.currentTime);
-        filter.frequency.setValueAtTime(340, audioCtx.currentTime);
+        filter.Q.setValueAtTime(4.5, audioCtx.currentTime);
+        filter.frequency.setValueAtTime(280, audioCtx.currentTime);
 
-        mainGain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        mainGain.gain.setValueAtTime(0.05, audioCtx.currentTime);
 
         lfo.connect(lfoGain);
         lfoGain.connect(filter.frequency);
@@ -1308,9 +1301,15 @@ function updateMagneticBuildUp(remSec, remMs) {
         magNodes = { sub, wave1, wave2, lfo, lfoGain, filter, mainGain };
         magRunning = true;
       }
-      // يبقى ثابتاً بدون تصاعد حتى الصفر
+
       const now = audioCtx.currentTime;
-      magNodes.mainGain.gain.setTargetAtTime(0.11, now, 0.25);
+      const curve = progress * progress;
+      magNodes.sub.frequency.setTargetAtTime(55 + (curve * 110), now, 0.04);
+      magNodes.wave1.frequency.setTargetAtTime(110 + (curve * 420), now, 0.04);
+      magNodes.wave2.frequency.setTargetAtTime(165.4 + (curve * 630), now, 0.04);
+      magNodes.lfo.frequency.setTargetAtTime(3.5 + (progress * 20), now, 0.04);
+      magNodes.filter.frequency.setTargetAtTime(280 + (curve * 2400), now, 0.04);
+      magNodes.mainGain.gain.setTargetAtTime(0.08 + (curve * 0.45), now, 0.04);
     } else {
       stopMagneticBuildUp();
     }
@@ -2511,13 +2510,13 @@ function localTimerTick() {
     centerTimer.textContent = formatted;
 
     updateTensionHum(remSec);
-    // صوت التموج يشتغل مع الموسيقى من الثانية 40 حتى 0 بدون تصاعد
+    // صوت التموج الكهرومغناطيسي يشتغل ويتجمع في آخر 3.5 ثوانٍ قبل الصعقة
     updateMagneticBuildUp(remSec, remMs);
 
-    // موسيقى "تينين.. تئنّين" تتكرر بثبات تام بدون تصاعد من الثانية 40 حتى 0
+    // رنة "تنين.. تنين.. تنين.." الواحدة تتكرر بثبات من 40 ثانية حتى 0
     if (remMs > 0 && remSec <= 40 && now >= nextPulseAt) {
       playTeeneenLoop();
-      nextPulseAt = now + 1650;
+      nextPulseAt = now + 700;
     }
 
     if (remSec > 0 && remSec <= 5) {
@@ -2540,6 +2539,7 @@ function localTimerTick() {
       vignette.classList.remove('active', 'critical');
     }
 
+    // تسريع تكات الساعة
     if (remMs > 0 && now >= nextClockTickAt) {
       let interval = 1000;
       if (remSec <= 5) interval = 185;
@@ -2553,10 +2553,11 @@ function localTimerTick() {
       nextClockTickAt = now + interval;
     }
 
+    // دقات قلب أقوى وأسرع من الثانية 10 حتى 0
     if (remMs > 0 && remSec <= 10 && now >= nextHeartbeatAt) {
       const isCrit = remSec <= 5;
-      playHeartbeat(isCrit ? 1.5 : 1.1);
-      nextHeartbeatAt = now + (isCrit ? 430 : 750);
+      playHeartbeat(isCrit ? 1.85 : 1.35);
+      nextHeartbeatAt = now + (isCrit ? 380 : 650);
     }
   } else {
     topTimer.classList.remove('danger');
