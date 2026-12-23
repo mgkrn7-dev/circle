@@ -1110,19 +1110,15 @@ let lastRenderedChatCount = 0;
 let activeShockTargetIds = [];
 let delayModalUntil = 0;
 
-// ==================== محرك الصوتيات السينمائي المطابق لـ video_1.mp4 ====================
+// ==================== محرك الصوتيات المطابق تماماً لـ video_1.mp4 ====================
 let audioCtx = null;
-let humOsc1 = null;
-let humOsc2 = null;
-let humGain = null;
-let humRunning = false;
 
-let magNodes = null;
-let magRunning = false;
+// طنين مستمر (Continuous Tension Drone) — بدون أي "تن تن" متقطع
+let droneNodes = null;
+let droneRunning = false;
 
 let tickParity = false;
 let nextClockTickAt = 0;
-let nextPulseAt = 0;
 let nextHeartbeatAt = 0;
 let lastProcessedEventId = '';
 let lastStatusSeen = '';
@@ -1137,7 +1133,7 @@ function unlockAudio() {
     if (audioCtx && audioCtx.state === 'suspended') {
       audioCtx.resume().catch(() => {});
     }
-    if (audioCtx && !humRunning) {
+    if (audioCtx && !droneRunning) {
       const buf = audioCtx.createBuffer(1, 1, 22050);
       const src = audioCtx.createBufferSource();
       src.buffer = buf;
@@ -1147,54 +1143,111 @@ function unlockAudio() {
   } catch (e) {}
 }
 
-// 1. طنين التوتر السينمائي العميق الخافت في الخلفية (00:00 -> 00:35)
-function startTensionHum() {
+// 1. طنين التوتر المستمر المتصاعد (مطابق تماماً لـ 00:25 -> 00:42 و 00:48 -> 00:57)
+function startTensionDrone() {
   try {
     unlockAudio();
-    if (!audioCtx || humRunning) return;
+    if (!audioCtx || droneRunning) return;
 
-    humOsc1 = audioCtx.createOscillator();
-    humOsc2 = audioCtx.createOscillator();
+    const now = audioCtx.currentTime;
+
+    // طبقة باس ثقيلة متواصلة (50Hz)
+    const subOsc = audioCtx.createOscillator();
+    subOsc.type = 'sine';
+    subOsc.frequency.setValueAtTime(50, now);
+
+    // طبقتان متناغمتان تعطي طنين معدني سينمائي متواصل ("طننننن...")
+    const saw1 = audioCtx.createOscillator();
+    saw1.type = 'sawtooth';
+    saw1.frequency.setValueAtTime(100, now);
+
+    const saw2 = audioCtx.createOscillator();
+    saw2.type = 'triangle';
+    saw2.frequency.setValueAtTime(150.4, now);
+
+    // موجتان للتموج الناعم في الطنين (ليس تقطيع!)
+    const lfo = audioCtx.createOscillator();
+    const lfoGain = audioCtx.createGain();
+    lfo.type = 'sine';
+    lfo.frequency.setValueAtTime(0.6, now);
+    lfoGain.gain.setValueAtTime(28, now);
+
     const filter = audioCtx.createBiquadFilter();
-    humGain = audioCtx.createGain();
-
-    humOsc1.type = 'sawtooth';
-    humOsc1.frequency.setValueAtTime(48, audioCtx.currentTime);
-
-    humOsc2.type = 'sine';
-    humOsc2.frequency.setValueAtTime(96.5, audioCtx.currentTime);
-
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(118, audioCtx.currentTime);
+    filter.Q.setValueAtTime(2.8, now);
+    filter.frequency.setValueAtTime(180, now);
 
-    humGain.gain.setValueAtTime(0.055, audioCtx.currentTime);
+    const masterGain = audioCtx.createGain();
+    masterGain.gain.setValueAtTime(0.06, now);
 
-    humOsc1.connect(filter);
-    humOsc2.connect(filter);
-    filter.connect(humGain);
-    humGain.connect(audioCtx.destination);
+    lfo.connect(lfoGain);
+    lfoGain.connect(filter.frequency);
 
-    humOsc1.start();
-    humOsc2.start();
-    humRunning = true;
+    subOsc.connect(masterGain);
+    saw1.connect(filter);
+    saw2.connect(filter);
+    filter.connect(masterGain);
+    masterGain.connect(audioCtx.destination);
+
+    subOsc.start(now);
+    saw1.start(now);
+    saw2.start(now);
+    lfo.start(now);
+
+    droneNodes = { subOsc, saw1, saw2, lfo, lfoGain, filter, masterGain };
+    droneRunning = true;
   } catch (e) {}
 }
 
-function updateTensionHum(remSec) {
+// يرفع حدة وتوتر الطنين المستمر بسلاسة كلما اقترب الوقت من الصفر
+function updateTensionDrone(remMs, isTiebreak) {
   try {
-    if (!humRunning || !audioCtx || !humGain || !humOsc1) return;
-    const targetGain = (remSec <= 40 && remSec > 0) ? 0.08 : 0.05;
-    humGain.gain.setTargetAtTime(targetGain, audioCtx.currentTime, 0.25);
+    if (!droneRunning || !audioCtx || !droneNodes) return;
+    const now = audioCtx.currentTime;
+    const remSec = remMs / 1000;
+
+    if (remMs <= 160 && remMs > 0) {
+      // سكتة خاطفة قبل الصعقة مباشرة
+      droneNodes.masterGain.gain.setTargetAtTime(0.001, now, 0.02);
+      return;
+    }
+
+    const maxWindow = isTiebreak ? 20 : 40;
+    let p = 0; // 0 = طنين هادئ، 1 = أقصى توتر قبل الصعقة
+    if (remSec <= maxWindow) {
+      p = Math.min(1, Math.max(0, 1 - (remSec / maxWindow)));
+    }
+    const curve = p * p;
+
+    droneNodes.subOsc.frequency.setTargetAtTime(50 + (curve * 48), now, 0.08);
+    droneNodes.saw1.frequency.setTargetAtTime(100 + (curve * 165), now, 0.08);
+    droneNodes.saw2.frequency.setTargetAtTime(150.4 + (curve * 245), now, 0.08);
+    droneNodes.filter.frequency.setTargetAtTime(175 + (curve * 1850), now, 0.08);
+    droneNodes.lfo.frequency.setTargetAtTime(0.6 + (curve * 8.5), now, 0.08);
+    droneNodes.lfoGain.gain.setTargetAtTime(28 + (curve * 260), now, 0.08);
+    droneNodes.masterGain.gain.setTargetAtTime(0.065 + (curve * 0.28), now, 0.08);
   } catch (e) {}
 }
 
-// 2. صفارة التعادل الكهربائية الحادة (مطابقة للثانية 00:43 - 00:45)
+function stopAllTensionAudio() {
+  try {
+    if (droneNodes) {
+      [droneNodes.subOsc, droneNodes.saw1, droneNodes.saw2, droneNodes.lfo].forEach(o => {
+        try { o.stop(); o.disconnect(); } catch (e) {}
+      });
+      droneNodes = null;
+    }
+    droneRunning = false;
+  } catch (e) {}
+}
+
+// 2. إنذار التعادل الكهربائي الحاد (مطابق لـ 00:43 - 00:46)
 function playTieHornSound() {
   try {
     unlockAudio();
     if (!audioCtx) return;
     const now = audioCtx.currentTime;
-    const duration = 1.4;
+    const duration = 1.45;
 
     const osc1 = audioCtx.createOscillator();
     const osc2 = audioCtx.createOscillator();
@@ -1206,19 +1259,19 @@ function playTieHornSound() {
     osc2.type = 'square';
     osc3.type = 'sawtooth';
 
-    osc1.frequency.setValueAtTime(142, now);
-    osc1.frequency.exponentialRampToValueAtTime(118, now + duration);
+    osc1.frequency.setValueAtTime(138, now);
+    osc1.frequency.exponentialRampToValueAtTime(112, now + duration);
 
-    osc2.frequency.setValueAtTime(144.5, now);
-    osc2.frequency.exponentialRampToValueAtTime(120, now + duration);
+    osc2.frequency.setValueAtTime(140.5, now);
+    osc2.frequency.exponentialRampToValueAtTime(114, now + duration);
 
-    osc3.frequency.setValueAtTime(284, now);
-    osc3.frequency.exponentialRampToValueAtTime(236, now + duration);
+    osc3.frequency.setValueAtTime(276, now);
+    osc3.frequency.exponentialRampToValueAtTime(224, now + duration);
 
     filter.type = 'bandpass';
     filter.Q.setValueAtTime(2.6, now);
-    filter.frequency.setValueAtTime(950, now);
-    filter.frequency.exponentialRampToValueAtTime(420, now + duration);
+    filter.frequency.setValueAtTime(920, now);
+    filter.frequency.exponentialRampToValueAtTime(380, now + duration);
 
     gain.gain.setValueAtTime(0.001, now);
     gain.gain.linearRampToValueAtTime(0.55, now + 0.02);
@@ -1239,139 +1292,7 @@ function playTieHornSound() {
   } catch (e) {}
 }
 
-// 3. نبضة الـ 40 ثانية الإلكترونية العالية والغامضة (مطابقة تماماً لـ 00:46 - 00:58 بدون طبول)
-function playTeeneenLoop() {
-  try {
-    unlockAudio();
-    if (!audioCtx) return;
-    const now = audioCtx.currentTime;
-
-    function fireThrillerPing(startTime, freq, dur, vol) {
-      const osc1 = audioCtx.createOscillator();
-      const osc2 = audioCtx.createOscillator();
-      const filter = audioCtx.createBiquadFilter();
-      const gain = audioCtx.createGain();
-
-      osc1.type = 'sine';
-      osc1.frequency.setValueAtTime(freq, startTime);
-
-      osc2.type = 'triangle';
-      osc2.frequency.setValueAtTime(freq * 2.0, startTime);
-
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(freq * 2.6, startTime);
-      filter.Q.setValueAtTime(3.2, startTime);
-
-      gain.gain.setValueAtTime(0.001, startTime);
-      gain.gain.linearRampToValueAtTime(vol, startTime + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.001, startTime + dur);
-
-      osc1.connect(filter);
-      osc2.connect(filter);
-      filter.connect(gain);
-      gain.connect(audioCtx.destination);
-
-      osc1.start(startTime);
-      osc2.start(startTime);
-      osc1.stop(startTime + dur + 0.04);
-      osc2.stop(startTime + dur + 0.04);
-    }
-
-    // رنة سونار/إثارة سريعة ونظيفة (تن.. تن..) متبوعة بصدى خافت
-    fireThrillerPing(now, 880.0, 0.22, 0.20);
-    fireThrillerPing(now + 0.26, 880.0, 0.28, 0.14);
-    fireThrillerPing(now + 0.54, 880.0, 0.30, 0.05);
-  } catch (e) {}
-}
-
-// 4. التموج الكهرومغناطيسي المتجمع في آخر 3.5 ثوانٍ ثم سكتة خاطفة قبل الصعقة
-function updateMagneticBuildUp(remSec, remMs) {
-  try {
-    if (!audioCtx) return;
-    const windowMs = 3500;
-    if (remMs > 180 && remMs <= windowMs) {
-      const progress = 1 - ((remMs - 180) / (windowMs - 180));
-
-      if (!magRunning) {
-        const sub = audioCtx.createOscillator();
-        const wave1 = audioCtx.createOscillator();
-        const wave2 = audioCtx.createOscillator();
-        const lfo = audioCtx.createOscillator();
-        const lfoGain = audioCtx.createGain();
-        const filter = audioCtx.createBiquadFilter();
-        const mainGain = audioCtx.createGain();
-
-        sub.type = 'sine';
-        wave1.type = 'sawtooth';
-        wave2.type = 'triangle';
-
-        sub.frequency.setValueAtTime(52, audioCtx.currentTime);
-        wave1.frequency.setValueAtTime(104, audioCtx.currentTime);
-        wave2.frequency.setValueAtTime(156, audioCtx.currentTime);
-
-        lfo.type = 'sine';
-        lfo.frequency.setValueAtTime(4.0, audioCtx.currentTime);
-        lfoGain.gain.setValueAtTime(180, audioCtx.currentTime);
-
-        filter.type = 'bandpass';
-        filter.Q.setValueAtTime(5.2, audioCtx.currentTime);
-        filter.frequency.setValueAtTime(260, audioCtx.currentTime);
-
-        mainGain.gain.setValueAtTime(0.05, audioCtx.currentTime);
-
-        lfo.connect(lfoGain);
-        lfoGain.connect(filter.frequency);
-
-        sub.connect(mainGain);
-        wave1.connect(filter);
-        wave2.connect(filter);
-        filter.connect(mainGain);
-        mainGain.connect(audioCtx.destination);
-
-        sub.start();
-        wave1.start();
-        wave2.start();
-        lfo.start();
-
-        magNodes = { sub, wave1, wave2, lfo, lfoGain, filter, mainGain };
-        magRunning = true;
-      }
-
-      const now = audioCtx.currentTime;
-      const curve = progress * progress;
-      magNodes.sub.frequency.setTargetAtTime(52 + (curve * 120), now, 0.03);
-      magNodes.wave1.frequency.setTargetAtTime(104 + (curve * 480), now, 0.03);
-      magNodes.wave2.frequency.setTargetAtTime(156 + (curve * 720), now, 0.03);
-      magNodes.lfo.frequency.setTargetAtTime(4.0 + (progress * 24), now, 0.03);
-      magNodes.filter.frequency.setTargetAtTime(260 + (curve * 2800), now, 0.03);
-      magNodes.mainGain.gain.setTargetAtTime(0.08 + (curve * 0.48), now, 0.03);
-    } else {
-      stopMagneticBuildUp();
-    }
-  } catch (e) {}
-}
-
-function stopMagneticBuildUp() {
-  try {
-    if (magNodes) {
-      [magNodes.sub, magNodes.wave1, magNodes.wave2, magNodes.lfo].forEach(o => {
-        try { o.stop(); o.disconnect(); } catch (e) {}
-      });
-      magNodes = null;
-    }
-    magRunning = false;
-  } catch (e) {}
-}
-
-function stopAllTensionAudio() {
-  stopMagneticBuildUp();
-  try {
-    if (humOsc1) { humOsc1.stop(); humOsc1.disconnect(); humOsc1 = null; }
-    if (humOsc2) { humOsc2.stop(); humOsc2.disconnect(); humOsc2 = null; }
-    humRunning = false;
-  } catch (e) {}
-}
-
+// 3. تكة ساعة خفيفة جداً وواقعية (ما تطغى على الطنين)
 function playRealisticClockTick(isUrgent, isCritical) {
   try {
     unlockAudio();
@@ -1379,7 +1300,7 @@ function playRealisticClockTick(isUrgent, isCritical) {
     const now = audioCtx.currentTime;
     tickParity = !tickParity;
 
-    const bufLen = Math.floor(audioCtx.sampleRate * 0.025);
+    const bufLen = Math.floor(audioCtx.sampleRate * 0.022);
     const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
     const data = buf.getChannelData(0);
     for (let i = 0; i < bufLen; i++) {
@@ -1396,9 +1317,9 @@ function playRealisticClockTick(isUrgent, isCritical) {
     filter.Q.setValueAtTime(4.0, now);
 
     const noiseGain = audioCtx.createGain();
-    const vol = isCritical ? 0.52 : (isUrgent ? 0.36 : 0.24);
+    const vol = isCritical ? 0.42 : (isUrgent ? 0.28 : 0.16);
     noiseGain.gain.setValueAtTime(vol, now);
-    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
 
     noise.connect(filter);
     filter.connect(noiseGain);
@@ -1427,8 +1348,9 @@ function playHeartbeat(intensity = 1) {
   } catch (e) {}
 }
 
+// 4. ضربة البرق والانفجار الكهربائي (مطابقة لـ 00:59 - 01:02)
 function playLightningSound() {
-  stopMagneticBuildUp();
+  stopAllTensionAudio();
   try {
     unlockAudio();
     if (!audioCtx) return;
@@ -1857,13 +1779,12 @@ function startBotAmbientChatter() {
 function startSoloBotPractice() {
   if (!validateName()) return;
   unlockAudio();
-  startTensionHum();
+  startTensionDrone();
 
   isBotPractice = true;
   isHost = true;
   currentRoomCode = 'BOT';
   lastRenderedChatCount = 0;
-  nextPulseAt = 0;
   nextClockTickAt = 0;
   nextHeartbeatAt = 0;
 
@@ -1992,11 +1913,10 @@ async function botLoopTick() {
         roomData.status = 'voting';
         roomData.tiedIds = [];
         roomData.phaseEndTime = Date.now() + 120000;
-        nextPulseAt = 0;
         nextClockTickAt = 0;
         nextHeartbeatAt = 0;
         players.forEach(p => { p.voteTarget = ''; });
-        startTensionHum();
+        startTensionDrone();
         scheduleBotVotes();
         startBotAmbientChatter();
       }
@@ -2026,22 +1946,20 @@ function resolveBotVoting(alivePlayers) {
 
   // تعادل أول → فتح جولة حسم 20 ثانية
   if (top.length > 1 && roomData.status === 'voting') {
-    stopMagneticBuildUp();
     playTieHornSound();
-    startTensionHum();
+    startTensionDrone();
     roomData.status = 'tiebreak';
     roomData.tiedIds = top.map(c => c.id);
     roomData.phaseEndTime = Date.now() + 20000;
     nextClockTickAt = 0;
     nextHeartbeatAt = 0;
-    nextPulseAt = Date.now() + 650;
     getSortedPlayers(roomData).forEach(p => { p.voteTarget = ''; });
     addChatMessage('النظام', `⚖️ تعادل بين (${top.map(t => t.name).join(' و ')})! جولة حسم 20 ثانية — وإذا استمر التعادل يطلعون كلهم!`, 'system');
     scheduleBotVotes();
     return;
   }
 
-  // بعد جولة الحسم (أو فائز واحد بالأصوات): إقصاء كل اللاعبين في `top` معاً!
+  // بعد جولة الحسم (أو لاعب واحد بالأغلبية): إقصاء كل اللاعبين في `top` معاً!
   const victims = top;
   const totalDeducted = victims.reduce((sum, v) => sum + (v.secretVal || 0), 0);
   roomData.pot = Math.max(0, roomData.pot - totalDeducted);
@@ -2349,16 +2267,14 @@ async function syncOnlineRoomState() {
     isHost = (roomData.hostId === myId);
 
     if (roomData.status === 'tiebreak' && lastStatusSeen !== 'tiebreak') {
-      stopMagneticBuildUp();
       playTieHornSound();
-      nextPulseAt = Date.now() + 650;
       nextClockTickAt = 0;
       nextHeartbeatAt = 0;
     }
     lastStatusSeen = roomData.status;
 
     if (roomData.status === 'voting' || roomData.status === 'tiebreak') {
-      startTensionHum();
+      startTensionDrone();
     } else if (roomData.status === 'round_end' || roomData.status === 'game_over') {
       stopAllTensionAudio();
     }
@@ -2603,7 +2519,7 @@ function localTimerTick() {
     centerRing.classList.remove('urgent-pulse', 'critical-pulse', 'powered-off');
     arenaPanel.classList.remove('red-flash');
     vignette.classList.remove('active', 'critical');
-    stopMagneticBuildUp();
+    stopAllTensionAudio();
     return;
   }
 
@@ -2616,13 +2532,8 @@ function localTimerTick() {
     topTimer.textContent = formatted;
     centerTimer.textContent = formatted;
 
-    updateTensionHum(remSec);
-    updateMagneticBuildUp(remSec, remMs);
-
-    if (remMs > 0 && remSec <= 40 && now >= nextPulseAt) {
-      playTeeneenLoop();
-      nextPulseAt = now + 1150;
-    }
+    // تحديث الطنين المستمر المتصاعد (طنننننن...)
+    updateTensionDrone(remMs, roomData.status === 'tiebreak');
 
     if (remSec > 0 && remSec <= 5) {
       topTimer.classList.add('danger');
@@ -2666,7 +2577,6 @@ function localTimerTick() {
     topTimer.classList.remove('danger');
     arenaPanel.classList.remove('red-flash');
     vignette.classList.remove('active', 'critical');
-    stopMagneticBuildUp();
   }
 }
 
