@@ -50,7 +50,28 @@
     position: relative;
   }
 
-  /* الهيدر العلوي */
+  /* طبقة الوميض الأحمر للحماس في آخر 10 ثواني */
+  .red-vignette {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+    opacity: 0;
+    box-shadow: inset 0 0 110px 35px rgba(255, 20, 60, 0.85);
+    transition: opacity 0.15s ease;
+  }
+  .red-vignette.active {
+    animation: vignettePulse 0.65s infinite alternate;
+  }
+  .red-vignette.critical {
+    animation: vignettePulse 0.3s infinite alternate;
+    box-shadow: inset 0 0 140px 55px rgba(255, 10, 45, 0.95);
+  }
+  @keyframes vignettePulse {
+    from { opacity: 0.15; }
+    to { opacity: 0.85; }
+  }
+
   .home-header {
     width: 100%;
     display: flex;
@@ -333,12 +354,12 @@
     border-color: var(--red-bright);
     color: #fda4af;
     box-shadow: 0 0 12px var(--red-glow);
-    animation: pulseDanger 0.5s infinite alternate;
+    animation: pulseDanger 0.38s infinite alternate;
   }
 
   @keyframes pulseDanger {
     from { transform: scale(1); }
-    to { transform: scale(1.06); }
+    to { transform: scale(1.08); }
   }
 
   .hud-mini-btn {
@@ -418,6 +439,17 @@
     flex-direction: column;
     align-items: center;
     margin-bottom: 10px;
+    transition: box-shadow 0.3s, border-color 0.3s;
+  }
+
+  .arena-panel.red-flash {
+    border-color: rgba(255, 46, 85, 0.85);
+    animation: arenaRedFlash 0.55s infinite alternate;
+  }
+
+  @keyframes arenaRedFlash {
+    from { box-shadow: 0 0 12px rgba(225, 29, 72, 0.25); }
+    to { box-shadow: 0 0 38px rgba(255, 46, 85, 0.75); }
   }
 
   .instruction-pill {
@@ -459,8 +491,15 @@
   }
 
   .center-circle-ring.urgent-pulse {
-    animation: corePulseRed 0.42s infinite alternate;
-    box-shadow: 0 0 55px rgba(255, 46, 85, 1), inset 0 0 30px rgba(255, 46, 85, 0.9);
+    animation: corePulseRed 0.38s infinite alternate;
+    border-color: #fff;
+    background: radial-gradient(circle, rgba(255, 46, 85, 0.65) 0%, rgba(120, 8, 30, 0.95) 85%);
+  }
+
+  .center-circle-ring.critical-pulse {
+    animation: corePulseRed 0.18s infinite alternate;
+    border-color: #fff;
+    background: radial-gradient(circle, rgba(255, 20, 55, 0.92) 0%, rgba(140, 0, 25, 1) 90%);
   }
 
   .center-circle-ring.powered-off {
@@ -471,8 +510,14 @@
   }
 
   @keyframes corePulseRed {
-    from { transform: scale(0.95); }
-    to { transform: scale(1.1); }
+    from {
+      transform: scale(0.95);
+      box-shadow: 0 0 28px rgba(255, 46, 85, 0.7), inset 0 0 18px rgba(255, 46, 85, 0.6);
+    }
+    to {
+      transform: scale(1.12);
+      box-shadow: 0 0 65px rgba(255, 20, 60, 1), inset 0 0 35px rgba(255, 255, 255, 0.85);
+    }
   }
 
   .center-round-lbl { font-size: 0.72rem; color: #cbd5e1; font-weight: 700; }
@@ -743,6 +788,7 @@
 <body ontouchstart="unlockAudio()" onclick="unlockAudio()">
 
 <div id="flashOverlay" class="flash-overlay"></div>
+<div id="redVignette" class="red-vignette"></div>
 
 <!-- 1. الشاشة الرئيسية -->
 <section id="homeScreen" class="screen">
@@ -858,7 +904,7 @@
     </div>
   </div>
 
-  <div class="arena-panel">
+  <div class="arena-panel" id="arenaPanel">
     <div id="arenaInstruction" class="instruction-pill">
       اضغط مباشرة على دائرة أي لاعب حي للتصويت السري ضده
     </div>
@@ -904,7 +950,7 @@
       <li>يبدأ الصندوق بمبلغ <b>150,000 ريال</b> ويُوزع سراً بأرقام عشوائية فريدة (غير متكررة) على جميع اللاعبين.</li>
       <li>في كل دور (<b>دقيقتان</b>) يضغط كل لاعب على دائرة اللاعب الذي يريد إقصاءه، ويُقفل تصويته سراً حتى نهاية الوقت.</li>
       <li>عند انتهاء الوقت يُصعق صاحب أعلى نسبة تصويت بالبرق، ويظهر اسمه ومبلغه الأساسي ويُخصم من الصندوق.</li>
-      <li>إذا حدث <b>تعادل</b>، تُفتح جولة حسم (<b>20 ثانية</b>) بين المتعادلين فقط؛ وإذا استمر التعادل يُصعق أحدهم عشوائياً.</li>
+      <li>إذا حدث <b>تعادل</b>، تُفتح جولة حسم (<b>20 ثانية</b>) بين المتعادلين فقط بنفس التوتر ودقات القلب والطنين؛ وإذا استمر التعادل يُصعق أحدهم عشوائياً.</li>
       <li>عند بقاء <b>آخر لاعبين</b>، يختاران سراً بين <b>🤝 تقاسم</b> (تنطفئ الدائرة ويتقاسمان المتبقي) أو <b>🗡️ غدر</b> (يُصعق المخدوع ويأخذ الغادر كامل الصندوق).</li>
     </ol>
     <button class="btn btn-red" style="margin-bottom:0;" onclick="closeRules()">فهمت القواعد</button>
@@ -1003,13 +1049,20 @@ let lastRenderedChatCount = 0;
 let activeShockTargetId = '';
 let delayModalUntil = 0;
 
-// ==================== محرك الصوتيات والطنين ونبضات القلب والبرق ====================
+// ==================== محرك الصوتيات المتدرج (توتر + ساعة متسارعة + دقات قلب + طنين آخر 5 ثواني) ====================
 let audioCtx = null;
 let humOsc1 = null;
 let humOsc2 = null;
 let humGain = null;
 let humRunning = false;
-let lastTickSecond = -1;
+
+// طنين آخر 5 ثواني المتصاعد (Rising High-Pitch Whine)
+let whineOsc = null;
+let whineGain = null;
+let whineRunning = false;
+
+let nextClockTickAt = 0;
+let nextHeartbeatAt = 0;
 let lastProcessedEventId = '';
 let hostLock = false;
 
@@ -1022,7 +1075,6 @@ function unlockAudio() {
     if (audioCtx && audioCtx.state === 'suspended') {
       audioCtx.resume().catch(() => {});
     }
-    // تشغيل نبضة صامتة لفتح الصوت في iOS Safari فوراً
     if (audioCtx && !humRunning) {
       const buf = audioCtx.createBuffer(1, 1, 22050);
       const src = audioCtx.createBufferSource();
@@ -1033,7 +1085,6 @@ function unlockAudio() {
   } catch (e) {}
 }
 
-// بدء صوت الطنين الكهربائي والتوتر المستمر داخل الدائرة
 function startTensionHum() {
   try {
     unlockAudio();
@@ -1044,7 +1095,6 @@ function startTensionHum() {
     const filter = audioCtx.createBiquadFilter();
     humGain = audioCtx.createGain();
 
-    // طنين كهربائي عميق (55Hz + 110Hz) يعطي إحساس طاقة الدائرة والتوتر
     humOsc1.type = 'sawtooth';
     humOsc1.frequency.setValueAtTime(55, audioCtx.currentTime);
 
@@ -1052,9 +1102,9 @@ function startTensionHum() {
     humOsc2.frequency.setValueAtTime(110.5, audioCtx.currentTime);
 
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(165, audioCtx.currentTime);
+    filter.frequency.setValueAtTime(175, audioCtx.currentTime);
 
-    humGain.gain.setValueAtTime(0.065, audioCtx.currentTime);
+    humGain.gain.setValueAtTime(0.06, audioCtx.currentTime);
 
     humOsc1.connect(filter);
     humOsc2.connect(filter);
@@ -1067,21 +1117,63 @@ function startTensionHum() {
   } catch (e) {}
 }
 
-function updateTensionHumIntensity(remSec) {
+function updateTensionHum(remSec) {
   try {
     if (!humRunning || !audioCtx || !humGain || !humOsc1) return;
-    if (remSec > 0 && remSec <= 15) {
-      // رفع حدة الطنين والتوتر في آخر 15 ثانية
-      humGain.gain.setTargetAtTime(0.13, audioCtx.currentTime, 0.2);
-      humOsc1.frequency.setTargetAtTime(68, audioCtx.currentTime, 0.2);
+    if (remSec <= 5 && remSec > 0) {
+      humGain.gain.setTargetAtTime(0.16, audioCtx.currentTime, 0.15);
+      humOsc1.frequency.setTargetAtTime(78, audioCtx.currentTime, 0.15);
+    } else if (remSec <= 10 && remSec > 0) {
+      humGain.gain.setTargetAtTime(0.12, audioCtx.currentTime, 0.2);
+      humOsc1.frequency.setTargetAtTime(66, audioCtx.currentTime, 0.2);
     } else {
-      humGain.gain.setTargetAtTime(0.065, audioCtx.currentTime, 0.3);
+      humGain.gain.setTargetAtTime(0.06, audioCtx.currentTime, 0.3);
       humOsc1.frequency.setTargetAtTime(55, audioCtx.currentTime, 0.3);
     }
   } catch (e) {}
 }
 
-function stopTensionHum() {
+// تشغيل الطنين المتصاعد في آخر 5 ثواني (يبدأ خفيف ويعلى تدريجياً)
+function updateFinalFiveWhine(remMs) {
+  try {
+    if (!audioCtx) return;
+    if (remMs > 0 && remMs <= 5000) {
+      if (!whineRunning) {
+        whineOsc = audioCtx.createOscillator();
+        whineGain = audioCtx.createGain();
+        whineOsc.type = 'sine';
+        whineOsc.frequency.setValueAtTime(420, audioCtx.currentTime);
+        whineGain.gain.setValueAtTime(0.015, audioCtx.currentTime); // خفيف جداً في البداية
+        whineOsc.connect(whineGain);
+        whineGain.connect(audioCtx.destination);
+        whineOsc.start();
+        whineRunning = true;
+      }
+      // كل ما قرب للصفر (0 -> 1) يعلى الصوت ويرتفع التردد
+      const progress = 1 - (remMs / 5000);
+      const targetFreq = 420 + (progress * 880); // يصعد من 420Hz إلى 1300Hz
+      const targetGain = 0.02 + (progress * 0.24); // يعلى من خفيف إلى قوي جداً
+      whineOsc.frequency.setTargetAtTime(targetFreq, audioCtx.currentTime, 0.08);
+      whineGain.gain.setTargetAtTime(targetGain, audioCtx.currentTime, 0.08);
+    } else {
+      stopFinalFiveWhine();
+    }
+  } catch (e) {}
+}
+
+function stopFinalFiveWhine() {
+  try {
+    if (whineOsc) {
+      whineOsc.stop();
+      whineOsc.disconnect();
+      whineOsc = null;
+    }
+    whineRunning = false;
+  } catch (e) {}
+}
+
+function stopAllTensionAudio() {
+  stopFinalFiveWhine();
   try {
     if (humOsc1) { humOsc1.stop(); humOsc1.disconnect(); humOsc1 = null; }
     if (humOsc2) { humOsc2.stop(); humOsc2.disconnect(); humOsc2 = null; }
@@ -1089,47 +1181,45 @@ function stopTensionHum() {
   } catch (e) {}
 }
 
-// صوت تكتكة الساعة
-function playClockTick(isUrgent) {
+function playClockTick(isUrgent, isCritical) {
   try {
     unlockAudio();
     if (!audioCtx) return;
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
-    osc.type = isUrgent ? 'square' : 'triangle';
-    osc.frequency.setValueAtTime(isUrgent ? 1050 : 660, audioCtx.currentTime);
-    gain.gain.setValueAtTime(isUrgent ? 0.16 : 0.06, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.075);
+    osc.type = isCritical ? 'sawtooth' : (isUrgent ? 'square' : 'triangle');
+    osc.frequency.setValueAtTime(isCritical ? 1280 : (isUrgent ? 980 : 640), audioCtx.currentTime);
+    gain.gain.setValueAtTime(isCritical ? 0.18 : (isUrgent ? 0.12 : 0.06), audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.065);
     osc.connect(gain);
     gain.connect(audioCtx.destination);
     osc.start();
-    osc.stop(audioCtx.currentTime + 0.08);
+    osc.stop(audioCtx.currentTime + 0.07);
   } catch (e) {}
 }
 
-// صوت نبضات القلب القوية (دق-دق)
 function playHeartbeat(intensity = 1) {
   try {
     unlockAudio();
     if (!audioCtx) return;
-    [0, 0.17].forEach((offset, idx) => {
+    [0, 0.15].forEach((offset, idx) => {
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(idx === 0 ? 78 : 60, audioCtx.currentTime + offset);
-      osc.frequency.exponentialRampToValueAtTime(28, audioCtx.currentTime + offset + 0.15);
-      gain.gain.setValueAtTime(0.42 * intensity, audioCtx.currentTime + offset);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + offset + 0.16);
+      osc.frequency.setValueAtTime(idx === 0 ? 82 : 62, audioCtx.currentTime + offset);
+      osc.frequency.exponentialRampToValueAtTime(28, audioCtx.currentTime + offset + 0.14);
+      gain.gain.setValueAtTime(0.45 * intensity, audioCtx.currentTime + offset);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + offset + 0.15);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start(audioCtx.currentTime + offset);
-      osc.stop(audioCtx.currentTime + offset + 0.17);
+      osc.stop(audioCtx.currentTime + offset + 0.16);
     });
   } catch (e) {}
 }
 
-// صوت الصاعقة الكهربائية والرعد المدوي
 function playLightningSound() {
+  stopFinalFiveWhine();
   try {
     unlockAudio();
     if (!audioCtx) return;
@@ -1155,7 +1245,6 @@ function playLightningSound() {
     gain.gain.setValueAtTime(0.95, audioCtx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 1.6);
 
-    // موجة صعق كهربائي حادة مرافقة للبرق
     const zapOsc = audioCtx.createOscillator();
     const zapGain = audioCtx.createGain();
     zapOsc.type = 'sawtooth';
@@ -1177,11 +1266,14 @@ function playLightningSound() {
   } catch (e) {}
 }
 
-// رسم شعاع البرق المتشعب من مركز الدائرة إلى الضحية مع اهتزاز وصعق
 function triggerVisualLightning(targetPlayerId) {
   playLightningSound();
   activeShockTargetId = targetPlayerId;
-  delayModalUntil = Date.now() + 2100; // إظهار البرق بوضوح لمدة ثانيتين قبل فتح نافذة الضحية
+  delayModalUntil = Date.now() + 2100;
+
+  // إيقاف الوميض الأحمر فوراً عند ضرب الصاعقة
+  document.getElementById('redVignette').classList.remove('active', 'critical');
+  document.getElementById('arenaPanel').classList.remove('red-flash');
 
   try {
     const flash = document.getElementById('flashOverlay');
@@ -1218,7 +1310,6 @@ function triggerVisualLightning(targetPlayerId) {
         return;
       }
 
-      // رسم الشعاع الرئيسي المتعرج
       ctx.save();
       ctx.strokeStyle = frames % 2 === 0 ? '#ffffff' : '#ff2e55';
       ctx.shadowColor = '#ff2e55';
@@ -1228,25 +1319,20 @@ function triggerVisualLightning(targetPlayerId) {
       ctx.beginPath();
       ctx.moveTo(startX, startY);
       const steps = 12;
-      let prevX = startX, prevY = startY;
       for (let i = 1; i < steps; i++) {
         const t = i / steps;
         const x = startX + (endX - startX) * t + (Math.random() - 0.5) * 42;
         const y = startY + (endY - startY) * t + (Math.random() - 0.5) * 42;
         ctx.lineTo(x, y);
-
-        // تفرعات كهربائية جانبية
         if (i % 3 === 0) {
           ctx.moveTo(x, y);
           ctx.lineTo(x + (Math.random() - 0.5) * 45, y + (Math.random() - 0.5) * 45);
           ctx.moveTo(x, y);
         }
-        prevX = x; prevY = y;
       }
       ctx.lineTo(endX, endY);
       ctx.stroke();
 
-      // هالة كهربائية حول الضحية
       ctx.beginPath();
       ctx.arc(endX, endY, 22 + Math.random() * 10, 0, Math.PI * 2);
       ctx.strokeStyle = '#38bdf8';
@@ -1259,7 +1345,7 @@ function triggerVisualLightning(targetPlayerId) {
   } catch (e) {}
 }
 
-// التنقل والواجهات
+// ======================= التنقل والواجهات =======================
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
   document.getElementById(id).classList.remove('hidden');
@@ -1524,7 +1610,7 @@ function startBotAmbientChatter() {
       `شباب لازم نشيل أصحاب المبالغ الكبيرة عشان يبقى في الصندوق شي يسوى.`,
       `مين اللي صوت ضدي قبل شوي؟ ترا بيجيه الدور!`,
       `يا ${myName} وش رايك في ${other.name}؟ أحسه يلعب من تحت الطاولة.`,
-      `والله التوتر يذبح إذا قربت آخر 15 ثانية!`,
+      `والله التوتر يذبح إذا قربت آخر 10 ثواني!`,
       `لا أحد يثق في أحد إذا بقينا آخر اثنين، الكل يدور مصلحته.`
     ];
     addChatMessage(speaker.name, lines[Math.floor(Math.random() * lines.length)], 'other', speaker.id);
@@ -1605,7 +1691,7 @@ function startSoloBotPractice() {
   pollInterval = setInterval(botLoopTick, 350);
 
   if (uiTickInterval) clearInterval(uiTickInterval);
-  uiTickInterval = setInterval(localTimerTick, 250);
+  uiTickInterval = setInterval(localTimerTick, 80); // تحديث سريع لدقة تسارع الساعة والطنين
 }
 
 function scheduleBotVotes() {
@@ -1653,7 +1739,7 @@ async function botLoopTick() {
           }
         });
       } else if (alivePlayers.length <= 1) {
-        stopTensionHum();
+        stopAllTensionAudio();
         roomData.status = 'game_over';
         roomData.roundSummary = 'انتهت الجولة التدريبية!';
       } else {
@@ -1661,6 +1747,7 @@ async function botLoopTick() {
         roomData.tiedIds = [];
         roomData.phaseEndTime = Date.now() + 120000;
         players.forEach(p => { p.voteTarget = ''; });
+        startTensionHum();
         scheduleBotVotes();
       }
       renderAll();
@@ -1687,12 +1774,17 @@ function resolveBotVoting(alivePlayers) {
   Object.values(counts).forEach(v => { if (v > maxVotes) maxVotes = v; });
   const top = candidates.filter(c => counts[c.id] === maxVotes);
 
+  // عند التعادل: 20 ثانية جديدة مع إعادة تشغيل كامل التوتر ودقات القلب والطنين
   if (top.length > 1 && roomData.status === 'voting') {
+    stopFinalFiveWhine();
+    startTensionHum();
     roomData.status = 'tiebreak';
     roomData.tiedIds = top.map(c => c.id);
     roomData.phaseEndTime = Date.now() + 20000;
+    nextClockTickAt = 0;
+    nextHeartbeatAt = 0;
     getSortedPlayers(roomData).forEach(p => { p.voteTarget = ''; });
-    addChatMessage('النظام', `⚖️ تعادل بين (${top.map(t => t.name).join(' و ')})! جولة حسم 20 ثانية.`, 'system');
+    addChatMessage('النظام', `⚖️ تعادل بين (${top.map(t => t.name).join(' و ')})! جولة حسم 20 ثانية بنفس التوتر ودقات القلب!`, 'system');
     scheduleBotVotes();
     return;
   }
@@ -1702,7 +1794,7 @@ function resolveBotVoting(alivePlayers) {
   getSortedPlayers(roomData).forEach(p => { p.voteTarget = ''; });
 
   roomData.status = 'victim_reveal';
-  roomData.phaseEndTime = Date.now() + 5800; // وقت كافٍ لمشاهدة البرق ثم بطاقة الضحية
+  roomData.phaseEndTime = Date.now() + 5800;
   roomData.lastEvent = {
     id: 'ev_' + Date.now(),
     targetId: victim.id,
@@ -1713,7 +1805,6 @@ function resolveBotVoting(alivePlayers) {
 
   triggerVisualLightning(victim.id);
 
-  // إقصاء الضحية بصرياً بعد انتهاء صعقة البرق مباشرة
   setTimeout(() => {
     if (roomData && roomData.players[victim.id]) {
       roomData.players[victim.id].alive = false;
@@ -1728,7 +1819,7 @@ function resolveBotShowdown(p1, p2) {
   const c2 = p2.showdownChoice;
   const pot = roomData.pot;
   roomData.status = 'resolving_showdown';
-  stopTensionHum();
+  stopAllTensionAudio();
 
   if (c1 === 'share' && c2 === 'share') {
     const half = Math.floor(pot / 2);
@@ -1907,11 +1998,13 @@ function enterOnlineLobby(room) {
   pollInterval = setInterval(syncOnlineRoomState, 1100);
 
   if (uiTickInterval) clearInterval(uiTickInterval);
-  uiTickInterval = setInterval(localTimerTick, 250);
+  uiTickInterval = setInterval(localTimerTick, 80);
 }
 
 function leaveRoomToHome() {
-  stopTensionHum();
+  stopAllTensionAudio();
+  document.getElementById('redVignette').classList.remove('active', 'critical');
+  document.getElementById('arenaPanel').classList.remove('red-flash');
   if (pollInterval) clearInterval(pollInterval);
   if (uiTickInterval) clearInterval(uiTickInterval);
   if (botChatterInterval) clearInterval(botChatterInterval);
@@ -1973,7 +2066,7 @@ async function syncOnlineRoomState() {
     if (roomData.status === 'voting' || roomData.status === 'tiebreak') {
       startTensionHum();
     } else if (roomData.status === 'round_end' || roomData.status === 'game_over') {
-      stopTensionHum();
+      stopAllTensionAudio();
     }
 
     if (roomData.lastEvent && roomData.lastEvent.id !== lastProcessedEventId) {
@@ -2164,7 +2257,7 @@ async function castVote(targetId) {
     return;
   }
 
-  playClockTick(false);
+  playClockTick(false, false);
   me.voteTarget = targetId;
   renderAll();
 
@@ -2179,7 +2272,7 @@ async function submitShowdownChoice(choice) {
   const me = roomData.players[myId];
   if (!me || !me.alive || me.showdownChoice) return;
 
-  playClockTick(true);
+  playClockTick(true, false);
   me.showdownChoice = choice;
   document.getElementById('showdownButtons').classList.add('hidden');
   document.getElementById('showdownWaitingText').classList.remove('hidden');
@@ -2189,49 +2282,82 @@ async function submitShowdownChoice(choice) {
   }
 }
 
-// ======================= المؤقت المحلي ونبضات القلب =======================
+// ======================= المؤقت المحلي (تسارع الساعة + دقات القلب في 10ث + وميض أحمر + طنين آخر 5ث) =======================
 function localTimerTick() {
   if (!roomData) return;
   const topTimer = document.getElementById('topTimerChip');
   const centerTimer = document.getElementById('centerTimerBig');
   const centerRing = document.getElementById('centerCircleRing');
+  const arenaPanel = document.getElementById('arenaPanel');
+  const vignette = document.getElementById('redVignette');
 
   if (roomData.status === 'lobby') {
     topTimer.textContent = 'انتظار';
     centerTimer.textContent = '02:00';
     topTimer.classList.remove('danger');
-    centerRing.classList.remove('urgent-pulse', 'powered-off');
+    centerRing.classList.remove('urgent-pulse', 'critical-pulse', 'powered-off');
+    arenaPanel.classList.remove('red-flash');
+    vignette.classList.remove('active', 'critical');
+    stopFinalFiveWhine();
     return;
   }
 
   if (roomData.status === 'voting' || roomData.status === 'tiebreak') {
-    const remMs = Math.max(0, roomData.phaseEndTime - Date.now());
+    const now = Date.now();
+    const remMs = Math.max(0, roomData.phaseEndTime - now);
     const remSec = Math.ceil(remMs / 1000);
     const formatted = `${String(Math.floor(remSec / 60)).padStart(2, '0')}:${String(remSec % 60).padStart(2, '0')}`;
 
     topTimer.textContent = formatted;
     centerTimer.textContent = formatted;
 
-    updateTensionHumIntensity(remSec);
+    updateTensionHum(remSec);
+    updateFinalFiveWhine(remMs);
 
-    if (remSec > 0 && remSec <= 15) {
+    // 1. الوميض الأحمر والتفاعل البصري عند 10 ثواني و 5 ثواني
+    if (remSec > 0 && remSec <= 5) {
       topTimer.classList.add('danger');
+      centerRing.classList.remove('urgent-pulse');
+      centerRing.classList.add('critical-pulse');
+      arenaPanel.classList.add('red-flash');
+      vignette.classList.add('active', 'critical');
+    } else if (remSec > 0 && remSec <= 10) {
+      topTimer.classList.add('danger');
+      centerRing.classList.remove('critical-pulse');
       centerRing.classList.add('urgent-pulse');
+      arenaPanel.classList.add('red-flash');
+      vignette.classList.add('active');
+      vignette.classList.remove('critical');
     } else {
       topTimer.classList.remove('danger');
-      centerRing.classList.remove('urgent-pulse');
+      centerRing.classList.remove('urgent-pulse', 'critical-pulse');
+      arenaPanel.classList.remove('red-flash');
+      vignette.classList.remove('active', 'critical');
     }
 
-    if (remSec !== lastTickSecond && remSec > 0) {
-      lastTickSecond = remSec;
-      playClockTick(remSec <= 15);
-      // نبضات القلب في آخر 15 ثانية
-      if (remSec <= 15) {
-        playHeartbeat(remSec <= 5 ? 1.4 : 1.0);
-      }
+    // 2. صوت الساعة المتسارع كل ما يمر الوقت
+    if (remMs > 0 && now >= nextClockTickAt) {
+      let interval = 1000;
+      if (remSec <= 5) interval = 250;       // آخر 5 ثواني: سريعة جداً (4 دقات/ثانية)
+      else if (remSec <= 10) interval = 420; // آخر 10 ثواني: سريعة
+      else if (remSec <= 20) interval = 650; // آخر 20 ثانية / التعادل: متوسطة السرعة
+      else if (remSec <= 45) interval = 850; // منتصف الجولة: أسرع قليلاً
+
+      playClockTick(remSec <= 10, remSec <= 5);
+      nextClockTickAt = now + interval;
+    }
+
+    // 3. دقات القلب في آخر 10 ثواني وتتسارع بقوة في آخر 5 ثواني
+    if (remMs > 0 && remSec <= 10 && now >= nextHeartbeatAt) {
+      const isCrit = remSec <= 5;
+      playHeartbeat(isCrit ? 1.45 : 1.0);
+      nextHeartbeatAt = now + (isCrit ? 480 : 820);
     }
   } else {
     topTimer.classList.remove('danger');
+    arenaPanel.classList.remove('red-flash');
+    vignette.classList.remove('active', 'critical');
+    stopFinalFiveWhine();
   }
 }
 
@@ -2249,7 +2375,9 @@ function renderAll() {
   document.getElementById('topPotText').textContent = potFormatted;
   document.getElementById('gridPotText').textContent = potFormatted;
   document.getElementById('centerPotSmall').textContent = potFormatted;
-  document.getElementById('centerRoundLbl').textContent = `الجولة ${roomData.currentRound}`;
+  document.getElementById('centerRoundLbl').textContent = roomData.status === 'tiebreak'
+    ? 'حسم التعادل'
+    : `الجولة ${roomData.currentRound}`;
 
   document.getElementById('gridAliveText').textContent = `${alivePlayers.length} / ${players.length}`;
 
@@ -2358,7 +2486,6 @@ function renderAll() {
 
   renderChat();
 
-  // إظهار نافذة الضحية بعد انتهاء مشهد البرق والصعق (ثانيتين)
   const victimModal = document.getElementById('victimModal');
   if (roomData.status === 'victim_reveal' && roomData.lastEvent && Date.now() >= delayModalUntil) {
     document.getElementById('victimNameText').textContent = roomData.lastEvent.victimName;
