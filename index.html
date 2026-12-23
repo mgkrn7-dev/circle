@@ -1147,6 +1147,7 @@ function unlockAudio() {
   } catch (e) {}
 }
 
+// 1. طنين التوتر العميق (00:00 -> 00:36)
 function startTensionHum() {
   try {
     unlockAudio();
@@ -1158,15 +1159,15 @@ function startTensionHum() {
     humGain = audioCtx.createGain();
 
     humOsc1.type = 'sawtooth';
-    humOsc1.frequency.setValueAtTime(52, audioCtx.currentTime);
+    humOsc1.frequency.setValueAtTime(48, audioCtx.currentTime);
 
     humOsc2.type = 'sine';
-    humOsc2.frequency.setValueAtTime(104.3, audioCtx.currentTime);
+    humOsc2.frequency.setValueAtTime(96.5, audioCtx.currentTime);
 
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(155, audioCtx.currentTime);
+    filter.frequency.setValueAtTime(125, audioCtx.currentTime);
 
-    humGain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+    humGain.gain.setValueAtTime(0.06, audioCtx.currentTime);
 
     humOsc1.connect(filter);
     humOsc2.connect(filter);
@@ -1182,18 +1183,19 @@ function startTensionHum() {
 function updateTensionHum(remSec) {
   try {
     if (!humRunning || !audioCtx || !humGain || !humOsc1) return;
-    humGain.gain.setTargetAtTime(remSec <= 40 && remSec > 0 ? 0.08 : 0.05, audioCtx.currentTime, 0.3);
-    humOsc1.frequency.setTargetAtTime(52, audioCtx.currentTime, 0.3);
+    const targetGain = (remSec <= 40 && remSec > 0) ? 0.095 : 0.055;
+    humGain.gain.setTargetAtTime(targetGain, audioCtx.currentTime, 0.25);
+    humOsc1.frequency.setTargetAtTime(48, audioCtx.currentTime, 0.25);
   } catch (e) {}
 }
 
-// 1. صوت إعلان التعادل السينمائي
+// 2. ضربة التعادل الكهربائية الحادة (مطابقة للثانية 00:44 في الفيديو)
 function playTieHornSound() {
   try {
     unlockAudio();
     if (!audioCtx) return;
     const now = audioCtx.currentTime;
-    const duration = 1.65;
+    const duration = 1.45;
 
     const osc1 = audioCtx.createOscillator();
     const osc2 = audioCtx.createOscillator();
@@ -1202,25 +1204,25 @@ function playTieHornSound() {
     const gain = audioCtx.createGain();
 
     osc1.type = 'sawtooth';
-    osc2.type = 'sawtooth';
+    osc2.type = 'square';
     osc3.type = 'sine';
 
-    osc1.frequency.setValueAtTime(116.5, now);
-    osc1.frequency.exponentialRampToValueAtTime(73.4, now + duration);
+    osc1.frequency.setValueAtTime(108, now);
+    osc1.frequency.exponentialRampToValueAtTime(68, now + duration);
 
-    osc2.frequency.setValueAtTime(117.2, now);
-    osc2.frequency.exponentialRampToValueAtTime(73.9, now + duration);
+    osc2.frequency.setValueAtTime(109.2, now);
+    osc2.frequency.exponentialRampToValueAtTime(68.8, now + duration);
 
-    osc3.frequency.setValueAtTime(58.2, now);
-    osc3.frequency.exponentialRampToValueAtTime(36.7, now + duration);
+    osc3.frequency.setValueAtTime(54, now);
+    osc3.frequency.exponentialRampToValueAtTime(34, now + duration);
 
     filter.type = 'lowpass';
-    filter.Q.setValueAtTime(2.2, now);
-    filter.frequency.setValueAtTime(1400, now);
-    filter.frequency.exponentialRampToValueAtTime(140, now + duration);
+    filter.Q.setValueAtTime(3.0, now);
+    filter.frequency.setValueAtTime(1100, now);
+    filter.frequency.exponentialRampToValueAtTime(120, now + duration);
 
     gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.55, now + 0.035);
+    gain.gain.linearRampToValueAtTime(0.62, now + 0.025);
     gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
     osc1.connect(filter);
@@ -1232,13 +1234,13 @@ function playTieHornSound() {
     osc1.start(now);
     osc2.start(now);
     osc3.start(now);
-    osc1.stop(now + duration + 0.06);
-    osc2.stop(now + duration + 0.06);
-    osc3.stop(now + duration + 0.06);
+    osc1.stop(now + duration + 0.05);
+    osc2.stop(now + duration + 0.05);
+    osc3.stop(now + duration + 0.05);
   } catch (e) {}
 }
 
-// 2. إنذار "تنين.. تنين.. تنين.." ثابت كل ثانيتين من الثانية 40 حتى 0 (بدون تصاعد)
+// 3. رنة الإنذار المتكررة "تنين.. تنين.. تنين.." (ثابتة ومنتظمة من الثانية 40 إلى 0)
 function playTeeneenLoop() {
   try {
     unlockAudio();
@@ -1254,14 +1256,14 @@ function playTeeneenLoop() {
       osc1.type = 'sawtooth';
       osc2.type = 'triangle';
       osc1.frequency.setValueAtTime(freq, startTime);
-      osc2.frequency.setValueAtTime(freq * 2.0, startTime);
+      osc2.frequency.setValueAtTime(freq * 1.5, startTime);
 
       filter.type = 'bandpass';
-      filter.Q.setValueAtTime(3.6, startTime);
-      filter.frequency.setValueAtTime(freq * 2.4, startTime);
+      filter.Q.setValueAtTime(4.2, startTime);
+      filter.frequency.setValueAtTime(freq * 2.2, startTime);
 
       gain.gain.setValueAtTime(0.001, startTime);
-      gain.gain.linearRampToValueAtTime(vol, startTime + 0.02);
+      gain.gain.linearRampToValueAtTime(vol, startTime + 0.015);
       gain.gain.exponentialRampToValueAtTime(0.001, startTime + dur);
 
       osc1.connect(filter);
@@ -1271,22 +1273,22 @@ function playTeeneenLoop() {
 
       osc1.start(startTime);
       osc2.start(startTime);
-      osc1.stop(startTime + dur + 0.03);
-      osc2.stop(startTime + dur + 0.03);
+      osc1.stop(startTime + dur + 0.02);
+      osc2.stop(startTime + dur + 0.02);
     }
 
-    firePing(now, 220.0, 0.28, 0.28);
-    firePing(now + 0.30, 220.0, 0.38, 0.24);
+    firePing(now, 185.0, 0.24, 0.30);
+    firePing(now + 0.28, 185.0, 0.32, 0.26);
   } catch (e) {}
 }
 
-// 3. صوت التموج الكهرومغناطيسي المتجمع في آخر 3.5 ثوانٍ قبل الصعقة
+// 4. التموج الكهرومغناطيسي المتجمع في آخر 3.5 ثوانٍ ثم ينقطع فجأة قبل الصعقة
 function updateMagneticBuildUp(remSec, remMs) {
   try {
     if (!audioCtx) return;
     const windowMs = 3500;
-    if (remMs > 0 && remMs <= windowMs) {
-      const progress = 1 - (remMs / windowMs); // 0 -> 1
+    if (remMs > 180 && remMs <= windowMs) {
+      const progress = 1 - ((remMs - 180) / (windowMs - 180));
 
       if (!magRunning) {
         const sub = audioCtx.createOscillator();
@@ -1301,17 +1303,17 @@ function updateMagneticBuildUp(remSec, remMs) {
         wave1.type = 'sawtooth';
         wave2.type = 'triangle';
 
-        sub.frequency.setValueAtTime(55, audioCtx.currentTime);
-        wave1.frequency.setValueAtTime(110, audioCtx.currentTime);
-        wave2.frequency.setValueAtTime(165.4, audioCtx.currentTime);
+        sub.frequency.setValueAtTime(52, audioCtx.currentTime);
+        wave1.frequency.setValueAtTime(104, audioCtx.currentTime);
+        wave2.frequency.setValueAtTime(156, audioCtx.currentTime);
 
         lfo.type = 'sine';
-        lfo.frequency.setValueAtTime(3.5, audioCtx.currentTime);
-        lfoGain.gain.setValueAtTime(150, audioCtx.currentTime);
+        lfo.frequency.setValueAtTime(4.0, audioCtx.currentTime);
+        lfoGain.gain.setValueAtTime(180, audioCtx.currentTime);
 
         filter.type = 'bandpass';
-        filter.Q.setValueAtTime(4.5, audioCtx.currentTime);
-        filter.frequency.setValueAtTime(280, audioCtx.currentTime);
+        filter.Q.setValueAtTime(5.2, audioCtx.currentTime);
+        filter.frequency.setValueAtTime(260, audioCtx.currentTime);
 
         mainGain.gain.setValueAtTime(0.05, audioCtx.currentTime);
 
@@ -1335,13 +1337,14 @@ function updateMagneticBuildUp(remSec, remMs) {
 
       const now = audioCtx.currentTime;
       const curve = progress * progress;
-      magNodes.sub.frequency.setTargetAtTime(55 + (curve * 110), now, 0.04);
-      magNodes.wave1.frequency.setTargetAtTime(110 + (curve * 420), now, 0.04);
-      magNodes.wave2.frequency.setTargetAtTime(165.4 + (curve * 630), now, 0.04);
-      magNodes.lfo.frequency.setTargetAtTime(3.5 + (progress * 20), now, 0.04);
-      magNodes.filter.frequency.setTargetAtTime(280 + (curve * 2400), now, 0.04);
-      magNodes.mainGain.gain.setTargetAtTime(0.08 + (curve * 0.45), now, 0.04);
+      magNodes.sub.frequency.setTargetAtTime(52 + (curve * 120), now, 0.03);
+      magNodes.wave1.frequency.setTargetAtTime(104 + (curve * 480), now, 0.03);
+      magNodes.wave2.frequency.setTargetAtTime(156 + (curve * 720), now, 0.03);
+      magNodes.lfo.frequency.setTargetAtTime(4.0 + (progress * 24), now, 0.03);
+      magNodes.filter.frequency.setTargetAtTime(260 + (curve * 2800), now, 0.03);
+      magNodes.mainGain.gain.setTargetAtTime(0.08 + (curve * 0.48), now, 0.03);
     } else {
+      // سكتة خاطفة (180ms) قبل ضربة الصاعقة تماماً مثل الثانية 00:59 في المقطع
       stopMagneticBuildUp();
     }
   } catch (e) {}
@@ -1910,7 +1913,6 @@ function startSoloBotPractice() {
   uiTickInterval = setInterval(localTimerTick, 55);
 }
 
-// البوتات تتأخر وتتشاور قبل التصويت (18 إلى 75 ثانية في الجولة العادية، و5 إلى 14 ثانية في التعادل)
 function scheduleBotVotes() {
   if (!roomData) return;
   const isTie = roomData.status === 'tiebreak';
