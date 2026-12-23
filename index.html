@@ -1202,7 +1202,7 @@ function playTieHornSound() {
   } catch (e) {}
 }
 
-// 2. صوت التوتر ("تنن تنن تنن") يبدأ من 38 ثانية (وفي التعادل مباشرة) ويتسارع
+// 2. نبض سينمائي عميق وناعم (Sub-Bass Drone) يبدأ من 38 ثانية (وفي التعادل مباشرة) بدون أي طقعة
 function playTananPulse(remSec) {
   try {
     unlockAudio();
@@ -1210,39 +1210,56 @@ function playTananPulse(remSec) {
     const now = audioCtx.currentTime;
 
     const progress = Math.min(1, Math.max(0, (38 - remSec) / 35));
-    const osc = audioCtx.createOscillator();
+
+    // الطبقة الأولى: بيس عميق ناعم (Sub-Bass)
     const subOsc = audioCtx.createOscillator();
-    const filter = audioCtx.createBiquadFilter();
-    const gain = audioCtx.createGain();
-
-    osc.type = 'sawtooth';
+    const subGain = audioCtx.createGain();
     subOsc.type = 'sine';
+    const rootFreq = 49 + (progress * 8);
+    subOsc.frequency.setValueAtTime(rootFreq, now);
 
-    const baseFreq = 68 + (progress * 42);
-    osc.frequency.setValueAtTime(baseFreq * 2, now);
-    osc.frequency.exponentialRampToValueAtTime(baseFreq, now + 0.16);
+    // الطبقة الثانية: نغمة داكنة مفلترة (Cinematic Dark Pad)
+    const padOsc = audioCtx.createOscillator();
+    const padOsc2 = audioCtx.createOscillator();
+    const filter = audioCtx.createBiquadFilter();
+    const padGain = audioCtx.createGain();
 
-    subOsc.frequency.setValueAtTime(baseFreq, now);
-    subOsc.frequency.exponentialRampToValueAtTime(38, now + 0.22);
+    padOsc.type = 'sawtooth';
+    padOsc2.type = 'triangle';
+    padOsc.frequency.setValueAtTime(rootFreq * 2, now);
+    padOsc2.frequency.setValueAtTime(rootFreq * 3.01, now);
 
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(300 + (progress * 660), now);
-    filter.frequency.exponentialRampToValueAtTime(120, now + 0.22);
+    filter.Q.setValueAtTime(1.5, now);
+    filter.frequency.setValueAtTime(110, now);
+    filter.frequency.linearRampToValueAtTime(220 + (progress * 320), now + 0.18);
+    filter.frequency.exponentialRampToValueAtTime(95, now + 0.72);
 
-    const vol = 0.19 + (progress * 0.29);
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(vol, now + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+    // غلاف صوتي ناعم جداً (Attack تدريجي + Release طويل)
+    const subVol = 0.24 + (progress * 0.20);
+    subGain.gain.setValueAtTime(0.001, now);
+    subGain.gain.linearRampToValueAtTime(subVol, now + 0.12);
+    subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.78);
 
-    osc.connect(filter);
-    subOsc.connect(filter);
-    filter.connect(gain);
-    gain.connect(audioCtx.destination);
+    const padVol = 0.08 + (progress * 0.10);
+    padGain.gain.setValueAtTime(0.001, now);
+    padGain.gain.linearRampToValueAtTime(padVol, now + 0.16);
+    padGain.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
 
-    osc.start(now);
+    subOsc.connect(subGain);
+    subGain.connect(audioCtx.destination);
+
+    padOsc.connect(filter);
+    padOsc2.connect(filter);
+    filter.connect(padGain);
+    padGain.connect(audioCtx.destination);
+
     subOsc.start(now);
-    osc.stop(now + 0.28);
-    subOsc.stop(now + 0.28);
+    padOsc.start(now);
+    padOsc2.start(now);
+    subOsc.stop(now + 0.82);
+    padOsc.stop(now + 0.82);
+    padOsc2.stop(now + 0.82);
   } catch (e) {}
 }
 
@@ -1945,14 +1962,14 @@ function resolveBotVoting(alivePlayers) {
 
   if (top.length > 1 && roomData.status === 'voting') {
     stopMagneticBuildUp();
-    playTieHornSound(); // صوت التعادل ("طننن!")
+    playTieHornSound();
     startTensionHum();
     roomData.status = 'tiebreak';
     roomData.tiedIds = top.map(c => c.id);
     roomData.phaseEndTime = Date.now() + 20000;
     nextClockTickAt = 0;
     nextHeartbeatAt = 0;
-    nextPulseAt = Date.now() + 550; // تبدأ موسيقى التوتر "تنن تنن" بعد صوت التعادل مباشرة
+    nextPulseAt = Date.now() + 550;
     getSortedPlayers(roomData).forEach(p => { p.voteTarget = ''; });
     addChatMessage('النظام', `⚖️ تعادل بين (${top.map(t => t.name).join(' و ')})! جولة حسم 20 ثانية بنفس التوتر ودقات القلب!`, 'system');
     scheduleBotVotes();
@@ -2234,7 +2251,6 @@ async function syncOnlineRoomState() {
     roomData = fresh;
     isHost = (roomData.hostId === myId);
 
-    // تشغيل صوت التعادل "طننن!" عند انتقال الحالة إلى التعادل للأونلاين
     if (roomData.status === 'tiebreak' && lastStatusSeen !== 'tiebreak') {
       stopMagneticBuildUp();
       playTieHornSound();
@@ -2495,13 +2511,13 @@ function localTimerTick() {
     updateTensionHum(remSec);
     updateMagneticBuildUp(remMs);
 
-    // من 38 ثانية (وفي جولة التعادل مباشرة) يشتغل نبض التوتر "تنن تنن" ويتسارع حتى 3 ثوانٍ
+    // من 38 ثانية (وفي جولة التعادل مباشرة) يشتغل النبض السينمائي العميق ويتسارع حتى 3 ثوانٍ
     if (remMs > 3000 && remSec <= 38 && now >= nextPulseAt) {
       playTananPulse(remSec);
-      let pulseInterval = 680;
-      if (remSec <= 10) pulseInterval = 300;
-      else if (remSec <= 20) pulseInterval = 420;
-      else if (remSec <= 30) pulseInterval = 540;
+      let pulseInterval = 1100;
+      if (remSec <= 10) pulseInterval = 480;
+      else if (remSec <= 20) pulseInterval = 680;
+      else if (remSec <= 30) pulseInterval = 880;
       nextPulseAt = now + pulseInterval;
     }
 
