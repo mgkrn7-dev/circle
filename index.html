@@ -15,7 +15,6 @@
     --cyan-glow: rgba(56, 189, 248, 0.65);
     --gold: #fbbf24;
     --green: #22c55e;
-    --purple: #a855f7;
     --text: #f8fafc;
     --muted: #94a3b8;
   }
@@ -60,17 +59,12 @@
     box-shadow: inset 0 0 110px 35px rgba(255, 20, 60, 0.85);
     transition: opacity 0.15s ease;
   }
-  .red-vignette.active {
-    animation: vignettePulse 0.65s infinite alternate;
-  }
+  .red-vignette.active { animation: vignettePulse 0.65s infinite alternate; }
   .red-vignette.critical {
     animation: vignettePulse 0.28s infinite alternate;
     box-shadow: inset 0 0 140px 55px rgba(255, 10, 45, 0.95);
   }
-  @keyframes vignettePulse {
-    from { opacity: 0.18; }
-    to { opacity: 0.92; }
-  }
+  @keyframes vignettePulse { from { opacity: 0.18; } to { opacity: 0.92; } }
 
   .home-header {
     width: 100%;
@@ -80,476 +74,172 @@
     margin-bottom: 14px;
   }
 
-  .brand-mini {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-weight: 900;
-    font-size: 1rem;
-  }
+  .brand-mini { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 1rem; }
 
   .mini-ring-icon {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
+    width: 24px; height: 24px; border-radius: 50%;
     border: 2px solid var(--red-bright);
     box-shadow: 0 0 10px var(--red-glow);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: flex; align-items: center; justify-content: center;
   }
   .mini-ring-icon::after {
-    content: "";
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--cyan);
-    box-shadow: 0 0 8px var(--cyan);
+    content: ""; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--cyan); box-shadow: 0 0 8px var(--cyan);
   }
 
   .pill-btn {
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(56, 189, 248, 0.35);
-    color: #fff;
-    padding: 7px 13px;
-    border-radius: 12px;
-    font-size: 0.82rem;
-    font-weight: 700;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 6px;
+    color: #fff; padding: 7px 13px; border-radius: 12px;
+    font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
   }
 
   .main-hero-card {
     width: 100%;
     background: linear-gradient(180deg, #131926 0%, #0d111b 100%);
     border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 26px;
-    padding: 22px 18px;
+    border-radius: 26px; padding: 22px 18px;
     box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+    display: flex; flex-direction: column; align-items: center;
   }
 
   .emblem-container {
-    width: 160px;
-    height: 160px;
-    border-radius: 50%;
+    width: 160px; height: 160px; border-radius: 50%;
     background: radial-gradient(circle, #0e1726 0%, #070a12 75%);
     border: 1.5px solid rgba(255, 255, 255, 0.08);
     box-shadow: 0 0 35px rgba(0, 0, 0, 0.8), inset 0 0 25px rgba(225, 29, 72, 0.15);
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    position: relative; display: flex; align-items: center; justify-content: center;
     margin-bottom: 14px;
   }
 
   .emblem-dot {
-    position: absolute;
-    width: 11px;
-    height: 11px;
-    border-radius: 50%;
-    background: #1e0b12;
-    border: 1.5px solid var(--red-bright);
-    box-shadow: 0 0 8px var(--red-glow);
-    transform: translate(-50%, -50%);
+    position: absolute; width: 11px; height: 11px; border-radius: 50%;
+    background: #1e0b12; border: 1.5px solid var(--red-bright);
+    box-shadow: 0 0 8px var(--red-glow); transform: translate(-50%, -50%);
   }
   .emblem-dot::after {
-    content: "";
-    position: absolute;
-    inset: 2.5px;
-    border-radius: 50%;
-    background: #ff6b8b;
+    content: ""; position: absolute; inset: 2.5px; border-radius: 50%; background: #ff6b8b;
   }
 
   .emblem-inner-ring {
-    width: 80px;
-    height: 80px;
-    border-radius: 50%;
+    width: 80px; height: 80px; border-radius: 50%;
     border: 1.5px dashed rgba(56, 189, 248, 0.35);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: flex; align-items: center; justify-content: center;
     animation: spinSlow 18s linear infinite;
   }
-
-  @keyframes spinSlow {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
+  @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
   .emblem-core {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
+    width: 44px; height: 44px; border-radius: 50%;
     background: radial-gradient(circle, #e0f2fe 0%, #0284c7 65%, rgba(2,132,199,0.2) 100%);
     box-shadow: 0 0 24px var(--cyan-glow), inset 0 0 10px #fff;
     position: absolute;
   }
 
-  .hero-title {
-    margin: 0;
-    font-size: 1.7rem;
-    font-weight: 900;
-    letter-spacing: 0.5px;
-  }
+  .hero-title { margin: 0; font-size: 1.7rem; font-weight: 900; letter-spacing: 0.5px; }
   .hero-title .red-word { color: var(--red-bright); }
-
-  .hero-desc {
-    color: var(--muted);
-    font-size: 0.84rem;
-    text-align: center;
-    line-height: 1.55;
-    margin: 8px 0 14px;
-  }
+  .hero-desc { color: var(--muted); font-size: 0.84rem; text-align: center; line-height: 1.55; margin: 8px 0 14px; }
 
   .name-input {
-    width: 100%;
-    background: #0a0e17;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 14px;
-    padding: 13px;
-    color: #fff;
-    font-size: 1.05rem;
-    font-weight: 700;
-    text-align: center;
-    outline: none;
-    margin-bottom: 12px;
+    width: 100%; background: #0a0e17; border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px; padding: 13px; color: #fff; font-size: 1.05rem;
+    font-weight: 700; text-align: center; outline: none; margin-bottom: 12px;
   }
-  .name-input:focus {
-    border-color: var(--cyan);
-    box-shadow: 0 0 14px rgba(56, 189, 248, 0.25);
-  }
+  .name-input:focus { border-color: var(--cyan); box-shadow: 0 0 14px rgba(56, 189, 248, 0.25); }
 
   .btn {
-    width: 100%;
-    padding: 13px 16px;
-    border-radius: 14px;
-    border: none;
-    font-size: 0.96rem;
-    font-weight: 800;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    margin-bottom: 10px;
-    transition: transform 0.12s, opacity 0.2s;
+    width: 100%; padding: 13px 16px; border-radius: 14px; border: none;
+    font-size: 0.96rem; font-weight: 800; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin-bottom: 10px; transition: transform 0.12s, opacity 0.2s;
   }
   .btn:active { transform: scale(0.97); }
   .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-red { background: linear-gradient(135deg, #be123c 0%, #ef4444 100%); color: #fff; box-shadow: 0 6px 22px rgba(225, 29, 72, 0.4); }
+  .btn-blue-outline { background: rgba(14, 42, 66, 0.65); border: 1px solid rgba(56, 189, 248, 0.4); color: #fff; }
+  .btn-bot { background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.45); color: var(--gold); margin-bottom: 0; }
 
-  .btn-red {
-    background: linear-gradient(135deg, #be123c 0%, #ef4444 100%);
-    color: #fff;
-    box-shadow: 0 6px 22px rgba(225, 29, 72, 0.4);
-  }
-
-  .btn-blue-outline {
-    background: rgba(14, 42, 66, 0.65);
-    border: 1px solid rgba(56, 189, 248, 0.4);
-    color: #fff;
-  }
-
-  .btn-bot {
-    background: rgba(251, 191, 36, 0.12);
-    border: 1px solid rgba(251, 191, 36, 0.45);
-    color: var(--gold);
-    margin-bottom: 0;
-  }
-
-  .mode-selector {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-    width: 100%;
-    margin: 6px 0 12px;
-  }
+  .mode-selector { display: flex; flex-direction: column; gap: 7px; width: 100%; margin: 6px 0 12px; }
   .mode-chip {
-    width: 100%;
-    padding: 10px 12px;
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    color: #e2e8f0;
-    font-weight: 800;
-    font-size: 0.85rem;
-    text-align: right;
-    cursor: pointer;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    width: 100%; padding: 10px 12px; border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #e2e8f0; font-weight: 800; font-size: 0.85rem; text-align: right; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center;
   }
-  .mode-chip.active {
-    background: rgba(56, 189, 248, 0.16);
-    border-color: var(--cyan);
-    color: #fff;
-    box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
-  }
+  .mode-chip.active { background: rgba(56, 189, 248, 0.16); border-color: var(--cyan); color: #fff; box-shadow: 0 0 12px rgba(56, 189, 248, 0.35); }
 
-  .rounds-selector, .pot-selector {
-    display: flex;
-    gap: 6px;
-    width: 100%;
-    margin: 6px 0 12px;
-  }
+  .rounds-selector, .pot-selector { display: flex; gap: 6px; width: 100%; margin: 6px 0 12px; }
   .round-chip, .pot-chip {
-    flex: 1;
-    padding: 9px 0;
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    color: var(--muted);
-    font-weight: 800;
-    font-size: 0.85rem;
-    text-align: center;
-    cursor: pointer;
-    transition: all 0.15s;
+    flex: 1; padding: 9px 0; border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--muted); font-weight: 800; font-size: 0.85rem; text-align: center; cursor: pointer;
   }
-  .round-chip.active, .pot-chip.active {
-    background: rgba(225, 29, 72, 0.22);
-    border-color: var(--red-bright);
-    color: #fff;
-    box-shadow: 0 0 12px var(--red-glow);
-  }
-  .pot-chip.active {
-    background: rgba(251, 191, 36, 0.2);
-    border-color: var(--gold);
-    color: var(--gold);
-    box-shadow: 0 0 12px rgba(251, 191, 36, 0.45);
-  }
+  .round-chip.active { background: rgba(225, 29, 72, 0.22); border-color: var(--red-bright); color: #fff; box-shadow: 0 0 12px var(--red-glow); }
+  .pot-chip.active { background: rgba(251, 191, 36, 0.2); border-color: var(--gold); color: var(--gold); box-shadow: 0 0 12px rgba(251, 191, 36, 0.45); }
 
-  .setting-label {
-    width: 100%;
-    text-align: center;
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: var(--muted);
-    margin-top: 4px;
-  }
+  .setting-label { width: 100%; text-align: center; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-top: 4px; }
 
   .top-hud-card {
-    width: 100%;
-    background: #121622;
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-radius: 18px;
-    padding: 10px 12px;
-    margin-bottom: 10px;
+    width: 100%; background: #121622; border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 18px; padding: 10px 12px; margin-bottom: 10px;
   }
-
   .lock-status-strip {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 12px;
-    padding: 8px 12px;
-    text-align: center;
-    font-size: 0.84rem;
-    font-weight: 700;
-    color: #e2e8f0;
-    margin-bottom: 10px;
+    background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px; padding: 8px 12px; text-align: center;
+    font-size: 0.84rem; font-weight: 700; color: #e2e8f0; margin-bottom: 10px;
   }
+  .hud-controls-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+  .hud-pot-pill { background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.35); color: var(--gold); padding: 6px 10px; border-radius: 10px; font-size: 0.78rem; font-weight: 800; }
+  .hud-timer-chip { background: #0b0f19; border: 1px solid rgba(56, 189, 248, 0.35); padding: 6px 11px; border-radius: 10px; font-size: 0.85rem; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; }
+  .hud-timer-chip.danger { border-color: var(--red-bright); color: #fda4af; box-shadow: 0 0 12px var(--red-glow); animation: pulseDanger 0.38s infinite alternate; }
+  @keyframes pulseDanger { from { transform: scale(1); } to { transform: scale(1.08); } }
 
-  .hud-controls-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
+  .hud-mini-btn { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); color: #fff; padding: 6px 10px; border-radius: 10px; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
+  .hud-mini-btn.exit { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
 
-  .hud-pot-pill {
-    background: rgba(251, 191, 36, 0.1);
-    border: 1px solid rgba(251, 191, 36, 0.35);
-    color: var(--gold);
-    padding: 6px 10px;
-    border-radius: 10px;
-    font-size: 0.78rem;
-    font-weight: 800;
-  }
-
-  .hud-timer-chip {
-    background: #0b0f19;
-    border: 1px solid rgba(56, 189, 248, 0.35);
-    padding: 6px 11px;
-    border-radius: 10px;
-    font-size: 0.85rem;
-    font-weight: 900;
-    color: #fff;
-    font-variant-numeric: tabular-nums;
-  }
-  .hud-timer-chip.danger {
-    border-color: var(--red-bright);
-    color: #fda4af;
-    box-shadow: 0 0 12px var(--red-glow);
-    animation: pulseDanger 0.38s infinite alternate;
-  }
-
-  @keyframes pulseDanger {
-    from { transform: scale(1); }
-    to { transform: scale(1.08); }
-  }
-
-  .hud-mini-btn {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    color: #fff;
-    padding: 6px 10px;
-    border-radius: 10px;
-    font-size: 0.76rem;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .hud-mini-btn.exit {
-    border-color: rgba(239, 68, 68, 0.45);
-    color: #fca5a5;
-  }
-
-  .stats-grid {
-    width: 100%;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-
-  .stat-box {
-    background: #121622;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 14px;
-    padding: 9px 10px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-    text-align: center;
-  }
-
-  .stat-label {
-    font-size: 0.72rem;
-    color: var(--muted);
-    margin-bottom: 3px;
-  }
-
-  .stat-value {
-    font-size: 1.02rem;
-    font-weight: 900;
-    color: #fff;
-  }
+  .stats-grid { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .stat-box { background: #121622; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 9px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; text-align: center; }
+  .stat-label { font-size: 0.72rem; color: var(--muted); margin-bottom: 3px; }
+  .stat-value { font-size: 1.02rem; font-weight: 900; color: #fff; }
   .stat-value.gold { color: var(--gold); }
   .stat-value.red { color: var(--red-bright); }
-  .stat-value.cyan { color: var(--cyan); }
 
   .eye-toggle {
-    position: absolute;
-    left: 8px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 26px;
-    height: 26px;
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.8rem;
-    cursor: pointer;
+    position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
+    width: 26px; height: 26px; border-radius: 8px;
+    background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #fff; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; cursor: pointer;
   }
 
   .arena-panel {
-    width: 100%;
-    background: #10141f;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 22px;
-    padding: 12px 10px 14px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-bottom: 10px;
-    transition: box-shadow 0.3s, border-color 0.3s;
+    width: 100%; background: #10141f; border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 22px; padding: 12px 10px 14px; display: flex; flex-direction: column; align-items: center;
+    margin-bottom: 10px; transition: box-shadow 0.3s, border-color 0.3s;
   }
-
-  .arena-panel.red-flash {
-    border-color: rgba(255, 46, 85, 0.85);
-    animation: arenaRedFlash 0.55s infinite alternate;
-  }
-
-  @keyframes arenaRedFlash {
-    from { box-shadow: 0 0 12px rgba(225, 29, 72, 0.25); }
-    to { box-shadow: 0 0 38px rgba(255, 46, 85, 0.75); }
-  }
+  .arena-panel.red-flash { border-color: rgba(255, 46, 85, 0.85); animation: arenaRedFlash 0.55s infinite alternate; }
+  @keyframes arenaRedFlash { from { box-shadow: 0 0 12px rgba(225, 29, 72, 0.25); } to { box-shadow: 0 0 38px rgba(255, 46, 85, 0.75); } }
 
   .instruction-pill {
-    width: 96%;
-    background: rgba(225, 29, 72, 0.12);
-    border: 1px solid rgba(225, 29, 72, 0.35);
-    color: #fda4af;
-    border-radius: 12px;
-    padding: 7px 10px;
-    text-align: center;
-    font-size: 0.78rem;
-    font-weight: 700;
-    margin-bottom: 6px;
+    width: 96%; background: rgba(225, 29, 72, 0.12); border: 1px solid rgba(225, 29, 72, 0.35);
+    color: #fda4af; border-radius: 12px; padding: 7px 10px; text-align: center;
+    font-size: 0.78rem; font-weight: 700; margin-bottom: 6px;
   }
 
-  .arena-wrap {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    max-width: 370px;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
+  .arena-wrap { width: 100%; aspect-ratio: 1 / 1; max-width: 370px; position: relative; display: flex; align-items: center; justify-content: center; }
 
   .center-circle-ring {
-    width: 122px;
-    height: 122px;
-    border-radius: 50%;
+    width: 122px; height: 122px; border-radius: 50%;
     background: radial-gradient(circle, rgba(225, 29, 72, 0.22) 0%, rgba(10, 12, 20, 0.96) 75%);
     border: 2.5px solid var(--red-bright);
     box-shadow: 0 0 32px var(--red-glow), inset 0 0 22px var(--red-glow);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    z-index: 5;
-    transition: all 0.5s ease;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 5;
   }
-
-  .center-circle-ring.urgent-pulse {
-    animation: corePulseRed 0.38s infinite alternate;
-    border-color: #fff;
-    background: radial-gradient(circle, rgba(255, 46, 85, 0.65) 0%, rgba(120, 8, 30, 0.95) 85%);
-  }
-
-  .center-circle-ring.critical-pulse {
-    animation: corePulseRed 0.18s infinite alternate;
-    border-color: #fff;
-    background: radial-gradient(circle, rgba(255, 20, 55, 0.92) 0%, rgba(140, 0, 25, 1) 90%);
-  }
-
-  .center-circle-ring.powered-off {
-    border-color: #334155;
-    background: #090c14;
-    box-shadow: none;
-    opacity: 0.45;
-  }
-
+  .center-circle-ring.urgent-pulse { animation: corePulseRed 0.38s infinite alternate; border-color: #fff; background: radial-gradient(circle, rgba(255, 46, 85, 0.65) 0%, rgba(120, 8, 30, 0.95) 85%); }
+  .center-circle-ring.critical-pulse { animation: corePulseRed 0.18s infinite alternate; border-color: #fff; background: radial-gradient(circle, rgba(255, 20, 55, 0.92) 0%, rgba(140, 0, 25, 1) 90%); }
   @keyframes corePulseRed {
-    from {
-      transform: scale(0.95);
-      box-shadow: 0 0 28px rgba(255, 46, 85, 0.7), inset 0 0 18px rgba(255, 46, 85, 0.6);
-    }
-    to {
-      transform: scale(1.12);
-      box-shadow: 0 0 65px rgba(255, 20, 60, 1), inset 0 0 35px rgba(255, 255, 255, 0.85);
-    }
+    from { transform: scale(0.95); box-shadow: 0 0 28px rgba(255, 46, 85, 0.7), inset 0 0 18px rgba(255, 46, 85, 0.6); }
+    to { transform: scale(1.12); box-shadow: 0 0 65px rgba(255, 20, 60, 1), inset 0 0 35px rgba(255, 255, 255, 0.85); }
   }
 
   .center-round-lbl { font-size: 0.72rem; color: #cbd5e1; font-weight: 700; }
@@ -557,309 +247,80 @@
   .center-pot-small { font-size: 0.78rem; font-weight: 800; color: var(--gold); text-align:center; padding:0 6px; }
 
   .player-node {
-    position: absolute;
-    width: 62px;
-    transform: translate(-50%, -50%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    cursor: pointer;
-    z-index: 10;
-    transition: opacity 0.3s, transform 0.2s;
+    position: absolute; width: 62px; transform: translate(-50%, -50%);
+    display: flex; flex-direction: column; align-items: center; cursor: pointer; z-index: 10;
   }
 
   .tie-arrow-head {
-    position: absolute;
-    top: -20px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 0;
-    height: 0;
-    border-left: 8px solid transparent;
-    border-right: 8px solid transparent;
-    border-top: 12px solid #ff1744;
-    animation: arrowFlashRedWhite 0.28s infinite alternate;
-    pointer-events: none;
-    z-index: 25;
+    position: absolute; top: -20px; left: 50%; transform: translateX(-50%);
+    width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 12px solid #ff1744;
+    animation: arrowFlashRedWhite 0.28s infinite alternate; pointer-events: none; z-index: 25;
   }
-
   @keyframes arrowFlashRedWhite {
-    0% {
-      border-top-color: #ff1744;
-      filter: drop-shadow(0 0 6px #ff1744);
-      transform: translateX(-50%) translateY(0);
-    }
-    100% {
-      border-top-color: #ffffff;
-      filter: drop-shadow(0 0 10px #ffffff);
-      transform: translateX(-50%) translateY(-4px);
-    }
+    0% { border-top-color: #ff1744; filter: drop-shadow(0 0 6px #ff1744); transform: translateX(-50%) translateY(0); }
+    100% { border-top-color: #ffffff; filter: drop-shadow(0 0 10px #ffffff); transform: translateX(-50%) translateY(-4px); }
   }
 
   .player-disc {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: #161b28;
+    width: 38px; height: 38px; border-radius: 50%; background: #161b28;
     border: 2px solid rgba(255, 255, 255, 0.22);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.85rem;
-    font-weight: 900;
-    color: #fff;
-    position: relative;
-    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem; font-weight: 900; color: #fff; position: relative;
   }
-
-  .player-node.is-me .player-disc {
-    border-color: var(--gold);
-    background: rgba(251, 191, 36, 0.16);
-    color: var(--gold);
-    box-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
-  }
-
-  .player-node.voted-target .player-disc {
-    animation: myVoteRedFlash 0.45s infinite alternate;
-  }
-
+  .player-node.is-me .player-disc { border-color: var(--gold); background: rgba(251, 191, 36, 0.16); color: var(--gold); box-shadow: 0 0 14px rgba(251, 191, 36, 0.45); }
+  .player-node.voted-target .player-disc { animation: myVoteRedFlash 0.45s infinite alternate; }
   @keyframes myVoteRedFlash {
-    0% {
-      border-color: #ff1744;
-      background: rgba(225, 29, 72, 0.25);
-      box-shadow: 0 0 10px rgba(255, 23, 68, 0.55);
-      transform: scale(1.06);
-    }
-    100% {
-      border-color: #ffffff;
-      background: rgba(255, 23, 68, 0.85);
-      box-shadow: 0 0 26px rgba(255, 23, 68, 1), 0 0 10px #ffffff;
-      transform: scale(1.16);
-    }
+    0% { border-color: #ff1744; background: rgba(225, 29, 72, 0.25); box-shadow: 0 0 10px rgba(255, 23, 68, 0.55); transform: scale(1.06); }
+    100% { border-color: #ffffff; background: rgba(255, 23, 68, 0.85); box-shadow: 0 0 26px rgba(255, 23, 68, 1), 0 0 10px #ffffff; transform: scale(1.16); }
   }
+  .player-node.dead { opacity: 0.22; pointer-events: none; filter: grayscale(1); }
+  .player-node.electrocuted .player-disc { border-color: #ffffff !important; background: #ff1744 !important; box-shadow: 0 0 28px #ff1744, 0 0 55px #ffffff !important; animation: shockShake 0.07s infinite; }
+  @keyframes shockShake { 0% { transform: translate(-3px, 2px) scale(1.2); } 50% { transform: translate(3px, -2px) scale(1.25); } 100% { transform: translate(-2px, -3px) scale(1.2); } }
 
-  .player-node.tied-active .player-disc {
-    border-color: #fff;
-    box-shadow: 0 0 18px #ff1744;
-  }
-
-  .player-node.dead {
-    opacity: 0.22;
-    pointer-events: none;
-    filter: grayscale(1);
-  }
-
-  .player-node.electrocuted .player-disc {
-    border-color: #ffffff !important;
-    background: #ff1744 !important;
-    box-shadow: 0 0 28px #ff1744, 0 0 55px #ffffff !important;
-    animation: shockShake 0.07s infinite;
-  }
-
-  @keyframes shockShake {
-    0% { transform: translate(-3px, 2px) scale(1.2); }
-    50% { transform: translate(3px, -2px) scale(1.25); }
-    100% { transform: translate(-2px, -3px) scale(1.2); }
-  }
-
-  .player-name {
-    margin-top: 3px;
-    font-size: 0.68rem;
-    font-weight: 700;
-    color: #e2e8f0;
-    max-width: 68px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    text-align: center;
-  }
-
-  .player-subtag {
-    font-size: 0.58rem;
-    color: var(--cyan);
-    max-width: 70px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    text-align: center;
-  }
+  .player-name { margin-top: 3px; font-size: 0.7rem; font-weight: 700; color: #e2e8f0; max-width: 68px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
 
   .voters-footer-pill {
-    width: 96%;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 12px;
-    padding: 8px 12px;
-    margin-top: 6px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 0.8rem;
-    font-weight: 700;
+    width: 96%; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px; padding: 8px 12px; margin-top: 6px;
+    display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; font-weight: 700;
   }
 
-  .chat-card {
-    width: 100%;
-    background: #121622;
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-radius: 20px;
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .chat-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 0.86rem;
-    font-weight: 800;
-    color: #e2e8f0;
-    padding-bottom: 8px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-    margin-bottom: 8px;
-  }
-
-  .chat-messages {
-    height: 165px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-    padding-left: 4px;
-    margin-bottom: 10px;
-    scroll-behavior: smooth;
-  }
-
-  .chat-msg {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    border-radius: 12px;
-    padding: 7px 10px;
-    font-size: 0.81rem;
-    line-height: 1.45;
-  }
-
-  .chat-msg.mine {
-    background: rgba(56, 189, 248, 0.12);
-    border-color: rgba(56, 189, 248, 0.3);
-  }
-
-  .chat-msg.system {
-    background: rgba(225, 29, 72, 0.1);
-    border-color: rgba(225, 29, 72, 0.25);
-    color: #fda4af;
-    text-align: center;
-    font-weight: 700;
-  }
-
-  .chat-sender {
-    font-weight: 800;
-    color: var(--gold);
-    margin-left: 6px;
-  }
+  .chat-card { width: 100%; background: #121622; border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 20px; padding: 12px; display: flex; flex-direction: column; }
+  .chat-header { display: flex; align-items: center; justify-content: space-between; font-size: 0.86rem; font-weight: 800; color: #e2e8f0; padding-bottom: 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.07); margin-bottom: 8px; }
+  .chat-messages { height: 165px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding-left: 4px; margin-bottom: 10px; scroll-behavior: smooth; }
+  .chat-msg { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 12px; padding: 7px 10px; font-size: 0.81rem; line-height: 1.45; }
+  .chat-msg.mine { background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.3); }
+  .chat-msg.system { background: rgba(225, 29, 72, 0.1); border-color: rgba(225, 29, 72, 0.25); color: #fda4af; text-align: center; font-weight: 700; }
+  .chat-sender { font-weight: 800; color: var(--gold); margin-left: 6px; }
   .chat-msg.mine .chat-sender { color: var(--cyan); }
+  .chat-input-row { display: flex; gap: 8px; }
+  .chat-input { flex: 1; background: #090d16; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 12px; padding: 10px 12px; color: #fff; font-size: 0.86rem; outline: none; }
+  .chat-send-btn { background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%); color: #030712; border: none; border-radius: 12px; padding: 0 16px; font-weight: 800; font-size: 0.86rem; cursor: pointer; }
 
-  .chat-input-row {
-    display: flex;
-    gap: 8px;
-  }
+  #lightningCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40; }
+  .flash-overlay { position: fixed; inset: 0; background: radial-gradient(circle, #ffffff 0%, #ff1744 80%); opacity: 0; pointer-events: none; z-index: 120; transition: opacity 0.08s ease-out; }
 
-  .chat-input {
-    flex: 1;
-    background: #090d16;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 12px;
-    padding: 10px 12px;
-    color: #fff;
-    font-size: 0.86rem;
-    outline: none;
-  }
-  .chat-input:focus { border-color: var(--cyan); }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(4, 6, 12, 0.88); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 80; }
+  .modal-box { width: 100%; max-width: 400px; background: #111623; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 22px; padding: 20px 16px; text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8); }
+  .victim-card { border-color: var(--red-bright); box-shadow: 0 0 45px var(--red-glow); }
 
-  .chat-send-btn {
-    background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
-    color: #030712;
-    border: none;
-    border-radius: 12px;
-    padding: 0 16px;
-    font-weight: 800;
-    font-size: 0.86rem;
-    cursor: pointer;
-  }
+  .leaderboard-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: rgba(255, 255, 255, 0.05); border-radius: 12px; margin-bottom: 8px; font-weight: 700; font-size: 0.86rem; }
+  .leaderboard-row.first { background: rgba(251, 191, 36, 0.16); border: 1px solid var(--gold); }
 
-  #lightningCanvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 40;
-  }
-
-  .flash-overlay {
-    position: fixed;
-    inset: 0;
-    background: radial-gradient(circle, #ffffff 0%, #ff1744 80%);
-    opacity: 0;
-    pointer-events: none;
-    z-index: 120;
-    transition: opacity 0.08s ease-out;
-  }
-
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(4, 6, 12, 0.88);
-    backdrop-filter: blur(8px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    z-index: 80;
-  }
-
-  .modal-box {
-    width: 100%;
-    max-width: 400px;
-    background: #111623;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 22px;
-    padding: 20px 16px;
-    text-align: center;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
-  }
-
-  .victim-card {
-    border-color: var(--red-bright);
-    box-shadow: 0 0 45px var(--red-glow);
-  }
-
-  .leaderboard-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 12px;
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 12px;
-    margin-bottom: 8px;
-    font-weight: 700;
-    font-size: 0.86rem;
-  }
-  .leaderboard-row.first {
-    background: rgba(251, 191, 36, 0.16);
-    border: 1px solid var(--gold);
-  }
-
-  .rules-list {
-    text-align: right;
-    font-size: 0.82rem;
-    color: #cbd5e1;
-    line-height: 1.65;
-    padding-right: 18px;
-    margin: 10px 0 16px;
-  }
+  .rules-list { text-align: right; font-size: 0.82rem; color: #cbd5e1; line-height: 1.65; padding-right: 18px; margin: 10px 0 16px; }
   .rules-list li { margin-bottom: 6px; }
+
+  .bio-card-box {
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 14px;
+    padding: 12px;
+    margin: 12px 0;
+    text-align: right;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: #e2e8f0;
+  }
 </style>
 </head>
 <body ontouchstart="unlockAudio()" onclick="unlockAudio()">
@@ -885,7 +346,7 @@
 
     <h1 class="hero-title">CIRCLE | <span class="red-word">الدائرة</span></h1>
     <p class="hero-desc">
-      ثلاثة أطوار لعب جماعي مباشر (3 إلى 15 لاعباً): الخزنة العظمى، القاتل الخفي، وفيلم سيركل الأساسي (30 شخصية)!
+      ثلاثة أطوار لعب جماعي مباشر (3 إلى 15 لاعباً): الخزنة العظمى، القاتل الخفي، وفيلم سيركل الأساسي (30 شخصية بقصصها)!
     </p>
 
     <input id="playerNameInput" class="name-input" type="text" maxlength="14" placeholder="اكتب اسمك هنا...">
@@ -969,7 +430,6 @@
 <section id="gameScreen" class="screen hidden">
   <div class="top-hud-card">
     <div id="lockStatusStrip" class="lock-status-strip">في انتظار بدء الجولة...</div>
-
     <div class="hud-controls-row">
       <button class="hud-mini-btn exit" onclick="leaveRoomToHome()">خروج</button>
       <button class="hud-mini-btn" onclick="openRules()">📜 القواعد</button>
@@ -978,7 +438,6 @@
     </div>
   </div>
 
-  <!-- شريط الكود وإعدادات المضيف داخل الغرفة -->
   <div id="lobbyCodeBar" class="top-hud-card" style="text-align:center;">
     <div style="font-size:0.78rem; color:var(--muted);">كود الغرفة الخاصة (أرسله لأخوياك)</div>
     <div style="display:flex; align-items:center; justify-content:center; gap:10px; margin:6px 0;">
@@ -1028,13 +487,11 @@
       <span id="gridLeftLabel" class="stat-label">الصندوق المتبقي</span>
       <span id="gridPotText" class="stat-value gold">150,000</span>
     </div>
-
     <div class="stat-box">
       <button class="eye-toggle" onclick="toggleSecretMask()" title="إظهار/إخفاء">👁️</button>
       <span id="gridRightLabel" class="stat-label">مبلغك السري الفريد</span>
       <span id="gridSecretText" class="stat-value gold">---</span>
     </div>
-
     <div class="stat-box" style="grid-column: span 2;">
       <span class="stat-label">الباقون في الدائرة</span>
       <span id="gridAliveText" class="stat-value red">15 / 15</span>
@@ -1079,6 +536,24 @@
   </div>
 </section>
 
+<!-- نافذة كشف بطاقة الشخصية (فيلم سيركل الأساسي) -->
+<div id="charInfoModal" class="modal-backdrop hidden">
+  <div class="modal-box" style="border-color: var(--cyan);">
+    <div style="font-size:1.8rem;">🎭</div>
+    <h2 id="charInfoPlayerName" style="margin:4px 0; color:#fff;">---</h2>
+    <div id="charInfoRoleTitle" style="font-size:1.25rem; font-weight:900; color:var(--cyan); margin:6px 0;">---</div>
+    <div style="display:inline-block; background:rgba(251,191,36,0.16); border:1px solid var(--gold); color:var(--gold); padding:5px 14px; border-radius:10px; font-weight:900; font-size:0.95rem; margin:4px 0;">
+      نقاط الشخصية: <span id="charInfoPoints">0</span>
+    </div>
+    <div class="bio-card-box">
+      <div style="color:var(--cyan); font-weight:800; font-size:0.78rem; margin-bottom:4px;">📌 معلومة شخصية:</div>
+      <div id="charInfoBio">---</div>
+    </div>
+    <button id="charInfoVoteBtn" class="btn btn-red" onclick="confirmVoteFromCharModal()">⚡ تصويت سري ضد هذا اللاعب</button>
+    <button class="btn btn-blue-outline" style="margin-bottom:0;" onclick="closeCharInfoModal()">إغلاق</button>
+  </div>
+</div>
+
 <!-- نافذة قواعد الأطوار -->
 <div id="rulesModal" class="modal-backdrop hidden">
   <div class="modal-box">
@@ -1086,37 +561,34 @@
     <ol class="rules-list">
       <li><b>💰 الخزنة العظمى:</b> يتوزع مبلغ الصندوق (50k/100k/150k) سراً بأرقام فريدة؛ من يُصعق ينخصم مبلغه. آخر لاعبين يختاران <b>تقاسم</b> أو <b>غدر</b>.</li>
       <li><b>🗡️ القاتل الخفي:</b> لاعب واحد يكون <b>القاتل الخفي</b>. إذا لم يأتِ عليه أي صوت في الدورة <b>يُحسب صوته هو فقط</b> ويُصعق هدفه! إذا أُقصي القاتل تنتهي اللعبة بفوز الباقين، وإذا بقي آخر لاعبين يفوز القاتل دايركت.</li>
-      <li><b>🎬 فيلم سيركل الأساسي:</b> تتوزع <b>30 شخصية</b> عشوائياً بدون تكرار (طفل 10 نقاط، حامل 9، عجوز 3...). في آخر لاعبين يختاران: <b>تضحية</b> (نصف نقاطه والفائز يأخذ نقاطه كاملة) أو <b>تصويت على بعض</b> (حسم تصويت ثاني؛ لو واحد صوّت والثاني لا يُحسب كمُضحي، ولو صوّتوا الاثنين أو ما صوّت أحد يموتون الاثنين!).</li>
-      <li><b>الموسيقى والتعادل:</b> أرضية توتر هادئة أول 1:20 ← طنين إيقاعي من 40ث إلى 4ث ← طاقة كهرومغناطيسية آخر 4ث ← صاعق ضخم عند الصفر!</li>
+      <li><b>🎬 فيلم سيركل الأساسي:</b> في الدائرة تظهر <b>أسامي اللاعبين فقط</b>. اضغط على أي لاعب لتظهر لك <b>صفة الشخصية ومعلومة خيالية عنها وكم نقاطها</b>، ثم صوّت ضده إذا أردت.</li>
+      <li><b>الصوتيات:</b> دقات ساعة تتسارع من بداية الجولة للصفر + موسيقى التوتر والطنين الإيقاعي في آخر 40 ثانية + دقات القلب آخر 10 ثوانٍ + الصاعق عند الصفر!</li>
     </ol>
     <button class="btn btn-red" style="margin-bottom:0;" onclick="closeRules()">فهمت القواعد</button>
   </div>
 </div>
 
-<!-- نافذة كشف الضحية / الضحايا -->
+<!-- نافذة كشف الضحية -->
 <div id="victimModal" class="modal-backdrop hidden">
   <div class="modal-box victim-card">
     <div style="font-size:2.4rem;">⚡</div>
     <h2 id="victimTitleText" style="margin:6px 0; color:var(--red-bright);">تم صعق اللاعب</h2>
     <div id="victimNameText" style="font-size:1.45rem; font-weight:900; margin:8px 0;">---</div>
     <div style="background:rgba(225,29,72,0.14); border:1px solid rgba(225,29,72,0.4); border-radius:14px; padding:12px; margin:12px 0;">
-      <div id="victimDetailLabel" style="font-size:0.84rem; color:#fda4af;">التفاصيل:</div>
+      <div style="font-size:0.84rem; color:#fda4af;">التفاصيل:</div>
       <div id="victimDeductionText" style="font-size:1.3rem; font-weight:900; color:#fff; margin-top:4px;">---</div>
     </div>
     <div id="remainingPotText" style="font-size:0.92rem; color:var(--gold); font-weight:800;">---</div>
   </div>
 </div>
 
-<!-- نافذة المواجهة النهائية (تدعم الخزنة العظمى + فيلم سيركل الأساسي) -->
+<!-- نافذة المواجهة النهائية -->
 <div id="showdownModal" class="modal-backdrop hidden">
   <div class="modal-box" style="border-color: var(--gold);">
     <div style="font-size:2rem;">⚖️</div>
     <h2 id="showdownTitle" style="margin:6px 0; color:var(--gold);">المواجهة النهائية</h2>
-    <p id="showdownDesc" style="color:var(--muted); font-size:0.86rem; line-height:1.5;">
-      بقي لاعبان فقط في الدائرة! اختر قرارك السري الآن:
-    </p>
+    <p id="showdownDesc" style="color:var(--muted); font-size:0.86rem; line-height:1.5;">بقي لاعبان فقط في الدائرة!</p>
     <div id="showdownPotInfo" style="font-size:1.05rem; font-weight:900; color:#fff; margin:10px 0;">---</div>
-
     <div id="showdownButtons"></div>
     <div id="showdownWaitingText" class="hidden" style="color:var(--cyan); font-weight:700; margin-top:12px;">
       تم قفل قرارك السري... في انتظار قرار اللاعب الآخر ⏳
@@ -1130,7 +602,6 @@
     <h2 id="resultsTitle" style="margin-top:0; color:var(--gold);">🏆 الترتيب النهائي</h2>
     <p id="resultsSubtitle" style="font-size:0.86rem; color:#cbd5e1; margin-bottom:12px; line-height:1.5;"></p>
     <div id="leaderboardList" style="max-height:250px; overflow-y:auto; margin-bottom:14px;"></div>
-
     <button id="nextRoundBtn" class="btn btn-red hidden" onclick="hostNextFullRound()">🔄 بدء الجولة الكاملة التالية</button>
     <button class="btn btn-blue-outline" style="margin-bottom:0;" onclick="leaveRoomToHome()">🏠 العودة للقائمة الرئيسية</button>
   </div>
@@ -1139,71 +610,60 @@
 <script>
 const FIREBASE_DB_URL = "https://circle-d1bad-default-rtdb.firebaseio.com";
 
-// ==================== 30 شخصية لطور فيلم سيركل الأساسي ====================
+// ==================== 30 شخصية لطور فيلم سيركل الأساسي (مع معلومة خيالية لكل شخصية) ====================
 const MOVIE_CHARACTERS = [
-  { name: "طفل", points: 10 },
-  { name: "امرأة حامل", points: 9 },
-  { name: "طفلة مريضة", points: 9 },
-  { name: "أم شابة", points: 8 },
-  { name: "مراهق", points: 8 },
-  { name: "طالبة جامعية", points: 8 },
-  { name: "طبيبة جراحة", points: 8 },
-  { name: "شاب", points: 7 },
-  { name: "شابة رياضية", points: 7 },
-  { name: "مسعف", points: 7 },
-  { name: "مهندس كهرباء", points: 7 },
-  { name: "أستاذ مدرسة", points: 6 },
-  { name: "رجل إطفاء", points: 6 },
-  { name: "جندي متقاعد", points: 6 },
-  { name: "محامي دفاع", points: 6 },
-  { name: "طيار", points: 6 },
-  { name: "مبرمج", points: 6 },
-  { name: "شرطي", points: 5 },
-  { name: "تاجر", points: 5 },
-  { name: "صحفي", points: 5 },
-  { name: "فنان رسام", points: 5 },
-  { name: "سائق شاحنة", points: 5 },
-  { name: "طباخ", points: 5 },
-  { name: "ربة منزل كبيرة", points: 4 },
-  { name: "رجل أعمال متقاعد", points: 4 },
-  { name: "خريج سجون", points: 4 },
-  { name: "مقامر", points: 4 },
-  { name: "عجوز", points: 3 },
-  { name: "عجوزة", points: 3 },
-  { name: "مسن مريض", points: 3 }
+  { name: "طفل", points: 10, bio: "عمره 6 سنوات، يحلم أن يصبح رائد فضاء وما زال ينتظر عودة أمه من العمل الليلي." },
+  { name: "امرأة حامل", points: 9, bio: "في شهرها الثامن، تحمل توأماً وكانت في طريقها للمستشفى لإجراء فحص روتيني قبل الاختطاف." },
+  { name: "طفلة مريضة", points: 9, bio: "تبلغ 8 سنوات وتعاني من مرض نادر؛ علاجها الوحيد مسجل باسمها في مختبر خارج المدينة." },
+  { name: "أم شابة", points: 8, bio: "تعمل ممرضة وتعيل طفلين صغيرين بمفردها بعد أن فقدت زوجها قبل عامين." },
+  { name: "مراهق", points: 8, bio: "طالب ثانوي متفوق في الرياضيات، تم ترشيحه لمنحة دراسية عالمية قبل يومين." },
+  { name: "طالبة جامعية", points: 8, bio: "تدرس الطب الحيوي، وتقول إنها اكتشفت مركباً أولياً قد يساعد في علاج أمراض القلب." },
+  { name: "طبيبة جراحة", points: 8, bio: "أجرت أكثر من 300 عملية ناجحة، ولديها عملية طارئة لمريض ينتظرها صباح الغد." },
+  { name: "شاب", points: 7, bio: "شاب طموح افتتح متجراً صغيراً الأسبوع الماضي ليجمع تكاليف زواجه." },
+  { name: "شابة رياضية", points: 7, bio: "بطلة ألعاب قوى، تستعد لتمثيل بلادها في أولمبياد الصيف القادم." },
+  { name: "مسعف", points: 7, bio: "أنقذ عشرات الأرواح في حوادث الطرق، وحصل على وسام الشجاعة مرتين." },
+  { name: "مهندس كهرباء", points: 7, bio: "يعمل في محطات الطاقة الوطنية ويدعي أنه يعرف طريقة تشغيل هذه الغرفة." },
+  { name: "أستاذ مدرسة", points: 6, bio: "يدرّس التاريخ منذ 12 سنة، ومحبوب جداً من طلابه الذين يكتب له بعضهم رسائل يومية." },
+  { name: "رجل إطفاء", points: 6, bio: "أُصيب بحرق بسيط في ذراعه الشهر الماضي أثناء إنقاذ عائلة من مبنى محترق." },
+  { name: "جندي متقاعد", points: 6, bio: "خدم 20 عاماً في الميدان؛ هادئ جداً، يراقب كل حركة ويعرف كيف يحافظ على أعصابه." },
+  { name: "محامي دفاع", points: 6, bio: "يتحدث بسرعة وبإقناع، لكنه اعترف ذات مرة أنه دافع عن مجرمين مقابل المال." },
+  { name: "طيار", points: 6, bio: "يقود رحلات دولية، ومعتاد على اتخاذ قرارات مصيرية في أجزاء من الثانية." },
+  { name: "مبرمج", points: 6, bio: "يعمل في الأمن السيبراني ويحاول تحليل إشارات الغرفة لإيجاد ثغرة في النظام." },
+  { name: "شرطي", points: 5, bio: "محقق جنائي صارم، يشعر أن أحد الموجودين في الدائرة يخفي ماضياً خطيراً." },
+  { name: "تاجر", points: 5, bio: "يمتلك سلسلة متاجر؛ يعرض دائماً صفقات مالية على الآخرين مقابل حمايته في التصويت." },
+  { name: "صحفي", points: 5, bio: "كان يحقق في اختفاءات غامضة في المدينة قبل أن يستيقظ فجأة داخل هذه الدائرة." },
+  { name: "فنان رسام", points: 5, bio: "يرسم لوحات سوداوية، ويقول إنه رأى هذه الدائرة في كابوس قبل أسبوع." },
+  { name: "سائق شاحنة", points: 5, bio: "يقطع آلاف الكيلومترات وحيداً لإعالة إخوته، لكنه سريع الغضب عند الجدال." },
+  { name: "طباخ", points: 5, bio: "يدير مطعماً عائلياً صغيراً، يحب تهدئة التوتر ويبني تحالفات سريعة مع الجميع." },
+  { name: "ربة منزل كبيرة", points: 4, bio: "أم لخمسة أبناء كبروا واستقلوا بحياتهم، تتحدث بحكمة لكنها تعيش وحيدة." },
+  { name: "رجل أعمال متقاعد", points: 4, bio: "باع شركاته منذ سنوات ويملك ثروة ضخمة في البنك بلا وريث مباشر." },
+  { name: "خريج سجون", points: 4, bio: "قضى 7 سنوات في السجن بتهمة سطو، وأُفرج عنه قبل شهر ويحاول بدء حياة نظيفة." },
+  { name: "مقامر", points: 4, bio: "غارق في الديون ويعتبر كل جولة في هذه الدائرة مثل لعبة رهان خطيرة." },
+  { name: "عجوز", points: 3, bio: "يبلغ من العمر 82 عاماً؛ عاش حياة طويلة وسافر حول العالم، ويعاني من ضعف في القلب." },
+  { name: "عجوزة", points: 3, bio: "تبلغ 79 عاماً، تقول إنها مستعدة للمغادرة بسلام إذا كان ذلك سينقذ شخصاً أصغر سناً." },
+  { name: "مسن مريض", points: 3, bio: "مصاب بمرض مزمن في مراحله الأخيرة، وأخبره الأطباء أنه لم يتبقَّ له سوى بضعة أشهر." }
 ];
 
 (function buildEmblemDots() {
   try {
     const container = document.getElementById('emblemContainer');
-    const count = 15;
-    const radius = 62;
-    for (let i = 0; i < count; i++) {
-      const angle = (i / count) * 2 * Math.PI - Math.PI / 2;
+    for (let i = 0; i < 15; i++) {
+      const angle = (i / 15) * 2 * Math.PI - Math.PI / 2;
       const dot = document.createElement('div');
       dot.className = 'emblem-dot';
-      dot.style.left = (80 + radius * Math.cos(angle)) + 'px';
-      dot.style.top = (80 + radius * Math.sin(angle)) + 'px';
+      dot.style.left = (80 + 62 * Math.cos(angle)) + 'px';
+      dot.style.top = (80 + 62 * Math.sin(angle)) + 'px';
       container.appendChild(dot);
     }
   } catch (e) {}
 })();
 
 let myId = '';
-try {
-  myId = localStorage.getItem('circle_uid') || ('p_' + Math.random().toString(36).substring(2, 10));
-  localStorage.setItem('circle_uid', myId);
-} catch (e) {
-  myId = 'p_' + Math.random().toString(36).substring(2, 10);
-}
-
+try { myId = localStorage.getItem('circle_uid') || ('p_' + Math.random().toString(36).substring(2, 10)); localStorage.setItem('circle_uid', myId); } catch (e) { myId = 'p_' + Math.random().toString(36).substring(2, 10); }
 let myName = '';
-try {
-  myName = localStorage.getItem('circle_name') || '';
-  if (myName) document.getElementById('playerNameInput').value = myName;
-} catch (e) {}
+try { myName = localStorage.getItem('circle_name') || ''; if (myName) document.getElementById('playerNameInput').value = myName; } catch (e) {}
 
-let selectedMode = 'vault'; // 'vault' | 'killer' | 'movie'
+let selectedMode = 'vault';
 let selectedTotalRounds = 1;
 let selectedPot = 150000;
 let currentRoomCode = '';
@@ -1217,15 +677,15 @@ let botChatterInterval = null;
 let lastRenderedChatCount = 0;
 let activeShockTargetIds = [];
 let delayModalUntil = 0;
+let inspectingPlayerId = '';
 
-// ==================== محرك الصوتيات المطابق تماماً لـ video_1.mp4 ====================
+// ==================== محرك الصوتيات: الساعة المتسارعة + التوتر (video_1.mp4) + القلب (10ث) ====================
 let audioCtx = null;
-let ambientNodes = null;
-let ambientRunning = false;
-let rhythmNodes = null;
-let rhythmRunning = false;
-let chargeNodes = null;
-let chargeRunning = false;
+let ambientNodes = null, ambientRunning = false;
+let rhythmNodes = null, rhythmRunning = false;
+let chargeNodes = null, chargeRunning = false;
+let nextTickTime = 0;
+let nextHeartTime = 0;
 let lastProcessedEventId = '';
 let lastStatusSeen = '';
 let hostLock = false;
@@ -1236,119 +696,108 @@ function unlockAudio() {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (AC) audioCtx = new AC();
     }
-    if (audioCtx && audioCtx.state === 'suspended') {
-      audioCtx.resume().catch(() => {});
-    }
-    if (audioCtx && !ambientRunning) {
-      const buf = audioCtx.createBuffer(1, 1, 22050);
-      const src = audioCtx.createBufferSource();
-      src.buffer = buf;
-      src.connect(audioCtx.destination);
-      src.start(0);
-    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
   } catch (e) {}
 }
 
+// دقة ساعة ميكانيكية (Clock Tick) تتسارع كلما مشى الوقت
+function playClockTick(intensity) {
+  try {
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(1100 + intensity * 700, now);
+    osc.frequency.exponentialRampToValueAtTime(220, now + 0.035);
+    gain.gain.setValueAtTime(0.08 + intensity * 0.14, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(now); osc.stop(now + 0.045);
+  } catch (e) {}
+}
+
+// دقة قلب (lub-dub) في آخر 10 ثوانٍ
+function playHeartbeat(intensity) {
+  try {
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const thump = (offset, freq, vol) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + offset);
+      osc.frequency.exponentialRampToValueAtTime(28, now + offset + 0.14);
+      gain.gain.setValueAtTime(0.001, now + offset);
+      gain.gain.linearRampToValueAtTime(vol, now + offset + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.18);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now + offset); osc.stop(now + offset + 0.2);
+    };
+    const v = 0.28 + intensity * 0.25;
+    thump(0, 72, v);
+    thump(0.16, 62, v * 0.8);
+  } catch (e) {}
+}
+
+// أرضية التوتر العميقة (نفس أجواء بداية المقطع)
 function startAmbientBed() {
   try {
     unlockAudio();
     if (!audioCtx || ambientRunning) return;
     const now = audioCtx.currentTime;
-    const osc1 = audioCtx.createOscillator();
-    osc1.type = 'sine';
-    osc1.frequency.setValueAtTime(48, now);
+    const osc1 = audioCtx.createOscillator(); osc1.type = 'sawtooth'; osc1.frequency.setValueAtTime(46, now);
+    const osc2 = audioCtx.createOscillator(); osc2.type = 'triangle'; osc2.frequency.setValueAtTime(69.2, now);
+    const filter = audioCtx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.setValueAtTime(140, now); filter.Q.setValueAtTime(2.5, now);
 
-    const osc2 = audioCtx.createOscillator();
-    osc2.type = 'triangle';
-    osc2.frequency.setValueAtTime(72.1, now);
+    // نبض بطيء للأرضية (LFO)
+    const lfo = audioCtx.createOscillator(); lfo.type = 'sine'; lfo.frequency.setValueAtTime(0.55, now);
+    const lfoGain = audioCtx.createGain(); lfoGain.gain.setValueAtTime(65, now);
+    const gain = audioCtx.createGain(); gain.gain.setValueAtTime(0.11, now);
 
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(125, now);
+    lfo.connect(lfoGain); lfoGain.connect(filter.frequency);
+    osc1.connect(filter); osc2.connect(filter);
+    filter.connect(gain); gain.connect(audioCtx.destination);
 
-    const gain = audioCtx.createGain();
-    gain.gain.setValueAtTime(0.03, now);
-
-    osc1.connect(filter);
-    osc2.connect(filter);
-    filter.connect(gain);
-    gain.connect(audioCtx.destination);
-
-    osc1.start(now);
-    osc2.start(now);
-
-    ambientNodes = { osc1, osc2, filter, gain };
-    ambientRunning = true;
+    osc1.start(now); osc2.start(now); lfo.start(now);
+    ambientNodes = { osc1, osc2, lfo, filter, gain }; ambientRunning = true;
   } catch (e) {}
 }
 
 function stopAmbientBed() {
   if (ambientNodes) {
-    [ambientNodes.osc1, ambientNodes.osc2].forEach(o => {
-      try { o.stop(); o.disconnect(); } catch (e) {}
-    });
+    [ambientNodes.osc1, ambientNodes.osc2, ambientNodes.lfo].forEach(o => { try { o.stop(); o.disconnect(); } catch (e) {} });
     ambientNodes = null;
   }
   ambientRunning = false;
 }
 
+// الطنين الإيقاعي في آخر 40 ثانية (مطابق لـ video_1.mp4)
 function startRhythmicHum() {
   try {
     unlockAudio();
     if (!audioCtx || rhythmRunning) return;
     const now = audioCtx.currentTime;
+    const osc1 = audioCtx.createOscillator(); osc1.type = 'sawtooth'; osc1.frequency.setValueAtTime(88, now);
+    const osc2 = audioCtx.createOscillator(); osc2.type = 'square'; osc2.frequency.setValueAtTime(132, now);
+    const filter = audioCtx.createBiquadFilter(); filter.type = 'lowpass'; filter.Q.setValueAtTime(4.2, now); filter.frequency.setValueAtTime(260, now);
+    const lfo = audioCtx.createOscillator(); lfo.type = 'sine'; lfo.frequency.setValueAtTime(2.0, now);
+    const lfoFilterGain = audioCtx.createGain(); lfoFilterGain.gain.setValueAtTime(280, now);
+    const lfoAmpGain = audioCtx.createGain(); lfoAmpGain.gain.setValueAtTime(0.14, now);
+    const amp = audioCtx.createGain(); amp.gain.setValueAtTime(0.22, now);
 
-    const osc1 = audioCtx.createOscillator();
-    osc1.type = 'sawtooth';
-    osc1.frequency.setValueAtTime(92, now);
-
-    const osc2 = audioCtx.createOscillator();
-    osc2.type = 'triangle';
-    osc2.frequency.setValueAtTime(138.6, now);
-
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.Q.setValueAtTime(3.8, now);
-    filter.frequency.setValueAtTime(220, now);
-
-    const lfo = audioCtx.createOscillator();
-    lfo.type = 'sine';
-    lfo.frequency.setValueAtTime(1.9, now);
-
-    const lfoFilterGain = audioCtx.createGain();
-    lfoFilterGain.gain.setValueAtTime(240, now);
-
-    const lfoAmpGain = audioCtx.createGain();
-    lfoAmpGain.gain.setValueAtTime(0.11, now);
-
-    const amp = audioCtx.createGain();
-    amp.gain.setValueAtTime(0.16, now);
-
-    lfo.connect(lfoFilterGain);
-    lfoFilterGain.connect(filter.frequency);
-
-    lfo.connect(lfoAmpGain);
-    lfoAmpGain.connect(amp.gain);
-
-    osc1.connect(filter);
-    osc2.connect(filter);
-    filter.connect(amp);
-    amp.connect(audioCtx.destination);
-
-    osc1.start(now);
-    osc2.start(now);
-    lfo.start(now);
-
-    rhythmNodes = { osc1, osc2, lfo, filter, amp };
-    rhythmRunning = true;
+    lfo.connect(lfoFilterGain); lfoFilterGain.connect(filter.frequency);
+    lfo.connect(lfoAmpGain); lfoAmpGain.connect(amp.gain);
+    osc1.connect(filter); osc2.connect(filter);
+    filter.connect(amp); amp.connect(audioCtx.destination);
+    osc1.start(now); osc2.start(now); lfo.start(now);
+    rhythmNodes = { osc1, osc2, lfo, filter, amp }; rhythmRunning = true;
   } catch (e) {}
 }
 
 function stopRhythmicHum() {
   if (rhythmNodes) {
-    [rhythmNodes.osc1, rhythmNodes.osc2, rhythmNodes.lfo].forEach(o => {
-      try { o.stop(); o.disconnect(); } catch (e) {}
-    });
+    [rhythmNodes.osc1, rhythmNodes.osc2, rhythmNodes.lfo].forEach(o => { try { o.stop(); o.disconnect(); } catch (e) {} });
     rhythmNodes = null;
   }
   rhythmRunning = false;
@@ -1359,167 +808,133 @@ function startEmCharge() {
     unlockAudio();
     if (!audioCtx || chargeRunning) return;
     const now = audioCtx.currentTime;
-
-    const oscA = audioCtx.createOscillator();
-    oscA.type = 'sawtooth';
-    oscA.frequency.setValueAtTime(85, now);
-
-    const oscB = audioCtx.createOscillator();
-    oscB.type = 'square';
-    oscB.frequency.setValueAtTime(170, now);
-
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.Q.setValueAtTime(5.0, now);
-    filter.frequency.setValueAtTime(180, now);
-
-    const wobble = audioCtx.createOscillator();
-    wobble.type = 'sine';
-    wobble.frequency.setValueAtTime(14, now);
-    const wobbleGain = audioCtx.createGain();
-    wobbleGain.gain.setValueAtTime(22, now);
-
-    const gain = audioCtx.createGain();
-    gain.gain.setValueAtTime(0.06, now);
-
-    wobble.connect(wobbleGain);
-    wobbleGain.connect(oscA.frequency);
-
-    oscA.connect(filter);
-    oscB.connect(filter);
-    filter.connect(gain);
-    gain.connect(audioCtx.destination);
-
-    oscA.start(now);
-    oscB.start(now);
-    wobble.start(now);
-
-    chargeNodes = { oscA, oscB, wobble, filter, gain };
-    chargeRunning = true;
+    const oscA = audioCtx.createOscillator(); oscA.type = 'sawtooth'; oscA.frequency.setValueAtTime(85, now);
+    const oscB = audioCtx.createOscillator(); oscB.type = 'square'; oscB.frequency.setValueAtTime(170, now);
+    const filter = audioCtx.createBiquadFilter(); filter.type = 'bandpass'; filter.Q.setValueAtTime(5.0, now); filter.frequency.setValueAtTime(180, now);
+    const gain = audioCtx.createGain(); gain.gain.setValueAtTime(0.08, now);
+    oscA.connect(filter); oscB.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+    oscA.start(now); oscB.start(now);
+    chargeNodes = { oscA, oscB, filter, gain }; chargeRunning = true;
   } catch (e) {}
 }
 
 function updateEmCharge(remMs) {
   if (!chargeRunning || !audioCtx || !chargeNodes) return;
   const now = audioCtx.currentTime;
-  if (remMs <= 140) {
-    chargeNodes.gain.gain.setTargetAtTime(0.0001, now, 0.015);
-    return;
-  }
+  if (remMs <= 140) { chargeNodes.gain.gain.setTargetAtTime(0.0001, now, 0.015); return; }
   const p = Math.min(1, Math.max(0, 1 - (remMs / 4000)));
-  const curve = p * p;
-
-  chargeNodes.oscA.frequency.setTargetAtTime(85 + (curve * 920), now, 0.04);
-  chargeNodes.oscB.frequency.setTargetAtTime(170 + (curve * 1840), now, 0.04);
-  chargeNodes.filter.frequency.setTargetAtTime(180 + (curve * 3800), now, 0.04);
-  chargeNodes.wobble.frequency.setTargetAtTime(14 + (curve * 36), now, 0.04);
-  chargeNodes.gain.gain.setTargetAtTime(0.06 + (curve * 0.42), now, 0.04);
+  const c = p * p;
+  chargeNodes.oscA.frequency.setTargetAtTime(85 + c * 920, now, 0.04);
+  chargeNodes.oscB.frequency.setTargetAtTime(170 + c * 1840, now, 0.04);
+  chargeNodes.filter.frequency.setTargetAtTime(180 + c * 3800, now, 0.04);
+  chargeNodes.gain.gain.setTargetAtTime(0.08 + c * 0.42, now, 0.04);
 }
 
 function stopEmCharge() {
   if (chargeNodes) {
-    [chargeNodes.oscA, chargeNodes.oscB, chargeNodes.wobble].forEach(o => {
-      try { o.stop(); o.disconnect(); } catch (e) {}
-    });
+    [chargeNodes.oscA, chargeNodes.oscB].forEach(o => { try { o.stop(); o.disconnect(); } catch (e) {} });
     chargeNodes = null;
   }
   chargeRunning = false;
 }
 
 function stopAllTensionAudio() {
-  stopAmbientBed();
-  stopRhythmicHum();
-  stopEmCharge();
+  stopAmbientBed(); stopRhythmicHum(); stopEmCharge();
+  nextTickTime = 0; nextHeartTime = 0;
 }
 
 function updateTensionAudio(remMs, isTiebreak) {
+  const nowMs = Date.now();
   const remSec = remMs / 1000;
-  if (remMs <= 0) {
-    stopAllTensionAudio();
-    return;
+  if (remMs <= 0) { stopAllTensionAudio(); return; }
+
+  // 1) دقات الساعة من بداية اللعبة إلى الصفر (تتسارع كل ما يمشي الوقت)
+  const totalSec = isTiebreak ? 20 : 120;
+  const progress = Math.min(1, Math.max(0, 1 - (remSec / totalSec))); // 0 -> 1
+  const tickIntervalMs = remSec <= 10 ? 220 : Math.max(260, 1000 - progress * 720);
+  if (nowMs >= nextTickTime) {
+    playClockTick(progress);
+    nextTickTime = nowMs + tickIntervalMs;
   }
+
+  // 2) دقات القلب آخر 10 ثوانٍ (تتسارع نحو الصفر)
+  if (remSec <= 10.0) {
+    const heartProgress = Math.min(1, Math.max(0, 1 - (remSec / 10.0)));
+    const heartIntervalMs = Math.max(360, 880 - heartProgress * 500);
+    if (nowMs >= nextHeartTime) {
+      playHeartbeat(heartProgress);
+      nextHeartTime = nowMs + heartIntervalMs;
+    }
+  } else {
+    nextHeartTime = 0;
+  }
+
+  // 3) الطاقة الكهرومغناطيسية آخر 4 ثوانٍ
   if (remSec <= 4.0) {
-    if (ambientNodes && audioCtx) ambientNodes.gain.gain.setTargetAtTime(0.01, audioCtx.currentTime, 0.08);
-    if (rhythmNodes && audioCtx) rhythmNodes.amp.gain.setTargetAtTime(0.05, audioCtx.currentTime, 0.08);
     startEmCharge();
     updateEmCharge(remMs);
     return;
   }
   stopEmCharge();
+
+  // 4) الطنين الإيقاعي من 40 ثانية إلى 4 ثوانٍ / أو أرضية التوتر في البداية
   if (isTiebreak || remSec <= 40.0) {
     stopAmbientBed();
     startRhythmicHum();
-    return;
+  } else {
+    stopRhythmicHum();
+    startAmbientBed();
   }
-  stopRhythmicHum();
-  startAmbientBed();
 }
 
 function playTieHornSound() {
   stopAllTensionAudio();
   try {
-    unlockAudio();
-    if (!audioCtx) return;
-    const now = audioCtx.currentTime;
-    const duration = 1.45;
-    const osc1 = audioCtx.createOscillator();
-    const osc2 = audioCtx.createOscillator();
-    const osc3 = audioCtx.createOscillator();
-    const filter = audioCtx.createBiquadFilter();
-    const gain = audioCtx.createGain();
-    osc1.type = 'sawtooth'; osc2.type = 'square'; osc3.type = 'sawtooth';
-    osc1.frequency.setValueAtTime(138, now); osc1.frequency.exponentialRampToValueAtTime(112, now + duration);
-    osc2.frequency.setValueAtTime(140.5, now); osc2.frequency.exponentialRampToValueAtTime(114, now + duration);
-    osc3.frequency.setValueAtTime(276, now); osc3.frequency.exponentialRampToValueAtTime(224, now + duration);
+    unlockAudio(); if (!audioCtx) return;
+    const now = audioCtx.currentTime, dur = 1.45;
+    const osc1 = audioCtx.createOscillator(), osc2 = audioCtx.createOscillator();
+    const filter = audioCtx.createBiquadFilter(), gain = audioCtx.createGain();
+    osc1.type = 'sawtooth'; osc2.type = 'square';
+    osc1.frequency.setValueAtTime(138, now); osc1.frequency.exponentialRampToValueAtTime(112, now + dur);
+    osc2.frequency.setValueAtTime(140.5, now); osc2.frequency.exponentialRampToValueAtTime(114, now + dur);
     filter.type = 'bandpass'; filter.Q.setValueAtTime(2.6, now);
-    filter.frequency.setValueAtTime(920, now); filter.frequency.exponentialRampToValueAtTime(380, now + duration);
-    gain.gain.setValueAtTime(0.001, now); gain.gain.linearRampToValueAtTime(0.55, now + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-    osc1.connect(filter); osc2.connect(filter); osc3.connect(filter);
-    filter.connect(gain); gain.connect(audioCtx.destination);
-    osc1.start(now); osc2.start(now); osc3.start(now);
-    osc1.stop(now + duration + 0.05); osc2.stop(now + duration + 0.05); osc3.stop(now + duration + 0.05);
+    filter.frequency.setValueAtTime(920, now); filter.frequency.exponentialRampToValueAtTime(380, now + dur);
+    gain.gain.setValueAtTime(0.001, now); gain.gain.linearRampToValueAtTime(0.55, now + 0.02); gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc1.connect(filter); osc2.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+    osc1.start(now); osc2.start(now); osc1.stop(now + dur + 0.05); osc2.stop(now + dur + 0.05);
   } catch (e) {}
 }
 
 function playLightningSound() {
   stopAllTensionAudio();
   try {
-    unlockAudio();
-    if (!audioCtx) return;
-    const now = audioCtx.currentTime;
-    const duration = 1.25;
-    const bufferSize = Math.floor(audioCtx.sampleRate * duration);
-    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.28));
-    }
-    const noise = audioCtx.createBufferSource(); noise.buffer = buffer;
+    unlockAudio(); if (!audioCtx) return;
+    const now = audioCtx.currentTime, dur = 1.25;
+    const buf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * dur), audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.28));
+    const noise = audioCtx.createBufferSource(); noise.buffer = buf;
     const filter = audioCtx.createBiquadFilter(); filter.type = 'bandpass';
     filter.frequency.setValueAtTime(1600, now); filter.frequency.exponentialRampToValueAtTime(70, now + 1.0);
     const gain = audioCtx.createGain(); gain.gain.setValueAtTime(1.0, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 1.15);
-    const boomOsc = audioCtx.createOscillator(); const boomGain = audioCtx.createGain();
-    boomOsc.type = 'sine'; boomOsc.frequency.setValueAtTime(125, now); boomOsc.frequency.exponentialRampToValueAtTime(26, now + 0.65);
-    boomGain.gain.setValueAtTime(0.85, now); boomGain.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+    const boom = audioCtx.createOscillator(), bg = audioCtx.createGain();
+    boom.type = 'sine'; boom.frequency.setValueAtTime(125, now); boom.frequency.exponentialRampToValueAtTime(26, now + 0.65);
+    bg.gain.setValueAtTime(0.85, now); bg.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
     noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
-    boomOsc.connect(boomGain); boomGain.connect(audioCtx.destination);
-    noise.start(now); boomOsc.start(now); boomOsc.stop(now + 0.75);
+    boom.connect(bg); bg.connect(audioCtx.destination);
+    noise.start(now); boom.start(now); boom.stop(now + 0.75);
   } catch (e) {}
 }
 
 function generateSingleBoltPath(x1, y1, x2, y2) {
-  let pts = [{ x: x1, y: y1 }, { x: x2, y: y2 }];
-  let disp = 34;
+  let pts = [{ x: x1, y: y1 }, { x: x2, y: y2 }], disp = 34;
   for (let i = 0; i < 4; i++) {
     const next = [pts[0]];
     for (let j = 0; j < pts.length - 1; j++) {
       const a = pts[j], b = pts[j + 1];
-      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-      const dx = b.x - a.x, dy = b.y - a.y;
-      const len = Math.hypot(dx, dy) || 1;
-      const offset = (Math.random() - 0.5) * disp;
-      next.push({ x: mx + (-dy / len) * offset, y: my + (dx / len) * offset }, b);
+      const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
+      const off = (Math.random() - 0.5) * disp;
+      next.push({ x: (a.x + b.x) / 2 + (-dy / len) * off, y: (a.y + b.y) / 2 + (dx / len) * off }, b);
     }
     pts = next; disp *= 0.5;
   }
@@ -1529,74 +944,75 @@ function generateSingleBoltPath(x1, y1, x2, y2) {
 function triggerVisualLightning(targetPlayerIds) {
   const ids = Array.isArray(targetPlayerIds) ? targetPlayerIds.filter(Boolean) : [targetPlayerIds].filter(Boolean);
   if (ids.length === 0) return;
-
   playLightningSound();
   activeShockTargetIds = ids;
   delayModalUntil = Date.now() + 1100;
   document.getElementById('redVignette').classList.remove('active', 'critical');
   document.getElementById('arenaPanel').classList.remove('red-flash');
-
   try {
     const flash = document.getElementById('flashOverlay');
-    flash.style.opacity = '0.82';
-    setTimeout(() => { flash.style.opacity = '0'; }, 160);
+    flash.style.opacity = '0.82'; setTimeout(() => { flash.style.opacity = '0'; }, 160);
     ids.forEach(id => { const tn = document.getElementById('node_' + id); if (tn) tn.classList.add('electrocuted'); });
-
-    const canvas = document.getElementById('lightningCanvas');
-    const ctx = canvas.getContext('2d');
-    const arenaEl = document.getElementById('arenaWrap');
-    if (!arenaEl) return;
-    const aRect = arenaEl.getBoundingClientRect();
-    const startX = canvas.width / 2, startY = canvas.height / 2;
-
+    const canvas = document.getElementById('lightningCanvas'), ctx = canvas.getContext('2d'), aRect = document.getElementById('arenaWrap').getBoundingClientRect();
     let frames = 0;
-    const boltInterval = setInterval(() => {
+    const bi = setInterval(() => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (frames > 9) {
-        clearInterval(boltInterval);
-        activeShockTargetIds = [];
-        ids.forEach(id => { const tn = document.getElementById('node_' + id); if (tn) tn.classList.remove('electrocuted'); });
-        return;
-      }
+      if (frames > 9) { clearInterval(bi); activeShockTargetIds = []; ids.forEach(id => { const tn = document.getElementById('node_' + id); if (tn) tn.classList.remove('electrocuted'); }); return; }
       ids.forEach(id => {
-        const tn = document.getElementById('node_' + id);
-        if (!tn) return;
-        const tRect = tn.getBoundingClientRect();
-        const endX = ((tRect.left + tRect.width / 2 - aRect.left) / aRect.width) * canvas.width;
-        const endY = ((tRect.top + tRect.height / 2 - aRect.top) / aRect.height) * canvas.height;
-        const pts = generateSingleBoltPath(startX, startY, endX, endY);
-        const trace = () => {
-          ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
-          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
-          ctx.stroke();
-        };
+        const tn = document.getElementById('node_' + id); if (!tn) return;
+        const r = tn.getBoundingClientRect();
+        const pts = generateSingleBoltPath(canvas.width / 2, canvas.height / 2, ((r.left + r.width / 2 - aRect.left) / aRect.width) * canvas.width, ((r.top + r.height / 2 - aRect.top) / aRect.height) * canvas.height);
+        const trace = () => { ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y); ctx.stroke(); };
         ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-        ctx.strokeStyle = 'rgba(255, 23, 68, 0.7)'; ctx.shadowColor = '#ff1744'; ctx.shadowBlur = 22; ctx.lineWidth = 8; trace();
-        ctx.strokeStyle = '#ffffff'; ctx.shadowColor = '#ffffff'; ctx.shadowBlur = 6; ctx.lineWidth = 2.6; trace();
-        ctx.restore();
+        ctx.strokeStyle = 'rgba(255,23,68,0.7)'; ctx.shadowColor = '#ff1744'; ctx.shadowBlur = 22; ctx.lineWidth = 8; trace();
+        ctx.strokeStyle = '#ffffff'; ctx.shadowColor = '#ffffff'; ctx.shadowBlur = 6; ctx.lineWidth = 2.6; trace(); ctx.restore();
       });
       frames++;
     }, 55);
   } catch (e) {}
 }
 
-// ======================= التنقل والإعدادات =======================
-function showScreen(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
-  document.getElementById(id).classList.remove('hidden');
+// ======================= نافذة كشف بطاقة الشخصية (فيلم سيركل الأساسي) =======================
+function openCharInfoModal(playerId) {
+  if (!roomData || !roomData.players[playerId]) return;
+  const p = roomData.players[playerId];
+  const me = roomData.players[myId];
+  inspectingPlayerId = playerId;
+
+  document.getElementById('charInfoPlayerName').textContent = p.name;
+  document.getElementById('charInfoRoleTitle').textContent = p.character || 'شخصية غير معروفة';
+  document.getElementById('charInfoPoints').textContent = p.charPoints || 0;
+  document.getElementById('charInfoBio').textContent = p.charBio || 'لا توجد معلومة إضافية.';
+
+  const voteBtn = document.getElementById('charInfoVoteBtn');
+  const canVote = (roomData.status === 'voting' || roomData.status === 'tiebreak') && me?.alive && !me.voteTarget && p.alive && p.id !== myId;
+  voteBtn.classList.toggle('hidden', !canVote);
+
+  document.getElementById('charInfoModal').classList.remove('hidden');
 }
+
+function closeCharInfoModal() {
+  inspectingPlayerId = '';
+  document.getElementById('charInfoModal').classList.add('hidden');
+}
+
+function confirmVoteFromCharModal() {
+  if (inspectingPlayerId) {
+    castVote(inspectingPlayerId);
+    closeCharInfoModal();
+  }
+}
+
+// ======================= التنقل والإعدادات =======================
+function showScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); }
 function openRules() { unlockAudio(); document.getElementById('rulesModal').classList.remove('hidden'); }
 function closeRules() { document.getElementById('rulesModal').classList.add('hidden'); }
 function toggleSecretMask() { secretMasked = !secretMasked; renderAll(); }
 
 function validateName() {
-  unlockAudio();
-  const input = document.getElementById('playerNameInput');
-  const val = input.value.trim();
-  if (!val) { alert('الرجاء كتابة اسمك أولاً!'); input.focus(); return false; }
-  myName = val;
-  try { localStorage.setItem('circle_name', myName); } catch (e) {}
-  return true;
+  unlockAudio(); const val = document.getElementById('playerNameInput').value.trim();
+  if (!val) { alert('الرجاء كتابة اسمك أولاً!'); return false; }
+  myName = val; try { localStorage.setItem('circle_name', myName); } catch (e) {} return true;
 }
 
 function goToBotSetup() { if (validateName()) showScreen('botSetupScreen'); }
@@ -1609,28 +1025,13 @@ function selectMode(mode) {
   document.getElementById('botPotWrap').classList.toggle('hidden', mode !== 'vault');
   document.getElementById('botRoundsWrap').classList.toggle('hidden', mode !== 'movie');
 }
-
-function selectPot(amount) {
-  selectedPot = amount;
-  document.querySelectorAll('#botPotSelector .pot-chip').forEach(c => c.classList.toggle('active', Number(c.dataset.val) === amount));
-}
-
-function selectRounds(r) {
-  selectedTotalRounds = r;
-  document.querySelectorAll('#botRoundsSelector .round-chip').forEach(c => c.classList.toggle('active', Number(c.dataset.val) === r));
-}
-
-function copyRoomCode() {
-  if (!currentRoomCode) return;
-  try { navigator.clipboard.writeText(currentRoomCode); } catch (e) {}
-  alert('تم نسخ كود الغرفة: ' + currentRoomCode);
-}
+function selectPot(amount) { selectedPot = amount; document.querySelectorAll('#botPotSelector .pot-chip').forEach(c => c.classList.toggle('active', Number(c.dataset.val) === amount)); }
+function selectRounds(r) { selectedTotalRounds = r; document.querySelectorAll('#botRoundsSelector .round-chip').forEach(c => c.classList.toggle('active', Number(c.dataset.val) === r)); }
+function copyRoomCode() { if (!currentRoomCode) return; try { navigator.clipboard.writeText(currentRoomCode); } catch (e) {} alert('تم نسخ كود الغرفة: ' + currentRoomCode); }
 
 function distributeUniqueValues(count, total = 150000) {
   const unit = 500, totalUnits = total / unit, minUnits = 4;
-  let attempts = 0;
-  while (attempts < 500) {
-    attempts++;
+  for (let a = 0; a < 500; a++) {
     let vals = [], sum = 0;
     for (let i = 0; i < count - 1; i++) {
       const avg = Math.floor((totalUnits - sum) / (count - i));
@@ -1638,27 +1039,13 @@ function distributeUniqueValues(count, total = 150000) {
       vals.push(u * unit); sum += u;
     }
     const last = totalUnits - sum;
-    if (last >= minUnits) {
-      vals.push(last * unit);
-      if (new Set(vals).size === count) return vals.sort(() => Math.random() - 0.5);
-    }
+    if (last >= minUnits) { vals.push(last * unit); if (new Set(vals).size === count) return vals.sort(() => Math.random() - 0.5); }
   }
-  let fallback = [], sum = 0;
-  for (let i = 0; i < count - 1; i++) { const v = (i + 3) * 500; fallback.push(v); sum += v; }
-  fallback.push(total - sum);
-  return fallback.sort(() => Math.random() - 0.5);
+  let fb = [], sum = 0; for (let i = 0; i < count - 1; i++) { const v = (i + 3) * 500; fb.push(v); sum += v; } fb.push(total - sum); return fb.sort(() => Math.random() - 0.5);
 }
 
-function assignMovieCharacters(count) {
-  const shuffled = [...MOVIE_CHARACTERS].sort(() => Math.random() - 0.5);
-  return shuffled.slice(0, count);
-}
-
-function getModeTitle(mode) {
-  if (mode === 'killer') return 'القاتل الخفي';
-  if (mode === 'movie') return 'فيلم سيركل الأساسي';
-  return 'الخزنة العظمى';
-}
+function assignMovieCharacters(count) { return [...MOVIE_CHARACTERS].sort(() => Math.random() - 0.5).slice(0, count); }
+function getModeTitle(mode) { return mode === 'killer' ? 'القاتل الخفي' : (mode === 'movie' ? 'فيلم سيركل الأساسي' : 'الخزنة العظمى'); }
 
 // ======================= الدردشة =======================
 function addChatMessage(senderName, text, type = 'other', senderId = '') {
@@ -1668,144 +1055,96 @@ function addChatMessage(senderName, text, type = 'other', senderId = '') {
   if (roomData.chat.length > 50) roomData.chat.shift();
   renderChat();
 }
-
 function renderChat() {
   if (!roomData) return;
   const list = roomData.chat || [];
   if (list.length === lastRenderedChatCount) return;
   lastRenderedChatCount = list.length;
   const box = document.getElementById('chatMessages');
-  box.innerHTML = list.map(m => {
-    if (m.type === 'system') return `<div class="chat-msg system">${m.text}</div>`;
-    return `<div class="chat-msg ${m.senderId === myId ? 'mine' : ''}"><span class="chat-sender">${m.senderName}:</span>${m.text}</div>`;
-  }).join('');
+  box.innerHTML = list.map(m => m.type === 'system' ? `<div class="chat-msg system">${m.text}</div>` : `<div class="chat-msg ${m.senderId === myId ? 'mine' : ''}"><span class="chat-sender">${m.senderName}:</span>${m.text}</div>`).join('');
   box.scrollTop = box.scrollHeight;
 }
-
 async function sendChatMessage() {
-  unlockAudio();
-  const input = document.getElementById('chatInput');
-  const text = input.value.trim();
-  if (!text || !roomData) return;
-  input.value = '';
+  unlockAudio(); const input = document.getElementById('chatInput'), text = input.value.trim();
+  if (!text || !roomData) return; input.value = '';
   if (isBotPractice) {
     addChatMessage(myName, text, 'mine', myId);
-    const aliveBots = getSortedPlayers(roomData).filter(p => p.alive && p.isBot);
-    if (aliveBots.length > 0) {
-      const b = aliveBots[Math.floor(Math.random() * aliveBots.length)];
-      setTimeout(() => {
-        if (!roomData) return;
-        addChatMessage(b.name, `سمعتك يا ${myName}، خلنا نركز بالتصويت قبل ما يخلص الوقت!`, 'other', b.id);
-      }, 900);
-    }
+    const bots = getSortedPlayers(roomData).filter(p => p.alive && p.isBot);
+    if (bots.length > 0) setTimeout(() => { if (roomData) addChatMessage(bots[0].name, `سمعتك يا ${myName}، خلنا نركز قبل الصفر!`, 'other', bots[0].id); }, 900);
   } else {
-    const currentChat = roomData.chat || [];
-    currentChat.push({ id: 'm_' + Date.now(), senderId: myId, senderName: myName, text, type: 'player' });
-    if (currentChat.length > 50) currentChat.shift();
-    roomData.chat = currentChat; renderChat();
-    try { await fbPatch(`rooms/${currentRoomCode}`, { chat: currentChat }); } catch (e) {}
+    const c = roomData.chat || []; c.push({ id: 'm_' + Date.now(), senderId: myId, senderName: myName, text, type: 'player' });
+    if (c.length > 50) c.shift(); roomData.chat = c; renderChat();
+    try { await fbPatch(`rooms/${currentRoomCode}`, { chat: c }); } catch (e) {}
   }
 }
-
 function startBotAmbientChatter() {
   if (botChatterInterval) clearInterval(botChatterInterval);
   botChatterInterval = setInterval(() => {
     if (!isBotPractice || !roomData || roomData.status === 'game_over' || roomData.status === 'lobby') return;
-    const aliveBots = getSortedPlayers(roomData).filter(p => p.alive && p.isBot);
-    if (aliveBots.length === 0) return;
-    const sp = aliveBots[Math.floor(Math.random() * aliveBots.length)];
-    const lines = [
-      `لا تستعجلون بالتصويت يا شباب!`,
-      `يا ${myName} وش رايك بالوضع؟`,
-      `في أحد هنا يخبي شي واضح!`
-    ];
-    addChatMessage(sp.name, lines[Math.floor(Math.random() * lines.length)], 'other', sp.id);
-  }, 5500);
+    const bots = getSortedPlayers(roomData).filter(p => p.alive && p.isBot);
+    if (bots.length > 0) {
+      const sp = bots[Math.floor(Math.random() * bots.length)];
+      addChatMessage(sp.name, `يا شباب اضغطوا على اللاعبين واقرأوا معلوماتهم زين!`, 'other', sp.id);
+    }
+  }, 6000);
 }
 
 // ======================= 1. طور الكمبيوتر =======================
 function startSoloBotPractice() {
-  if (!validateName()) return;
-  unlockAudio();
-  isBotPractice = true;
-  isHost = true;
-  currentRoomCode = 'BOT';
-  lastRenderedChatCount = 0;
+  if (!validateName()) return; unlockAudio();
+  isBotPractice = true; isHost = true; currentRoomCode = 'BOT'; lastRenderedChatCount = 0;
 
   const botNames = ['فهد', 'سارة', 'ماجد', 'ملاك', 'سلطان', 'ريم', 'لمى', 'هند', 'جود', 'دانة', 'شهد', 'أروى', 'راكان', 'رهف'];
-  const totalCount = 15;
-  const values = distributeUniqueValues(totalCount, selectedPot);
-  const chars = assignMovieCharacters(totalCount);
+  const totalCount = 15, values = distributeUniqueValues(totalCount, selectedPot), chars = assignMovieCharacters(totalCount);
   const killerIdx = Math.floor(Math.random() * totalCount);
 
   const playersObj = {};
   playersObj[myId] = {
-    id: myId, name: myName, joinedAt: 1, alive: true,
-    secretVal: values[0],
+    id: myId, name: myName, joinedAt: 1, alive: true, secretVal: values[0],
     role: (selectedMode === 'killer' && killerIdx === 0) ? 'killer' : 'citizen',
-    character: chars[0].name,
-    charPoints: chars[0].points,
+    character: chars[0].name, charPoints: chars[0].points, charBio: chars[0].bio,
     voteTarget: '', showdownChoice: '', totalEarnings: 0
   };
-
   botNames.forEach((bName, i) => {
-    const bId = 'bot_' + (i + 1);
-    playersObj[bId] = {
-      id: bId, name: bName, isBot: true, joinedAt: i + 2, alive: true,
-      secretVal: values[i + 1],
+    playersObj['bot_' + (i + 1)] = {
+      id: 'bot_' + (i + 1), name: bName, isBot: true, joinedAt: i + 2, alive: true, secretVal: values[i + 1],
       role: (selectedMode === 'killer' && killerIdx === i + 1) ? 'killer' : 'citizen',
-      character: chars[i + 1].name,
-      charPoints: chars[i + 1].points,
+      character: chars[i + 1].name, charPoints: chars[i + 1].points, charBio: chars[i + 1].bio,
       voteTarget: '', showdownChoice: '', totalEarnings: 0
     };
   });
 
   roomData = {
     code: 'BOT', hostId: myId, mode: selectedMode, status: 'voting',
-    totalRounds: selectedMode === 'movie' ? selectedTotalRounds : 1,
-    currentRound: 1, initialPot: selectedPot, pot: selectedPot,
-    phaseEndTime: Date.now() + 120000, tiedIds: [], movieFinalStage: 0,
-    lastEvent: null, chat: [], players: playersObj
+    totalRounds: selectedMode === 'movie' ? selectedTotalRounds : 1, currentRound: 1,
+    initialPot: selectedPot, pot: selectedPot, phaseEndTime: Date.now() + 120000,
+    tiedIds: [], lastEvent: null, chat: [], players: playersObj
   };
 
-  showScreen('gameScreen');
-  renderAll();
+  showScreen('gameScreen'); renderAll();
+  if (selectedMode === 'vault') addChatMessage('النظام', `💰 الخزنة العظمى: مبلغك السري هو ${values[0].toLocaleString()} ريال.`, 'system');
+  else if (selectedMode === 'killer') addChatMessage('النظام', `🗡️ القاتل الخفي: ${playersObj[myId].role === 'killer' ? 'أنت القاتل الخفي! إذا لم يصوّت عليك أحد يُحسب صوتك فقط.' : 'أنت بريء! ابحثوا عن القاتل.'}`, 'system');
+  else addChatMessage('النظام', `🎬 فيلم سيركل: اضغط على أي لاعب في الدائرة لرؤية صفة شخصيته ومعلومة خيالية عنها وكم نقاطها!`, 'system');
 
-  if (selectedMode === 'vault') {
-    addChatMessage('النظام', `💰 طور الخزنة العظمى: الصندوق (${selectedPot.toLocaleString()} ريال) ومبلغك السري هو ${values[0].toLocaleString()} ريال.`, 'system');
-  } else if (selectedMode === 'killer') {
-    const myRoleTxt = playersObj[myId].role === 'killer' ? 'أنت القاتل الخفي 🗡️! إذا لم يصوّت عليك أحد يُحسب صوتك فقط.' : 'أنت لاعب بريء! ابحثوا عن القاتل الخفي وصوّتوا عليه.';
-    addChatMessage('النظام', `🗡️ طور القاتل الخفي: ${myRoleTxt}`, 'system');
-  } else {
-    addChatMessage('النظام', `🎬 طور فيلم سيركل الأساسي: شخصيتك هي (${chars[0].name} — ${chars[0].points} نقاط).`, 'system');
-  }
-
-  scheduleBotVotes();
-  startBotAmbientChatter();
-  if (pollInterval) clearInterval(pollInterval);
-  pollInterval = setInterval(botLoopTick, 350);
-  if (uiTickInterval) clearInterval(uiTickInterval);
-  uiTickInterval = setInterval(localTimerTick, 55);
+  scheduleBotVotes(); startBotAmbientChatter();
+  if (pollInterval) clearInterval(pollInterval); pollInterval = setInterval(botLoopTick, 350);
+  if (uiTickInterval) clearInterval(uiTickInterval); uiTickInterval = setInterval(localTimerTick, 55);
 }
 
 function scheduleBotVotes() {
   if (!roomData) return;
-  const isTie = roomData.status === 'tiebreak';
-  const alive = getSortedPlayers(roomData).filter(p => p.alive);
+  const isTie = roomData.status === 'tiebreak', alive = getSortedPlayers(roomData).filter(p => p.alive);
   const candidates = (isTie && roomData.tiedIds.length > 0) ? alive.filter(p => roomData.tiedIds.includes(p.id)) : alive;
-
   alive.forEach(p => {
     if (p.isBot && !p.voteTarget) {
       const options = candidates.filter(c => c.id !== p.id);
       if (options.length > 0) {
         const pick = options[Math.floor(Math.random() * options.length)];
-        const delayMs = isTie ? (4000 + Math.random() * 8000) : (15000 + Math.random() * 45000);
         setTimeout(() => {
           if (roomData && (roomData.status === 'voting' || roomData.status === 'tiebreak') && roomData.players[p.id]?.alive && !roomData.players[p.id].voteTarget) {
-            roomData.players[p.id].voteTarget = pick.id;
-            renderAll();
+            roomData.players[p.id].voteTarget = pick.id; renderAll();
           }
-        }, delayMs);
+        }, isTie ? (4000 + Math.random() * 8000) : (15000 + Math.random() * 45000));
       }
     }
   });
@@ -1813,216 +1152,88 @@ function scheduleBotVotes() {
 
 function botLoopTick() {
   if (!isBotPractice || !roomData) return;
-  const now = Date.now();
-  const players = getSortedPlayers(roomData);
-  const alivePlayers = players.filter(p => p.alive);
-
-  if ((roomData.status === 'voting' || roomData.status === 'tiebreak') && now >= roomData.phaseEndTime) {
-    resolveBotVoting(alivePlayers);
-    renderAll();
-  } else if (roomData.status === 'victim_reveal' && now >= roomData.phaseEndTime) {
-    if (roomData.mode === 'killer' && roomData.lastEvent?.killerCaught) {
-      stopAllTensionAudio();
-      roomData.status = 'game_over';
-      roomData.roundSummary = `🎉 تم كشف وصعق القاتل الخفي (${roomData.lastEvent.victimName})! فاز المواطنون!`;
-    } else if (roomData.mode === 'killer' && alivePlayers.length <= 2) {
-      const killerAlive = alivePlayers.find(p => p.role === 'killer');
-      stopAllTensionAudio();
-      roomData.status = 'game_over';
-      roomData.roundSummary = killerAlive
-        ? `🗡️ وصل القاتل الخفي (${killerAlive.name}) إلى آخر لاعبين وفاز دايركت!`
-        : `انتهت اللعبة!`;
-    } else if (alivePlayers.length === 2 && (roomData.mode === 'vault' || roomData.mode === 'movie')) {
-      roomData.status = 'showdown';
-      roomData.movieFinalStage = 0;
-      players.forEach(p => { p.voteTarget = ''; p.showdownChoice = ''; });
-      alivePlayers.forEach(p => {
-        if (p.isBot) {
-          p.showdownChoice = roomData.mode === 'vault'
-            ? (Math.random() < 0.55 ? 'share' : 'steal')
-            : (Math.random() < 0.5 ? 'sacrifice' : 'vote');
-        }
-      });
+  const now = Date.now(), players = getSortedPlayers(roomData), alivePlayers = players.filter(p => p.alive);
+  if ((roomData.status === 'voting' || roomData.status === 'tiebreak') && now >= roomData.phaseEndTime) { resolveBotVoting(alivePlayers); renderAll(); }
+  else if (roomData.status === 'victim_reveal' && now >= roomData.phaseEndTime) {
+    if (roomData.mode === 'killer' && roomData.lastEvent?.killerCaught) { stopAllTensionAudio(); roomData.status = 'game_over'; roomData.roundSummary = `🎉 تم كشف وصعق القاتل الخفي (${roomData.lastEvent.victimName})!`; }
+    else if (roomData.mode === 'killer' && alivePlayers.length <= 2) { const k = alivePlayers.find(p => p.role === 'killer'); stopAllTensionAudio(); roomData.status = 'game_over'; roomData.roundSummary = k ? `🗡️ وصل القاتل الخفي (${k.name}) إلى آخر لاعبين وفاز دايركت!` : 'انتهت اللعبة!'; }
+    else if (alivePlayers.length === 2 && (roomData.mode === 'vault' || roomData.mode === 'movie')) {
+      roomData.status = 'showdown'; players.forEach(p => { p.voteTarget = ''; p.showdownChoice = ''; });
+      alivePlayers.forEach(p => { if (p.isBot) p.showdownChoice = roomData.mode === 'vault' ? (Math.random() < 0.55 ? 'share' : 'steal') : (Math.random() < 0.5 ? 'sacrifice' : 'vote'); });
     } else if (alivePlayers.length <= 1) {
       stopAllTensionAudio();
-      if (roomData.mode === 'movie' && alivePlayers[0]) {
-        alivePlayers[0].totalEarnings = (alivePlayers[0].totalEarnings || 0) + alivePlayers[0].charPoints;
-      }
-      const isFinal = roomData.currentRound >= roomData.totalRounds;
-      roomData.status = isFinal ? 'game_over' : 'round_end';
-      roomData.roundSummary = alivePlayers[0] ? `آخر ناجٍ في الدائرة: ${alivePlayers[0].name}` : 'تم إقصاء جميع اللاعبين!';
+      if (roomData.mode === 'movie' && alivePlayers[0]) alivePlayers[0].totalEarnings = (alivePlayers[0].totalEarnings || 0) + alivePlayers[0].charPoints;
+      roomData.status = roomData.currentRound >= roomData.totalRounds ? 'game_over' : 'round_end';
+      roomData.roundSummary = alivePlayers[0] ? `آخر ناجٍ: ${alivePlayers[0].name}` : 'تم إقصاء الجميع!';
     } else {
-      roomData.status = 'voting';
-      roomData.tiedIds = [];
-      roomData.phaseEndTime = Date.now() + 120000;
-      players.forEach(p => { p.voteTarget = ''; });
-      scheduleBotVotes();
+      roomData.status = 'voting'; roomData.tiedIds = []; roomData.phaseEndTime = Date.now() + 120000;
+      players.forEach(p => { p.voteTarget = ''; }); scheduleBotVotes();
     }
     renderAll();
   } else if ((roomData.status === 'showdown' || roomData.status === 'movie_tie_vote') && alivePlayers.length === 2) {
     const [p1, p2] = alivePlayers;
-    if (p1.showdownChoice && p2.showdownChoice) {
-      if (roomData.mode === 'vault') resolveBotVaultShowdown(p1, p2);
-      else resolveBotMovieShowdown(p1, p2);
-    }
+    if (p1.showdownChoice && p2.showdownChoice) { if (roomData.mode === 'vault') resolveBotVaultShowdown(p1, p2); else resolveBotMovieShowdown(p1, p2); }
   }
 }
 
 function resolveBotVoting(alivePlayers) {
-  // === طور القاتل الخفي: إذا لم يأتِ عليه أي صوت يُحسب صوته هو فقط ===
   if (roomData.mode === 'killer') {
     const killer = alivePlayers.find(p => p.role === 'killer');
     const votesAgainstKiller = killer ? alivePlayers.filter(v => v.voteTarget === killer.id).length : 0;
     if (killer && votesAgainstKiller === 0 && killer.voteTarget && roomData.players[killer.voteTarget]?.alive) {
-      const target = roomData.players[killer.voteTarget];
-      applyVictimEvent([target], `🗡️ لم يصوّت أحد على القاتل الخفي! انحسب صوته هو فقط وصُعق (${target.name}).`, false);
-      return;
+      applyVictimEvent([roomData.players[killer.voteTarget]], `🗡️ لم يصوّت أحد على القاتل الخفي! انحسب صوته هو فقط.`, false); return;
     }
   }
-
-  const candidates = (roomData.status === 'tiebreak' && roomData.tiedIds.length > 0)
-    ? alivePlayers.filter(p => roomData.tiedIds.includes(p.id))
-    : alivePlayers;
-  const counts = {};
-  candidates.forEach(c => { counts[c.id] = 0; });
+  const candidates = (roomData.status === 'tiebreak' && roomData.tiedIds.length > 0) ? alivePlayers.filter(p => roomData.tiedIds.includes(p.id)) : alivePlayers;
+  const counts = {}; candidates.forEach(c => { counts[c.id] = 0; });
   alivePlayers.forEach(v => { if (v.voteTarget && counts.hasOwnProperty(v.voteTarget)) counts[v.voteTarget]++; });
-
-  let maxVotes = -1;
-  Object.values(counts).forEach(v => { if (v > maxVotes) maxVotes = v; });
+  let maxVotes = -1; Object.values(counts).forEach(v => { if (v > maxVotes) maxVotes = v; });
   const top = candidates.filter(c => counts[c.id] === maxVotes);
-
   if (top.length > 1 && roomData.status === 'voting') {
-    playTieHornSound();
-    roomData.status = 'tiebreak';
-    roomData.tiedIds = top.map(c => c.id);
-    roomData.phaseEndTime = Date.now() + 20000;
+    playTieHornSound(); roomData.status = 'tiebreak'; roomData.tiedIds = top.map(c => c.id); roomData.phaseEndTime = Date.now() + 20000;
     getSortedPlayers(roomData).forEach(p => { p.voteTarget = ''; });
-    addChatMessage('النظام', `⚖️ تعادل بين (${top.map(t => t.name).join(' و ')})! جولة حسم 20 ثانية — إذا استمر التعادل يطلعون كلهم!`, 'system');
-    scheduleBotVotes();
-    return;
+    addChatMessage('النظام', `⚖️ تعادل بين (${top.map(t => t.name).join(' و ')})! جولة حسم 20 ثانية!`, 'system'); scheduleBotVotes(); return;
   }
-
-  const killerCaught = (roomData.mode === 'killer' && top.some(v => v.role === 'killer'));
-  applyVictimEvent(top, null, killerCaught);
+  applyVictimEvent(top, null, (roomData.mode === 'killer' && top.some(v => v.role === 'killer')));
 }
 
 function applyVictimEvent(victims, customMsg, killerCaught) {
   const totalDeducted = victims.reduce((sum, v) => sum + (v.secretVal || 0), 0);
   if (roomData.mode === 'vault') roomData.pot = Math.max(0, roomData.pot - totalDeducted);
   getSortedPlayers(roomData).forEach(p => { p.voteTarget = ''; });
-
-  const victimIds = victims.map(v => v.id);
-  const victimNamesStr = victims.map(v => roomData.mode === 'movie' ? `${v.name} (${v.character})` : v.name).join(' و ');
-
-  let detailText = '';
-  if (roomData.mode === 'vault') detailText = `-${totalDeducted.toLocaleString()} ريال`;
-  else if (roomData.mode === 'killer') detailText = killerCaught ? 'كان هو القاتل الخفي!' : 'كان لاعباً بريئاً!';
-  else detailText = `نقاط الشخصية: ${victims.map(v => v.charPoints).join('، ')}`;
-
-  roomData.status = 'victim_reveal';
-  roomData.phaseEndTime = Date.now() + 4200;
-  roomData.lastEvent = {
-    id: 'ev_' + Date.now(), targetIds: victimIds, targetId: victimIds[0],
-    victimName: victimNamesStr, victimCount: victims.length,
-    detailText, remainingText: roomData.mode === 'vault' ? `المتبقي في الصندوق: ${roomData.pot.toLocaleString()} ريال` : (customMsg || ''),
-    killerCaught
-  };
-
+  const victimIds = victims.map(v => v.id), victimNamesStr = victims.map(v => roomData.mode === 'movie' ? `${v.name} (${v.character})` : v.name).join(' و ');
+  const detailText = roomData.mode === 'vault' ? `-${totalDeducted.toLocaleString()} ريال` : (roomData.mode === 'killer' ? (killerCaught ? 'كان هو القاتل الخفي!' : 'كان لاعباً بريئاً!') : `نقاط الشخصية: ${victims.map(v => v.charPoints).join('، ')}`);
+  roomData.status = 'victim_reveal'; roomData.phaseEndTime = Date.now() + 4200;
+  roomData.lastEvent = { id: 'ev_' + Date.now(), targetIds: victimIds, targetId: victimIds[0], victimName: victimNamesStr, victimCount: victims.length, detailText, remainingText: roomData.mode === 'vault' ? `المتبقي في الصندوق: ${roomData.pot.toLocaleString()} ريال` : (customMsg || ''), killerCaught };
   triggerVisualLightning(victimIds);
-  setTimeout(() => {
-    if (!roomData) return;
-    victims.forEach(v => { if (roomData.players[v.id]) roomData.players[v.id].alive = false; });
-    addChatMessage('النظام', customMsg || `⚡ صُعق (${victimNamesStr})!`, 'system');
-    renderAll();
-  }, 1150);
+  setTimeout(() => { if (!roomData) return; victims.forEach(v => { if (roomData.players[v.id]) roomData.players[v.id].alive = false; }); addChatMessage('النظام', customMsg || `⚡ صُعق (${victimNamesStr})!`, 'system'); renderAll(); }, 1150);
 }
 
 function resolveBotVaultShowdown(p1, p2) {
-  const c1 = p1.showdownChoice, c2 = p2.showdownChoice, pot = roomData.pot;
-  roomData.status = 'resolving_showdown';
-  stopAllTensionAudio();
-
-  if (c1 === 'share' && c2 === 'share') {
-    const half = Math.floor(pot / 2);
-    p1.totalEarnings += half; p2.totalEarnings += half;
-    roomData.lastEvent = { id: 'ev_' + Date.now(), type: 'shared' };
-    roomData.status = 'game_over';
-    roomData.roundSummary = `🤝 تقاسم (${p1.name}) و (${p2.name}) المبلغ (${half.toLocaleString()} لكل لاعب)!`;
-    renderAll(); return;
-  }
-  if (c1 !== c2) {
-    const stealer = c1 === 'steal' ? p1 : p2, betrayed = c1 === 'share' ? p1 : p2;
-    stealer.totalEarnings += pot;
-    triggerVisualLightning([betrayed.id]);
-    setTimeout(() => {
-      betrayed.alive = false; roomData.status = 'game_over';
-      roomData.roundSummary = `🗡️ غدر (${stealer.name}) بـ (${betrayed.name}) وأخذ كامل الصندوق (${pot.toLocaleString()})!`;
-      renderAll();
-    }, 1300); return;
-  }
-  triggerVisualLightning([p1.id, p2.id]);
-  setTimeout(() => {
-    p1.alive = false; p2.alive = false; roomData.status = 'game_over';
-    roomData.roundSummary = `⚡ كلاهما اختار الغدر! صُعق الاثنان وضاع الصندوق!`;
-    renderAll();
-  }, 1300);
+  const c1 = p1.showdownChoice, c2 = p2.showdownChoice, pot = roomData.pot; roomData.status = 'resolving_showdown'; stopAllTensionAudio();
+  if (c1 === 'share' && c2 === 'share') { const h = Math.floor(pot / 2); p1.totalEarnings += h; p2.totalEarnings += h; roomData.status = 'game_over'; roomData.roundSummary = `🤝 تقاسم الفائزان المبلغ (${h.toLocaleString()} لكل لاعب)!`; renderAll(); return; }
+  if (c1 !== c2) { const st = c1 === 'steal' ? p1 : p2, bt = c1 === 'share' ? p1 : p2; st.totalEarnings += pot; triggerVisualLightning([bt.id]); setTimeout(() => { bt.alive = false; roomData.status = 'game_over'; roomData.roundSummary = `🗡️ غدر (${st.name}) بـ (${bt.name}) وأخذ (${pot.toLocaleString()})!`; renderAll(); }, 1300); return; }
+  triggerVisualLightning([p1.id, p2.id]); setTimeout(() => { p1.alive = false; p2.alive = false; roomData.status = 'game_over'; roomData.roundSummary = `⚡ كلاهما غدر! صُعق الاثنان وضاع الصندوق!`; renderAll(); }, 1300);
 }
 
 function resolveBotMovieShowdown(p1, p2) {
-  const c1 = p1.showdownChoice, c2 = p2.showdownChoice;
-  const isSecondVote = (roomData.status === 'movie_tie_vote');
-  roomData.status = 'resolving_showdown';
-
-  // واحد ضحى والثاني صوت ضده (أو واحد صوت بالمرة الثانية)
+  const c1 = p1.showdownChoice, c2 = p2.showdownChoice, isSecond = (roomData.status === 'movie_tie_vote'); roomData.status = 'resolving_showdown';
   if (c1 !== c2) {
-    const winner = (c1 === 'vote') ? p1 : p2;
-    const loser = (c1 === 'vote') ? p2 : p1;
-    winner.totalEarnings = (winner.totalEarnings || 0) + winner.charPoints;
-    loser.totalEarnings = (loser.totalEarnings || 0) + Math.floor(loser.charPoints / 2);
-    triggerVisualLightning([loser.id]);
-    setTimeout(() => {
-      loser.alive = false;
-      const isFinal = roomData.currentRound >= roomData.totalRounds;
-      roomData.status = isFinal ? 'game_over' : 'round_end';
-      roomData.roundSummary = `🎬 ضحّى (${loser.name}) فأخذ نصف نقاطه (${Math.floor(loser.charPoints / 2)})، وفاز (${winner.name}) بنقاطه كاملة (${winner.charPoints})!`;
-      renderAll();
-    }, 1300);
-    return;
+    const w = c1 === 'vote' ? p1 : p2, l = c1 === 'vote' ? p2 : p1;
+    w.totalEarnings = (w.totalEarnings || 0) + w.charPoints; l.totalEarnings = (l.totalEarnings || 0) + Math.floor(l.charPoints / 2);
+    triggerVisualLightning([l.id]);
+    setTimeout(() => { l.alive = false; roomData.status = roomData.currentRound >= roomData.totalRounds ? 'game_over' : 'round_end'; roomData.roundSummary = `🎬 ضحّى (${l.name}) فأخذ نصف نقاطه (${Math.floor(l.charPoints / 2)})، وفاز (${w.name}) بـ (${w.charPoints})!`; renderAll(); }, 1300); return;
   }
-
-  // المرة الأولى تعادل (الاثنين ضحوا أو الاثنين صوتوا) → حسم تصويت مرة ثانية!
-  if (!isSecondVote) {
-    playTieHornSound();
-    roomData.status = 'movie_tie_vote';
-    p1.showdownChoice = ''; p2.showdownChoice = '';
-    if (p1.isBot) p1.showdownChoice = Math.random() < 0.5 ? 'sacrifice' : 'vote';
-    if (p2.isBot) p2.showdownChoice = Math.random() < 0.5 ? 'sacrifice' : 'vote';
-    addChatMessage('النظام', `⚖️ تعادل في القرار النهائي! حسم تصويت مرة ثانية — إذا تعادلتوا يموت الاثنان ولا أحد يفوز!`, 'system');
-    renderAll();
-    return;
-  }
-
-  // المرة الثانية تعادل → يموتون الاثنين ولا أحد يفوز
+  if (!isSecond) { playTieHornSound(); roomData.status = 'movie_tie_vote'; p1.showdownChoice = ''; p2.showdownChoice = ''; if (p1.isBot) p1.showdownChoice = Math.random() < 0.5 ? 'sacrifice' : 'vote'; if (p2.isBot) p2.showdownChoice = Math.random() < 0.5 ? 'sacrifice' : 'vote'; addChatMessage('النظام', `⚖️ تعادل في القرار النهائي! حسم تصويت مرة ثانية!`, 'system'); renderAll(); return; }
   triggerVisualLightning([p1.id, p2.id]);
-  setTimeout(() => {
-    p1.alive = false; p2.alive = false;
-    const isFinal = roomData.currentRound >= roomData.totalRounds;
-    roomData.status = isFinal ? 'game_over' : 'round_end';
-    roomData.roundSummary = `⚡ استمر التعادل بين (${p1.name}) و (${p2.name})! صُعق الاثنان ولا يوجد فائز في هذه الجولة!`;
-    renderAll();
-  }, 1300);
+  setTimeout(() => { p1.alive = false; p2.alive = false; roomData.status = roomData.currentRound >= roomData.totalRounds ? 'game_over' : 'round_end'; roomData.roundSummary = `⚡ استمر التعادل! صُعق الاثنان ولا يوجد فائز!`; renderAll(); }, 1300);
 }
 
 // ======================= 2. الاتصال الأونلاين (Firebase) =======================
-async function fbGet(path) { const r = await fetch(`${FIREBASE_DB_URL}/${path}.json`); if (!r.ok) throw new Error(); return await r.json(); }
-async function fbPut(path, d) { const r = await fetch(`${FIREBASE_DB_URL}/${path}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }); if (!r.ok) throw new Error(); return await r.json(); }
-async function fbPatch(path, d) { const r = await fetch(`${FIREBASE_DB_URL}/${path}.json`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }); if (!r.ok) throw new Error(); return await r.json(); }
-
-function generateRoomCode() {
-  const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; let c = '';
-  for (let i = 0; i < 5; i++) c += chars[Math.floor(Math.random() * chars.length)];
-  return c;
-}
+async function fbGet(p) { const r = await fetch(`${FIREBASE_DB_URL}/${p}.json`); if (!r.ok) throw new Error(); return await r.json(); }
+async function fbPut(p, d) { const r = await fetch(`${FIREBASE_DB_URL}/${p}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }); if (!r.ok) throw new Error(); return await r.json(); }
+async function fbPatch(p, d) { const r = await fetch(`${FIREBASE_DB_URL}/${p}.json`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }); if (!r.ok) throw new Error(); return await r.json(); }
+function generateRoomCode() { const c = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; let s = ''; for (let i = 0; i < 5; i++) s += c[Math.floor(Math.random() * c.length)]; return s; }
 
 async function createOnlineRoom() {
   unlockAudio(); isBotPractice = false; lastRenderedChatCount = 0;
@@ -2030,15 +1241,12 @@ async function createOnlineRoom() {
   try {
     const code = generateRoomCode();
     const initialRoom = {
-      code, hostId: myId, mode: selectedMode, status: 'lobby',
-      totalRounds: selectedTotalRounds, currentRound: 1,
-      initialPot: selectedPot, pot: selectedPot, phaseEndTime: 0,
-      tiedIds: [], lastEvent: null,
+      code, hostId: myId, mode: selectedMode, status: 'lobby', totalRounds: selectedTotalRounds, currentRound: 1,
+      initialPot: selectedPot, pot: selectedPot, phaseEndTime: 0, tiedIds: [], lastEvent: null,
       chat: [{ id: 'm_init', senderName: 'النظام', text: 'تم فتح القاعة الخاصة! شارك الكود مع أخوياك.', type: 'system' }],
-      players: { [myId]: { id: myId, name: myName, joinedAt: Date.now(), alive: true, secretVal: 0, role: 'citizen', character: '', charPoints: 0, voteTarget: '', showdownChoice: '', totalEarnings: 0 } }
+      players: { [myId]: { id: myId, name: myName, joinedAt: Date.now(), alive: true, secretVal: 0, role: 'citizen', character: '', charPoints: 0, charBio: '', voteTarget: '', showdownChoice: '', totalEarnings: 0 } }
     };
-    await fbPut(`rooms/${code}`, initialRoom);
-    currentRoomCode = code; isHost = true; enterOnlineLobby(initialRoom);
+    await fbPut(`rooms/${code}`, initialRoom); currentRoomCode = code; isHost = true; enterOnlineLobby(initialRoom);
   } catch (e) { alert('تعذر الاتصال بالسيرفر.'); } finally { btn.disabled = false; btn.textContent = '⚡ فتح قاعة الانتظار'; }
 }
 
@@ -2048,8 +1256,7 @@ async function hostUpdateSettings(newPot, newRounds, newMode) {
   if (newMode !== null) { selectedMode = newMode; roomData.mode = newMode; patch.mode = newMode; }
   if (newPot !== null) { selectedPot = newPot; roomData.initialPot = newPot; roomData.pot = newPot; patch.initialPot = newPot; patch.pot = newPot; }
   if (newRounds !== null) { selectedTotalRounds = newRounds; roomData.totalRounds = newRounds; patch.totalRounds = newRounds; }
-  renderAll();
-  try { await fbPatch(`rooms/${currentRoomCode}`, patch); } catch (e) {}
+  renderAll(); try { await fbPatch(`rooms/${currentRoomCode}`, patch); } catch (e) {}
 }
 
 async function joinOnlineRoom() {
@@ -2058,325 +1265,176 @@ async function joinOnlineRoom() {
   if (code.length < 4) { alert('أدخل كود الغرفة الصحيح'); return; }
   const btn = document.getElementById('confirmJoinBtn'); btn.disabled = true; btn.textContent = 'جاري الدخول...';
   try {
-    const room = await fbGet(`rooms/${code}`);
-    if (!room) { alert('الغرفة غير موجودة!'); return; }
-    const playersList = Object.values(room.players || {});
+    const room = await fbGet(`rooms/${code}`); if (!room) { alert('الغرفة غير موجودة!'); return; }
     if (!room.players?.[myId]) {
       if (room.status !== 'lobby') { alert('اللعبة بدأت بالفعل!'); return; }
-      if (playersList.length >= 15) { alert('الغرفة ممتلئة!'); return; }
-      await fbPatch(`rooms/${code}/players/${myId}`, { id: myId, name: myName, joinedAt: Date.now(), alive: true, secretVal: 0, role: 'citizen', character: '', charPoints: 0, voteTarget: '', showdownChoice: '', totalEarnings: 0 });
-    } else {
-      await fbPatch(`rooms/${code}/players/${myId}`, { name: myName });
-    }
-    currentRoomCode = code; isHost = (room.hostId === myId);
-    enterOnlineLobby(await fbGet(`rooms/${code}`));
+      if (Object.values(room.players || {}).length >= 15) { alert('الغرفة ممتلئة!'); return; }
+      await fbPatch(`rooms/${code}/players/${myId}`, { id: myId, name: myName, joinedAt: Date.now(), alive: true, secretVal: 0, role: 'citizen', character: '', charPoints: 0, charBio: '', voteTarget: '', showdownChoice: '', totalEarnings: 0 });
+    } else await fbPatch(`rooms/${code}/players/${myId}`, { name: myName });
+    currentRoomCode = code; isHost = (room.hostId === myId); enterOnlineLobby(await fbGet(`rooms/${code}`));
   } catch (e) { alert('حدث خطأ أثناء الدخول.'); } finally { btn.disabled = false; btn.textContent = '🚀 دخول الدائرة'; }
 }
 
 function enterOnlineLobby(room) {
   roomData = room; lastStatusSeen = room.status; showScreen('gameScreen'); renderAll();
-  if (pollInterval) clearInterval(pollInterval);
-  pollInterval = setInterval(syncOnlineRoomState, 1100);
-  if (uiTickInterval) clearInterval(uiTickInterval);
-  uiTickInterval = setInterval(localTimerTick, 55);
+  if (pollInterval) clearInterval(pollInterval); pollInterval = setInterval(syncOnlineRoomState, 1100);
+  if (uiTickInterval) clearInterval(uiTickInterval); uiTickInterval = setInterval(localTimerTick, 55);
 }
 
 function leaveRoomToHome() {
   stopAllTensionAudio();
   document.getElementById('redVignette').classList.remove('active', 'critical');
   document.getElementById('arenaPanel').classList.remove('red-flash');
-  if (pollInterval) clearInterval(pollInterval);
-  if (uiTickInterval) clearInterval(uiTickInterval);
-  if (botChatterInterval) clearInterval(botChatterInterval);
-  isBotPractice = false;
-  document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.add('hidden'));
-  showScreen('homeScreen');
+  if (pollInterval) clearInterval(pollInterval); if (uiTickInterval) clearInterval(uiTickInterval); if (botChatterInterval) clearInterval(botChatterInterval);
+  isBotPractice = false; document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.add('hidden')); showScreen('homeScreen');
 }
 
-async function hostStartGame() {
-  unlockAudio(); if (!isHost || !roomData || isBotPractice) return;
-  const players = getSortedPlayers(roomData);
-  if (players.length < 3) { alert('يجب انضمام 3 لاعبين على الأقل!'); return; }
-  await startNewOnlineRound(1, players);
-}
-
-async function hostNextFullRound() {
-  unlockAudio(); if (!isHost || !roomData || isBotPractice) return;
-  await startNewOnlineRound(roomData.currentRound + 1, getSortedPlayers(roomData));
-}
+async function hostStartGame() { unlockAudio(); if (!isHost || !roomData || isBotPractice) return; const p = getSortedPlayers(roomData); if (p.length < 3) { alert('يجب انضمام 3 لاعبين على الأقل!'); return; } await startNewOnlineRound(1, p); }
+async function hostNextFullRound() { unlockAudio(); if (!isHost || !roomData || isBotPractice) return; await startNewOnlineRound(roomData.currentRound + 1, getSortedPlayers(roomData)); }
 
 async function startNewOnlineRound(roundNum, players) {
-  const mode = roomData.mode || 'vault';
-  const roundPot = roomData.initialPot || 150000;
-  const values = distributeUniqueValues(players.length, roundPot);
-  const chars = assignMovieCharacters(players.length);
-  const killerIdx = Math.floor(Math.random() * players.length);
-
-  const updatedPlayers = {};
+  const mode = roomData.mode || 'vault', roundPot = roomData.initialPot || 150000;
+  const values = distributeUniqueValues(players.length, roundPot), chars = assignMovieCharacters(players.length), killerIdx = Math.floor(Math.random() * players.length);
+  const updated = {};
   players.forEach((p, idx) => {
-    updatedPlayers[p.id] = {
-      ...p, alive: true, secretVal: values[idx],
-      role: (mode === 'killer' && idx === killerIdx) ? 'killer' : 'citizen',
-      character: chars[idx].name, charPoints: chars[idx].points,
-      voteTarget: '', showdownChoice: ''
-    };
+    updated[p.id] = { ...p, alive: true, secretVal: values[idx], role: (mode === 'killer' && idx === killerIdx) ? 'killer' : 'citizen', character: chars[idx].name, charPoints: chars[idx].points, charBio: chars[idx].bio, voteTarget: '', showdownChoice: '' };
   });
-
-  await fbPatch(`rooms/${currentRoomCode}`, {
-    status: 'voting', currentRound: roundNum, pot: roundPot,
-    phaseEndTime: Date.now() + 120000, tiedIds: [], lastEvent: null, players: updatedPlayers
-  });
+  await fbPatch(`rooms/${currentRoomCode}`, { status: 'voting', currentRound: roundNum, pot: roundPot, phaseEndTime: Date.now() + 120000, tiedIds: [], lastEvent: null, players: updated });
 }
 
 async function syncOnlineRoomState() {
   if (!currentRoomCode || isBotPractice) return;
   try {
-    const fresh = await fbGet(`rooms/${currentRoomCode}`);
-    if (!fresh) return;
+    const fresh = await fbGet(`rooms/${currentRoomCode}`); if (!fresh) return;
     roomData = fresh; isHost = (roomData.hostId === myId);
-    if ((roomData.status === 'tiebreak' || roomData.status === 'movie_tie_vote') && lastStatusSeen !== roomData.status) {
-      playTieHornSound();
-    }
+    if ((roomData.status === 'tiebreak' || roomData.status === 'movie_tie_vote') && lastStatusSeen !== roomData.status) playTieHornSound();
     lastStatusSeen = roomData.status;
     if (roomData.status === 'round_end' || roomData.status === 'game_over') stopAllTensionAudio();
     if (roomData.lastEvent && roomData.lastEvent.id !== lastProcessedEventId) {
       lastProcessedEventId = roomData.lastEvent.id;
-      const targets = roomData.lastEvent.targetIds || (roomData.lastEvent.targetId ? [roomData.lastEvent.targetId] : []);
-      if (targets.length > 0) triggerVisualLightning(targets);
+      const t = roomData.lastEvent.targetIds || (roomData.lastEvent.targetId ? [roomData.lastEvent.targetId] : []);
+      if (t.length > 0) triggerVisualLightning(t);
     }
-    renderAll();
-    if (isHost && !hostLock) await hostCheckOnlineTransitions();
+    renderAll(); if (isHost && !hostLock) await hostCheckOnlineTransitions();
   } catch (e) {}
 }
 
 async function hostCheckOnlineTransitions() {
   if (!roomData) return;
   const now = Date.now(), players = getSortedPlayers(roomData), alivePlayers = players.filter(p => p.alive);
-  if ((roomData.status === 'voting' || roomData.status === 'tiebreak') && now >= roomData.phaseEndTime) {
-    hostLock = true; try { await resolveOnlineVoting(alivePlayers); } finally { hostLock = false; }
-  }
+  if ((roomData.status === 'voting' || roomData.status === 'tiebreak') && now >= roomData.phaseEndTime) { hostLock = true; try { await resolveOnlineVoting(alivePlayers); } finally { hostLock = false; } }
   if (roomData.status === 'victim_reveal' && now >= roomData.phaseEndTime) {
     hostLock = true;
     try {
-      if (roomData.mode === 'killer' && roomData.lastEvent?.killerCaught) {
-        await finishOnlineRound(`🎉 تم كشف وصعق القاتل الخفي (${roomData.lastEvent.victimName})! فاز المواطنون!`);
-      } else if (roomData.mode === 'killer' && alivePlayers.length <= 2) {
-        const k = alivePlayers.find(p => p.role === 'killer');
-        await finishOnlineRound(k ? `🗡️ وصل القاتل الخفي (${k.name}) إلى آخر لاعبين وفاز دايركت!` : 'انتهت اللعبة!');
-      } else if (alivePlayers.length === 2 && (roomData.mode === 'vault' || roomData.mode === 'movie')) {
-        const reset = {}; players.forEach(p => { reset[p.id] = { ...p, voteTarget: '', showdownChoice: '' }; });
-        await fbPatch(`rooms/${currentRoomCode}`, { status: 'showdown', players: reset });
-      } else if (alivePlayers.length <= 1) {
-        await finishOnlineRound(alivePlayers[0] ? `آخر ناجٍ في الدائرة: ${alivePlayers[0].name}` : 'تم إقصاء الجميع!');
-      } else {
-        const reset = {}; players.forEach(p => { reset[p.id] = { ...p, voteTarget: '' }; });
-        await fbPatch(`rooms/${currentRoomCode}`, { status: 'voting', tiedIds: [], phaseEndTime: Date.now() + 120000, players: reset });
-      }
+      if (roomData.mode === 'killer' && roomData.lastEvent?.killerCaught) await finishOnlineRound(`🎉 تم كشف وصعق القاتل الخفي (${roomData.lastEvent.victimName})!`);
+      else if (roomData.mode === 'killer' && alivePlayers.length <= 2) { const k = alivePlayers.find(p => p.role === 'killer'); await finishOnlineRound(k ? `🗡️ وصل القاتل الخفي (${k.name}) لآخر لاعبين وفاز دايركت!` : 'انتهت اللعبة!'); }
+      else if (alivePlayers.length === 2 && (roomData.mode === 'vault' || roomData.mode === 'movie')) { const r = {}; players.forEach(p => { r[p.id] = { ...p, voteTarget: '', showdownChoice: '' }; }); await fbPatch(`rooms/${currentRoomCode}`, { status: 'showdown', players: r }); }
+      else if (alivePlayers.length <= 1) await finishOnlineRound(alivePlayers[0] ? `آخر ناجٍ: ${alivePlayers[0].name}` : 'تم إقصاء الجميع!');
+      else { const r = {}; players.forEach(p => { r[p.id] = { ...p, voteTarget: '' }; }); await fbPatch(`rooms/${currentRoomCode}`, { status: 'voting', tiedIds: [], phaseEndTime: Date.now() + 120000, players: r }); }
     } finally { hostLock = false; }
   }
   if ((roomData.status === 'showdown' || roomData.status === 'movie_tie_vote') && alivePlayers.length === 2) {
     const [p1, p2] = alivePlayers;
-    if (p1.showdownChoice && p2.showdownChoice) {
-      hostLock = true;
-      try {
-        if (roomData.mode === 'vault') await resolveOnlineVaultShowdown(p1, p2);
-        else await resolveOnlineMovieShowdown(p1, p2);
-      } finally { hostLock = false; }
-    }
+    if (p1.showdownChoice && p2.showdownChoice) { hostLock = true; try { if (roomData.mode === 'vault') await resolveOnlineVaultShowdown(p1, p2); else await resolveOnlineMovieShowdown(p1, p2); } finally { hostLock = false; } }
   }
 }
 
 async function resolveOnlineVoting(alivePlayers) {
   if (roomData.mode === 'killer') {
-    const killer = alivePlayers.find(p => p.role === 'killer');
-    const votesAgainstKiller = killer ? alivePlayers.filter(v => v.voteTarget === killer.id).length : 0;
-    if (killer && votesAgainstKiller === 0 && killer.voteTarget && roomData.players[killer.voteTarget]?.alive) {
-      await pushOnlineVictim([roomData.players[killer.voteTarget]], `🗡️ لم يصوّت أحد على القاتل الخفي! انحسب صوته فقط.`, false);
-      return;
-    }
+    const k = alivePlayers.find(p => p.role === 'killer'), v = k ? alivePlayers.filter(x => x.voteTarget === k.id).length : 0;
+    if (k && v === 0 && k.voteTarget && roomData.players[k.voteTarget]?.alive) { await pushOnlineVictim([roomData.players[k.voteTarget]], `🗡️ لم يصوّت أحد على القاتل الخفي! انحسب صوته فقط.`, false); return; }
   }
-
-  const candidates = (roomData.status === 'tiebreak' && roomData.tiedIds?.length > 0) ? alivePlayers.filter(p => roomData.tiedIds.includes(p.id)) : alivePlayers;
-  const counts = {}; candidates.forEach(c => { counts[c.id] = 0; });
-  alivePlayers.forEach(v => { if (v.voteTarget && counts.hasOwnProperty(v.voteTarget)) counts[v.voteTarget]++; });
-  let maxVotes = -1; Object.values(counts).forEach(v => { if (v > maxVotes) maxVotes = v; });
-  const top = candidates.filter(c => counts[c.id] === maxVotes);
-
+  const cands = (roomData.status === 'tiebreak' && roomData.tiedIds?.length > 0) ? alivePlayers.filter(p => roomData.tiedIds.includes(p.id)) : alivePlayers;
+  const counts = {}; cands.forEach(c => { counts[c.id] = 0; }); alivePlayers.forEach(v => { if (v.voteTarget && counts.hasOwnProperty(v.voteTarget)) counts[v.voteTarget]++; });
+  let max = -1; Object.values(counts).forEach(v => { if (v > max) max = v; });
+  const top = cands.filter(c => counts[c.id] === max);
   if (top.length > 1 && roomData.status === 'voting') {
-    const reset = {}; getSortedPlayers(roomData).forEach(p => { reset[p.id] = { ...p, voteTarget: '' }; });
-    await fbPatch(`rooms/${currentRoomCode}`, { status: 'tiebreak', tiedIds: top.map(c => c.id), phaseEndTime: Date.now() + 20000, players: reset });
-    return;
+    const r = {}; getSortedPlayers(roomData).forEach(p => { r[p.id] = { ...p, voteTarget: '' }; });
+    await fbPatch(`rooms/${currentRoomCode}`, { status: 'tiebreak', tiedIds: top.map(c => c.id), phaseEndTime: Date.now() + 20000, players: r }); return;
   }
-
   await pushOnlineVictim(top, null, (roomData.mode === 'killer' && top.some(v => v.role === 'killer')));
 }
 
 async function pushOnlineVictim(victims, customMsg, killerCaught) {
-  const victimIds = victims.map(v => v.id);
-  const victimNamesStr = victims.map(v => roomData.mode === 'movie' ? `${v.name} (${v.character})` : v.name).join(' و ');
-  const totalDeducted = victims.reduce((sum, v) => sum + (v.secretVal || 0), 0);
-  const newPot = roomData.mode === 'vault' ? Math.max(0, roomData.pot - totalDeducted) : roomData.pot;
+  const victimIds = victims.map(v => v.id), victimNamesStr = victims.map(v => roomData.mode === 'movie' ? `${v.name} (${v.character})` : v.name).join(' و ');
+  const totalDeducted = victims.reduce((sum, v) => sum + (v.secretVal || 0), 0), newPot = roomData.mode === 'vault' ? Math.max(0, roomData.pot - totalDeducted) : roomData.pot;
   const detailText = roomData.mode === 'vault' ? `-${totalDeducted.toLocaleString()} ريال` : (roomData.mode === 'killer' ? (killerCaught ? 'كان هو القاتل الخفي!' : 'كان لاعباً بريئاً!') : `نقاط الشخصية: ${victims.map(v => v.charPoints).join('، ')}`);
-  const updated = {};
-  getSortedPlayers(roomData).forEach(p => { updated[p.id] = { ...p, alive: victimIds.includes(p.id) ? false : p.alive, voteTarget: '' }; });
-
-  await fbPatch(`rooms/${currentRoomCode}`, {
-    status: 'victim_reveal', pot: newPot, phaseEndTime: Date.now() + 4200,
-    lastEvent: { id: 'ev_' + Date.now(), targetIds: victimIds, targetId: victimIds[0], victimName: victimNamesStr, victimCount: victims.length, detailText, remainingText: roomData.mode === 'vault' ? `المتبقي في الصندوق: ${newPot.toLocaleString()} ريال` : (customMsg || ''), killerCaught },
-    players: updated
-  });
+  const updated = {}; getSortedPlayers(roomData).forEach(p => { updated[p.id] = { ...p, alive: victimIds.includes(p.id) ? false : p.alive, voteTarget: '' }; });
+  await fbPatch(`rooms/${currentRoomCode}`, { status: 'victim_reveal', pot: newPot, phaseEndTime: Date.now() + 4200, lastEvent: { id: 'ev_' + Date.now(), targetIds: victimIds, targetId: victimIds[0], victimName: victimNamesStr, victimCount: victims.length, detailText, remainingText: roomData.mode === 'vault' ? `المتبقي: ${newPot.toLocaleString()} ريال` : (customMsg || ''), killerCaught }, players: updated });
 }
 
 async function resolveOnlineVaultShowdown(p1, p2) {
-  const c1 = p1.showdownChoice, c2 = p2.showdownChoice, pot = roomData.pot;
-  const updated = {}; getSortedPlayers(roomData).forEach(p => { updated[p.id] = { ...p }; });
-  if (c1 === 'share' && c2 === 'share') {
-    const half = Math.floor(pot / 2);
-    updated[p1.id].totalEarnings = (updated[p1.id].totalEarnings || 0) + half;
-    updated[p2.id].totalEarnings = (updated[p2.id].totalEarnings || 0) + half;
-    await fbPatch(`rooms/${currentRoomCode}`, { players: updated, lastEvent: { id: 'ev_' + Date.now(), type: 'shared' } });
-    await finishOnlineRound(`🤝 تقاسم الفائزان المبلغ (${half.toLocaleString()} لكل لاعب)`); return;
-  }
-  if (c1 !== c2) {
-    const stealer = c1 === 'steal' ? p1 : p2, betrayed = c1 === 'share' ? p1 : p2;
-    updated[betrayed.id].alive = false;
-    updated[stealer.id].totalEarnings = (updated[stealer.id].totalEarnings || 0) + pot;
-    await fbPatch(`rooms/${currentRoomCode}`, { players: updated, lastEvent: { id: 'ev_' + Date.now(), targetIds: [betrayed.id], targetId: betrayed.id } });
-    setTimeout(() => finishOnlineRound(`🗡️ غدر (${stealer.name}) بـ (${betrayed.name}) وأخذ (${pot.toLocaleString()})!`), 1300); return;
-  }
-  updated[p1.id].alive = false; updated[p2.id].alive = false;
-  await fbPatch(`rooms/${currentRoomCode}`, { players: updated, lastEvent: { id: 'ev_' + Date.now(), targetIds: [p1.id, p2.id], targetId: p1.id } });
-  setTimeout(() => finishOnlineRound(`⚡ كلاهما اختار الغدر! صُعق الاثنان وضاع الصندوق!`), 1300);
+  const c1 = p1.showdownChoice, c2 = p2.showdownChoice, pot = roomData.pot, u = {}; getSortedPlayers(roomData).forEach(p => { u[p.id] = { ...p }; });
+  if (c1 === 'share' && c2 === 'share') { const h = Math.floor(pot / 2); u[p1.id].totalEarnings += h; u[p2.id].totalEarnings += h; await fbPatch(`rooms/${currentRoomCode}`, { players: u }); await finishOnlineRound(`🤝 تقاسم الفائزان المبلغ (${h.toLocaleString()} لكل لاعب)`); return; }
+  if (c1 !== c2) { const st = c1 === 'steal' ? p1 : p2, bt = c1 === 'share' ? p1 : p2; u[bt.id].alive = false; u[st.id].totalEarnings += pot; await fbPatch(`rooms/${currentRoomCode}`, { players: u, lastEvent: { id: 'ev_' + Date.now(), targetIds: [bt.id] } }); setTimeout(() => finishOnlineRound(`🗡️ غدر (${st.name}) بـ (${bt.name})!`), 1300); return; }
+  u[p1.id].alive = false; u[p2.id].alive = false; await fbPatch(`rooms/${currentRoomCode}`, { players: u, lastEvent: { id: 'ev_' + Date.now(), targetIds: [p1.id, p2.id] } }); setTimeout(() => finishOnlineRound(`⚡ كلاهما غدر! صُعق الاثنان!`), 1300);
 }
 
 async function resolveOnlineMovieShowdown(p1, p2) {
-  const c1 = p1.showdownChoice, c2 = p2.showdownChoice;
-  const isSecond = (roomData.status === 'movie_tie_vote');
-  const updated = {}; getSortedPlayers(roomData).forEach(p => { updated[p.id] = { ...p }; });
-  if (c1 !== c2) {
-    const winner = c1 === 'vote' ? p1 : p2, loser = c1 === 'vote' ? p2 : p1;
-    updated[loser.id].alive = false;
-    updated[winner.id].totalEarnings = (updated[winner.id].totalEarnings || 0) + winner.charPoints;
-    updated[loser.id].totalEarnings = (updated[loser.id].totalEarnings || 0) + Math.floor(loser.charPoints / 2);
-    await fbPatch(`rooms/${currentRoomCode}`, { players: updated, lastEvent: { id: 'ev_' + Date.now(), targetIds: [loser.id], targetId: loser.id } });
-    setTimeout(() => finishOnlineRound(`🎬 ضحّى (${loser.name}) فأخذ نصف نقاطه، وفاز (${winner.name}) بنقاطه كاملة (${winner.charPoints})!`), 1300); return;
-  }
-  if (!isSecond) {
-    updated[p1.id].showdownChoice = ''; updated[p2.id].showdownChoice = '';
-    await fbPatch(`rooms/${currentRoomCode}`, { status: 'movie_tie_vote', players: updated }); return;
-  }
-  updated[p1.id].alive = false; updated[p2.id].alive = false;
-  await fbPatch(`rooms/${currentRoomCode}`, { players: updated, lastEvent: { id: 'ev_' + Date.now(), targetIds: [p1.id, p2.id], targetId: p1.id } });
-  setTimeout(() => finishOnlineRound(`⚡ استمر التعادل! صُعق الاثنان ولا يوجد فائز!`), 1300);
+  const c1 = p1.showdownChoice, c2 = p2.showdownChoice, isSec = (roomData.status === 'movie_tie_vote'), u = {}; getSortedPlayers(roomData).forEach(p => { u[p.id] = { ...p }; });
+  if (c1 !== c2) { const w = c1 === 'vote' ? p1 : p2, l = c1 === 'vote' ? p2 : p1; u[l.id].alive = false; u[w.id].totalEarnings = (u[w.id].totalEarnings || 0) + w.charPoints; u[l.id].totalEarnings = (u[l.id].totalEarnings || 0) + Math.floor(l.charPoints / 2); await fbPatch(`rooms/${currentRoomCode}`, { players: u, lastEvent: { id: 'ev_' + Date.now(), targetIds: [l.id] } }); setTimeout(() => finishOnlineRound(`🎬 ضحّى (${l.name}) فأخذ نصف نقاطه، وفاز (${w.name})!`), 1300); return; }
+  if (!isSec) { u[p1.id].showdownChoice = ''; u[p2.id].showdownChoice = ''; await fbPatch(`rooms/${currentRoomCode}`, { status: 'movie_tie_vote', players: u }); return; }
+  u[p1.id].alive = false; u[p2.id].alive = false; await fbPatch(`rooms/${currentRoomCode}`, { players: u, lastEvent: { id: 'ev_' + Date.now(), targetIds: [p1.id, p2.id] } }); setTimeout(() => finishOnlineRound(`⚡ استمر التعادل! صُعق الاثنان ولا يوجد فائز!`), 1300);
 }
 
-async function finishOnlineRound(summaryText) {
-  const isFinal = roomData.currentRound >= roomData.totalRounds;
-  await fbPatch(`rooms/${currentRoomCode}`, { status: isFinal ? 'game_over' : 'round_end', roundSummary: summaryText });
-}
+async function finishOnlineRound(summary) { await fbPatch(`rooms/${currentRoomCode}`, { status: roomData.currentRound >= roomData.totalRounds ? 'game_over' : 'round_end', roundSummary: summary }); }
 
-// ======================= التصويت والمواجهة النهائية =======================
 async function castVote(targetId) {
   unlockAudio(); if (!roomData) return;
   const me = roomData.players[myId];
   if (!me || !me.alive || me.voteTarget || targetId === myId) return;
-  if (roomData.status === 'tiebreak' && roomData.tiedIds && !roomData.tiedIds.includes(targetId)) {
-    alert('التصويت محصور على المتعادلين فقط!'); return;
-  }
+  if (roomData.status === 'tiebreak' && roomData.tiedIds && !roomData.tiedIds.includes(targetId)) { alert('التصويت محصور على المتعادلين فقط!'); return; }
   me.voteTarget = targetId; renderAll();
   if (!isBotPractice) { try { await fbPatch(`rooms/${currentRoomCode}/players/${myId}`, { voteTarget: targetId }); } catch (e) {} }
 }
 
 async function submitShowdownChoice(choice) {
   unlockAudio(); if (!roomData) return;
-  const me = roomData.players[myId];
-  if (!me || !me.alive || me.showdownChoice) return;
-  me.showdownChoice = choice;
-  document.getElementById('showdownButtons').classList.add('hidden');
-  document.getElementById('showdownWaitingText').classList.remove('hidden');
+  const me = roomData.players[myId]; if (!me || !me.alive || me.showdownChoice) return;
+  me.showdownChoice = choice; document.getElementById('showdownButtons').classList.add('hidden'); document.getElementById('showdownWaitingText').classList.remove('hidden');
   if (!isBotPractice) { try { await fbPatch(`rooms/${currentRoomCode}/players/${myId}`, { showdownChoice: choice }); } catch (e) {} }
 }
 
-// ======================= المؤقت =======================
 function localTimerTick() {
   if (!roomData) return;
-  const topTimer = document.getElementById('topTimerChip');
-  const centerTimer = document.getElementById('centerTimerBig');
-  const centerRing = document.getElementById('centerCircleRing');
-  const arenaPanel = document.getElementById('arenaPanel');
-  const vignette = document.getElementById('redVignette');
-
-  if (roomData.status === 'lobby') {
-    topTimer.textContent = 'انتظار'; centerTimer.textContent = '02:00';
-    topTimer.classList.remove('danger'); centerRing.classList.remove('urgent-pulse', 'critical-pulse', 'powered-off');
-    arenaPanel.classList.remove('red-flash'); vignette.classList.remove('active', 'critical');
-    stopAllTensionAudio(); return;
-  }
+  const topTimer = document.getElementById('topTimerChip'), centerTimer = document.getElementById('centerTimerBig'), centerRing = document.getElementById('centerCircleRing'), arenaPanel = document.getElementById('arenaPanel'), vignette = document.getElementById('redVignette');
+  if (roomData.status === 'lobby') { topTimer.textContent = 'انتظار'; centerTimer.textContent = '02:00'; topTimer.classList.remove('danger'); centerRing.classList.remove('urgent-pulse', 'critical-pulse'); arenaPanel.classList.remove('red-flash'); vignette.classList.remove('active', 'critical'); stopAllTensionAudio(); return; }
   if (roomData.status === 'voting' || roomData.status === 'tiebreak') {
-    const remMs = Math.max(0, roomData.phaseEndTime - Date.now());
-    const remSec = Math.ceil(remMs / 1000);
+    const remMs = Math.max(0, roomData.phaseEndTime - Date.now()), remSec = Math.ceil(remMs / 1000);
     const fmt = `${String(Math.floor(remSec / 60)).padStart(2, '0')}:${String(remSec % 60).padStart(2, '0')}`;
     topTimer.textContent = fmt; centerTimer.textContent = fmt;
     updateTensionAudio(remMs, roomData.status === 'tiebreak');
-    if (remSec > 0 && remSec <= 4) {
-      topTimer.classList.add('danger'); centerRing.classList.remove('urgent-pulse'); centerRing.classList.add('critical-pulse');
-      arenaPanel.classList.add('red-flash'); vignette.classList.add('active', 'critical');
-    } else if (remSec > 0 && remSec <= 10) {
-      topTimer.classList.add('danger'); centerRing.classList.remove('critical-pulse'); centerRing.classList.add('urgent-pulse');
-      arenaPanel.classList.add('red-flash'); vignette.classList.add('active'); vignette.classList.remove('critical');
-    } else {
-      topTimer.classList.remove('danger'); centerRing.classList.remove('urgent-pulse', 'critical-pulse');
-      arenaPanel.classList.remove('red-flash'); vignette.classList.remove('active', 'critical');
-    }
-  } else {
-    topTimer.classList.remove('danger'); arenaPanel.classList.remove('red-flash'); vignette.classList.remove('active', 'critical');
-  }
+    if (remSec > 0 && remSec <= 4) { topTimer.classList.add('danger'); centerRing.classList.remove('urgent-pulse'); centerRing.classList.add('critical-pulse'); arenaPanel.classList.add('red-flash'); vignette.classList.add('active', 'critical'); }
+    else if (remSec > 0 && remSec <= 10) { topTimer.classList.add('danger'); centerRing.classList.remove('critical-pulse'); centerRing.classList.add('urgent-pulse'); arenaPanel.classList.add('red-flash'); vignette.classList.add('active'); vignette.classList.remove('critical'); }
+    else { topTimer.classList.remove('danger'); centerRing.classList.remove('urgent-pulse', 'critical-pulse'); arenaPanel.classList.remove('red-flash'); vignette.classList.remove('active', 'critical'); }
+  } else { topTimer.classList.remove('danger'); arenaPanel.classList.remove('red-flash'); vignette.classList.remove('active', 'critical'); }
 }
 
 function getSortedPlayers(room) { return Object.values(room.players || {}).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0)); }
 
-// ======================= الرسم =======================
 function renderAll() {
   if (!roomData) return;
-  const players = getSortedPlayers(roomData);
-  const alivePlayers = players.filter(p => p.alive);
-  const me = roomData.players[myId];
-  const mode = roomData.mode || 'vault';
-
+  const players = getSortedPlayers(roomData), alivePlayers = players.filter(p => p.alive), me = roomData.players[myId], mode = roomData.mode || 'vault';
   document.getElementById('centerRoundLbl').textContent = roomData.status === 'tiebreak' ? 'حسم التعادل' : `الجولة ${roomData.currentRound}`;
   document.getElementById('gridAliveText').textContent = `${alivePlayers.length} / ${players.length}`;
   document.getElementById('votersCountText').textContent = `صوّت ${alivePlayers.filter(p => Boolean(p.voteTarget)).length} من ${alivePlayers.length} لاعباً حياً`;
 
-  const topPill = document.getElementById('topBadgePill');
-  const leftLbl = document.getElementById('gridLeftLabel');
-  const rightLbl = document.getElementById('gridRightLabel');
-  const potText = document.getElementById('gridPotText');
-  const secretEl = document.getElementById('gridSecretText');
-  const centerSmall = document.getElementById('centerPotSmall');
-
+  const topPill = document.getElementById('topBadgePill'), leftLbl = document.getElementById('gridLeftLabel'), rightLbl = document.getElementById('gridRightLabel'), potText = document.getElementById('gridPotText'), secretEl = document.getElementById('gridSecretText'), centerSmall = document.getElementById('centerPotSmall');
   if (mode === 'vault') {
-    const pf = Number(roomData.pot || 0).toLocaleString();
-    topPill.innerHTML = `💰 الصندوق: <span>${pf}</span>`;
-    leftLbl.textContent = 'الصندوق المتبقي'; potText.textContent = pf; centerSmall.textContent = pf;
-    rightLbl.textContent = 'مبلغك السري الفريد';
-    secretEl.textContent = roomData.status === 'lobby' ? '---' : (me && me.alive ? (secretMasked ? '••••••' : Number(me.secretVal).toLocaleString()) : 'مُقصى');
+    const pf = Number(roomData.pot || 0).toLocaleString(); topPill.innerHTML = `💰 الصندوق: <span>${pf}</span>`; leftLbl.textContent = 'الصندوق المتبقي'; potText.textContent = pf; centerSmall.textContent = pf;
+    rightLbl.textContent = 'مبلغك السري الفريد'; secretEl.textContent = roomData.status === 'lobby' ? '---' : (me?.alive ? (secretMasked ? '••••••' : Number(me.secretVal).toLocaleString()) : 'مُقصى');
   } else if (mode === 'killer') {
-    topPill.innerHTML = `🗡️ الطور: <span>القاتل الخفي</span>`;
-    leftLbl.textContent = 'الطور الحالي'; potText.textContent = 'القاتل الخفي'; centerSmall.textContent = 'القاتل الخفي';
-    rightLbl.textContent = 'دورك السري';
-    secretEl.textContent = roomData.status === 'lobby' ? '---' : (me && me.alive ? (secretMasked ? '••••' : (me.role === 'killer' ? '🗡️ قاتل خفي' : '🛡️ بريء')) : 'مُقصى');
+    topPill.innerHTML = `🗡️ الطور: <span>القاتل الخفي</span>`; leftLbl.textContent = 'الطور الحالي'; potText.textContent = 'القاتل الخفي'; centerSmall.textContent = 'القاتل الخفي';
+    rightLbl.textContent = 'دورك السري'; secretEl.textContent = roomData.status === 'lobby' ? '---' : (me?.alive ? (secretMasked ? '••••' : (me.role === 'killer' ? '🗡️ قاتل خفي' : '🛡️ بريء')) : 'مُقصى');
   } else {
-    topPill.innerHTML = `🎬 الجولات: <span>${roomData.currentRound}/${roomData.totalRounds}</span>`;
-    leftLbl.textContent = 'شخصيتك'; potText.textContent = roomData.status === 'lobby' ? '---' : (me ? me.character : '---');
-    centerSmall.textContent = 'فيلم سيركل';
-    rightLbl.textContent = 'نقاط الشخصية';
-    secretEl.textContent = roomData.status === 'lobby' ? '---' : (me && me.alive ? `${me.charPoints} نقطة` : 'مُقصى');
+    topPill.innerHTML = `🎬 الجولات: <span>${roomData.currentRound}/${roomData.totalRounds}</span>`; leftLbl.textContent = 'شخصيتك'; potText.textContent = roomData.status === 'lobby' ? '---' : (me ? me.character : '---');
+    centerSmall.textContent = 'فيلم سيركل'; rightLbl.textContent = 'نقاط شخصيتك'; secretEl.textContent = roomData.status === 'lobby' ? '---' : (me?.alive ? `${me.charPoints} نقطة` : 'مُقصى');
   }
 
   const isLobby = roomData.status === 'lobby';
   document.getElementById('lobbyCodeBar').classList.toggle('hidden', !isLobby || isBotPractice);
   document.getElementById('displayRoomCode').textContent = roomData.code;
-  document.getElementById('lobbyCountText').textContent = `اللاعبون في القاعة: ${players.length} / 15 (الحد الأدنى 3)`;
+  document.getElementById('lobbyCountText').textContent = `اللاعبون في القاعة: ${players.length} / 15`;
 
   const hostSettingsDiv = document.getElementById('hostLobbySettings');
   if (isLobby && isHost && !isBotPractice) {
@@ -2385,106 +1443,89 @@ function renderAll() {
     document.getElementById('lobbyPotWrap').classList.toggle('hidden', mode !== 'vault');
     document.querySelectorAll('#lobbyPotSelector .pot-chip').forEach(c => c.classList.toggle('active', Number(c.dataset.val) === Number(roomData.initialPot || 150000)));
     document.querySelectorAll('#lobbyRoundsSelector .round-chip').forEach(c => c.classList.toggle('active', Number(c.dataset.val) === Number(roomData.totalRounds)));
-  } else {
-    hostSettingsDiv.classList.add('hidden');
-  }
+  } else hostSettingsDiv.classList.add('hidden');
 
   const hostWrap = document.getElementById('hostStartWrap');
   if (isLobby && isHost && !isBotPractice) {
-    hostWrap.classList.remove('hidden');
-    const sb = document.getElementById('startGameBtn');
-    sb.disabled = players.length < 3;
-    sb.textContent = players.length < 3 ? `⚡ في انتظار لاعبين (${players.length}/3)` : `⚡ بدء اللعبة (${getModeTitle(mode)})`;
-  } else {
-    hostWrap.classList.add('hidden');
-  }
+    hostWrap.classList.remove('hidden'); const sb = document.getElementById('startGameBtn');
+    sb.disabled = players.length < 3; sb.textContent = players.length < 3 ? `⚡ في انتظار لاعبين (${players.length}/3)` : `⚡ بدء اللعبة (${getModeTitle(mode)})`;
+  } else hostWrap.classList.add('hidden');
 
-  const lockStrip = document.getElementById('lockStatusStrip');
-  const instrPill = document.getElementById('arenaInstruction');
-  if (isLobby) {
-    lockStrip.textContent = `في انتظار بدء اللعبة — الطور: ${getModeTitle(mode)}`;
-    instrPill.textContent = 'كل لاعب ينضم سيأخذ رقماً حول الدائرة';
-  } else if (roomData.status === 'voting') {
-    lockStrip.textContent = !me?.alive ? '💀 تم صعقك! تشاهد الآن بقية الجولة' : (me.voteTarget ? 'تم قفل تصويتك السري 🔒' : 'لم تقم بالتصويت بعد... اختر هدفك سراً');
-    instrPill.textContent = mode === 'killer' ? 'إذا لم يصوّت أحد على القاتل الخفي ينحسب صوته فقط!' : 'اضغط مباشرة على دائرة أي لاعب حي للتصويت السري';
+  const lockStrip = document.getElementById('lockStatusStrip'), instrPill = document.getElementById('arenaInstruction');
+  if (isLobby) { lockStrip.textContent = `في انتظار بدء اللعبة — الطور: ${getModeTitle(mode)}`; instrPill.textContent = 'كل لاعب ينضم سيأخذ رقماً حول الدائرة'; }
+  else if (roomData.status === 'voting') {
+    lockStrip.textContent = !me?.alive ? '💀 تم صعقك!' : (me.voteTarget ? 'تم قفل تصويتك السري 🔒' : 'لم تقم بالتصويت بعد...');
+    instrPill.textContent = mode === 'movie' ? 'اضغط على اسم أي لاعب لعرض صفة شخصيته ومعلومتها ونقاطها!' : 'اضغط مباشرة على دائرة أي لاعب حي للتصويت السري';
   } else if (roomData.status === 'tiebreak') {
-    const tn = (roomData.tiedIds || []).map(id => roomData.players[id]?.name).join(' و ');
-    lockStrip.textContent = `⚖️ تعادل! حسم 20 ثانية بين: ${tn}`;
-    instrPill.textContent = 'إذا استمر التعادل يُقصى جميع المتعادلين معاً!';
+    lockStrip.textContent = `⚖️ تعادل! حسم 20 ثانية`; instrPill.textContent = 'إذا استمر التعادل يُقصى جميع المتعادلين معاً!';
   }
 
-  const container = document.getElementById('playersContainer');
-  container.innerHTML = '';
-  const total = players.length, radiusPercent = 40.5;
-  const isTiebreak = (roomData.status === 'tiebreak' && roomData.tiedIds?.length > 0);
-
+  // رسم الدائرة: في طور فيلم سيركل يطلع فقط أسامي اللاعبين!
+  const container = document.getElementById('playersContainer'); container.innerHTML = '';
+  const total = players.length, radiusPercent = 40.5, isTiebreak = (roomData.status === 'tiebreak' && roomData.tiedIds?.length > 0);
   players.forEach((p, idx) => {
     const angle = (idx / total) * (2 * Math.PI) - Math.PI / 2;
-    const node = document.createElement('div');
-    node.id = 'node_' + p.id;
-    node.className = 'player-node';
+    const node = document.createElement('div'); node.id = 'node_' + p.id; node.className = 'player-node';
     if (p.id === myId) node.classList.add('is-me');
     if (!p.alive) node.classList.add('dead');
     if (activeShockTargetIds.includes(p.id)) node.classList.add('electrocuted');
-    if (me && me.voteTarget === p.id && (roomData.status === 'voting' || roomData.status === 'tiebreak')) node.classList.add('voted-target');
-    const isTiedPlayer = isTiebreak && roomData.tiedIds.includes(p.id);
-    if (isTiebreak) node.style.opacity = isTiedPlayer ? '1' : '0.2';
-    node.style.left = (50 + radiusPercent * Math.cos(angle)) + '%';
-    node.style.top = (50 + radiusPercent * Math.sin(angle)) + '%';
-    const subTag = (mode === 'movie' && roomData.status !== 'lobby') ? `<div class="player-subtag">${p.character}</div>` : '';
-    node.innerHTML = `${isTiedPlayer ? '<div class="tie-arrow-head"></div>' : ''}<div class="player-disc">${idx + 1}</div><div class="player-name">${p.name}</div>${subTag}`;
-    if ((roomData.status === 'voting' || roomData.status === 'tiebreak') && p.alive && p.id !== myId) node.onclick = () => castVote(p.id);
+    if (me?.voteTarget === p.id && (roomData.status === 'voting' || roomData.status === 'tiebreak')) node.classList.add('voted-target');
+    const isTied = isTiebreak && roomData.tiedIds.includes(p.id);
+    if (isTiebreak) node.style.opacity = isTied ? '1' : '0.2';
+    node.style.left = (50 + radiusPercent * Math.cos(angle)) + '%'; node.style.top = (50 + radiusPercent * Math.sin(angle)) + '%';
+    node.innerHTML = `${isTied ? '<div class="tie-arrow-head"></div>' : ''}<div class="player-disc">${idx + 1}</div><div class="player-name">${p.name}</div>`;
+
+    if (roomData.status !== 'lobby') {
+      node.onclick = () => {
+        if (mode === 'movie') openCharInfoModal(p.id);
+        else if ((roomData.status === 'voting' || roomData.status === 'tiebreak') && p.alive && p.id !== myId) castVote(p.id);
+      };
+    }
     container.appendChild(node);
   });
 
   renderChat();
 
-  const victimModal = document.getElementById('victimModal');
+  const vm = document.getElementById('victimModal');
   if (roomData.status === 'victim_reveal' && roomData.lastEvent && Date.now() >= delayModalUntil) {
     document.getElementById('victimTitleText').textContent = (roomData.lastEvent.victimCount || 1) > 1 ? 'تم صعق جميع المتعادلين!' : 'تم صعق اللاعب';
     document.getElementById('victimNameText').textContent = roomData.lastEvent.victimName;
     document.getElementById('victimDeductionText').textContent = roomData.lastEvent.detailText || '---';
     document.getElementById('remainingPotText').textContent = roomData.lastEvent.remainingText || '';
-    victimModal.classList.remove('hidden');
-  } else victimModal.classList.add('hidden');
+    vm.classList.remove('hidden');
+  } else vm.classList.add('hidden');
 
-  const showdownModal = document.getElementById('showdownModal');
-  if ((roomData.status === 'showdown' || roomData.status === 'movie_tie_vote') && me && me.alive) {
-    const isSecond = (roomData.status === 'movie_tie_vote');
-    const btns = document.getElementById('showdownButtons');
+  const sm = document.getElementById('showdownModal');
+  if ((roomData.status === 'showdown' || roomData.status === 'movie_tie_vote') && me?.alive) {
+    const isSec = (roomData.status === 'movie_tie_vote'), btns = document.getElementById('showdownButtons');
     if (mode === 'vault') {
       document.getElementById('showdownTitle').textContent = 'المواجهة النهائية (الخزنة العظمى)';
-      document.getElementById('showdownDesc').textContent = 'بقي لاعبان فقط! اختر قرارك السري:';
       document.getElementById('showdownPotInfo').textContent = `الصندوق المتبقي: ${Number(roomData.pot).toLocaleString()} ريال`;
       btns.innerHTML = `<button class="btn btn-blue-outline" onclick="submitShowdownChoice('share')">🤝 تقاسم المبلغ المتبقي</button><button class="btn btn-red" onclick="submitShowdownChoice('steal')">🗡️ غدر (سرقة الكل)</button>`;
     } else {
-      document.getElementById('showdownTitle').textContent = isSecond ? '⚖️ حسم التصويت النهائي (المرة الثانية)' : '🎬 المواجهة النهائية (فيلم سيركل)';
-      document.getElementById('showdownDesc').textContent = isSecond ? 'تعادلتوا في القرار الأول! إذا تعادلتوا الآن يموت الاثنان ولا يوجد فائز:' : `أنت (${me.character} — ${me.charPoints} نقاط). اختر قرارك السري:`;
+      document.getElementById('showdownTitle').textContent = isSec ? '⚖️ حسم التصويت النهائي (المرة الثانية)' : '🎬 المواجهة النهائية (فيلم سيركل)';
       document.getElementById('showdownPotInfo').textContent = `نصف نقاطك عند التضحية: ${Math.floor(me.charPoints / 2)}`;
       btns.innerHTML = `<button class="btn btn-blue-outline" onclick="submitShowdownChoice('sacrifice')">🕊️ تضحية (أخذ نصف النقاط)</button><button class="btn btn-red" onclick="submitShowdownChoice('vote')">⚡ التصويت ضد الخصم</button>`;
     }
-    btns.classList.toggle('hidden', Boolean(me.showdownChoice));
-    document.getElementById('showdownWaitingText').classList.toggle('hidden', !me.showdownChoice);
-    showdownModal.classList.remove('hidden');
-  } else showdownModal.classList.add('hidden');
+    btns.classList.toggle('hidden', Boolean(me.showdownChoice)); document.getElementById('showdownWaitingText').classList.toggle('hidden', !me.showdownChoice); sm.classList.remove('hidden');
+  } else sm.classList.add('hidden');
 
-  const resultsModal = document.getElementById('resultsModal');
+  const rm = document.getElementById('resultsModal');
   if (roomData.status === 'round_end' || roomData.status === 'game_over') {
     const isOver = roomData.status === 'game_over';
     document.getElementById('resultsTitle').textContent = isOver ? '🏆 الترتيب النهائي' : `📊 ترتيب اللاعبين بعد الجولة ${roomData.currentRound} من ${roomData.totalRounds}`;
     document.getElementById('resultsSubtitle').textContent = roomData.roundSummary || '';
-    const unitLabel = mode === 'vault' ? 'ريال' : (mode === 'movie' ? 'نقطة' : '');
+    const unit = mode === 'vault' ? 'ريال' : (mode === 'movie' ? 'نقطة' : '');
     const ranked = [...players].sort((a, b) => (b.totalEarnings || 0) - (a.totalEarnings || 0));
     document.getElementById('leaderboardList').innerHTML = ranked.map((p, i) => `
       <div class="leaderboard-row ${i === 0 ? 'first' : ''}">
         <span>${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i+1}`} ${p.name}${mode === 'movie' ? ` (${p.character})` : ''}</span>
-        <span style="color:var(--gold);">${mode === 'killer' ? (p.role === 'killer' ? '🗡️ القاتل' : '🛡️ بريء') : `${Number(p.totalEarnings || 0).toLocaleString()} ${unitLabel}`}</span>
+        <span style="color:var(--gold);">${mode === 'killer' ? (p.role === 'killer' ? '🗡️ القاتل' : '🛡️ بريء') : `${Number(p.totalEarnings || 0).toLocaleString()} ${unit}`}</span>
       </div>`).join('');
-    const nextBtn = document.getElementById('nextRoundBtn');
-    if (!isOver && isHost) { nextBtn.classList.remove('hidden'); nextBtn.textContent = `🔄 بدء الجولة الكاملة (${roomData.currentRound + 1} / ${roomData.totalRounds})`; }
-    else nextBtn.classList.add('hidden');
-    resultsModal.classList.remove('hidden');
-  } else resultsModal.classList.add('hidden');
+    const nb = document.getElementById('nextRoundBtn');
+    if (!isOver && isHost) { nb.classList.remove('hidden'); nb.textContent = `🔄 بدء الجولة (${roomData.currentRound + 1} / ${roomData.totalRounds})`; } else nb.classList.add('hidden');
+    rm.classList.remove('hidden');
+  } else rm.classList.add('hidden');
 }
 </script>
 </body>
