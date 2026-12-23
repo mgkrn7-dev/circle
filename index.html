@@ -564,25 +564,6 @@
     }
   }
 
-  /* شارة تصويتك الشخصي - تظهر لك أنت فقط */
-  .my-vote-badge {
-    position: absolute;
-    bottom: -14px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #ff1744;
-    color: #fff;
-    font-size: 0.56rem;
-    font-weight: 900;
-    padding: 2px 6px;
-    border-radius: 99px;
-    white-space: nowrap;
-    border: 1px solid #fff;
-    box-shadow: 0 0 10px rgba(255, 23, 68, 0.9);
-    z-index: 30;
-    pointer-events: none;
-  }
-
   .player-disc {
     width: 38px;
     height: 38px;
@@ -606,11 +587,24 @@
     box-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
   }
 
+  /* وميض أحمر على اللاعب الذي صوّت عليه أنت فقط - بدون أي كتابة */
   .player-node.voted-target .player-disc {
-    border-color: var(--red-bright);
-    background: rgba(225, 29, 72, 0.35);
-    box-shadow: 0 0 20px var(--red-glow), 0 0 8px #fff;
-    transform: scale(1.14);
+    animation: myVoteRedFlash 0.45s infinite alternate;
+  }
+
+  @keyframes myVoteRedFlash {
+    0% {
+      border-color: #ff1744;
+      background: rgba(225, 29, 72, 0.25);
+      box-shadow: 0 0 10px rgba(255, 23, 68, 0.55);
+      transform: scale(1.06);
+    }
+    100% {
+      border-color: #ffffff;
+      background: rgba(255, 23, 68, 0.85);
+      box-shadow: 0 0 26px rgba(255, 23, 68, 1), 0 0 10px #ffffff;
+      transform: scale(1.16);
+    }
   }
 
   .player-node.tied-active .player-disc {
@@ -990,8 +984,8 @@
     <ol class="rules-list">
       <li>يبدأ الصندوق بمبلغ <b>150,000 ريال</b> ويُوزع سراً بأرقام عشوائية فريدة (غير متكررة) على جميع اللاعبين.</li>
       <li>الهدف هو الحفاظ على أكبر مبلغ في الصندوق! إذا أُقصي أصحاب المبالغ الكبيرة يقل الصندوق على الجميع.</li>
-      <li>في كل دور (<b>دقيقتان</b>) يضغط كل لاعب على دائرة اللاعب الذي يريد إقصاءه، ويُقفل تصويته سراً (ويبان له هو فقط).</li>
-      <li>إذا حدث <b>تعادل</b>، يُسمع صوت التعادل وتُفتح جولة حسم (<b>20 ثانية</b>) بين المتعادلين فقط بنفس التوتر؛ وإذا استمر التعادل يُصعق أحدهم عشوائياً.</li>
+      <li>في كل دور (<b>دقيقتان</b>) يضغط كل لاعب على دائرة اللاعب الذي يريد إقصاءه، ويُقفل تصويته سراً (يومض باللون الأحمر له هو فقط).</li>
+      <li>إذا حدث <b>تعادل</b>، يُسمع صوت التعادل وتُفتح جولة حسم (<b>20 ثانية</b>) بين المتعادلين فقط؛ وإذا استمر التعادل يُصعق أحدهم عشوائياً.</li>
       <li>عند بقاء <b>آخر لاعبين</b>، يختاران سراً بين <b>🤝 تقاسم</b> (تنطفئ الدائرة ويتقاسمان المتبقي) أو <b>🗡️ غدر</b> (يُصعق المخدوع ويأخذ الغادر كامل الصندوق).</li>
     </ol>
     <button class="btn btn-red" style="margin-bottom:0;" onclick="closeRules()">فهمت القواعد</button>
@@ -1162,20 +1156,12 @@ function startTensionHum() {
 function updateTensionHum(remSec) {
   try {
     if (!humRunning || !audioCtx || !humGain || !humOsc1) return;
-    if (remSec <= 10 && remSec > 0) {
-      humGain.gain.setTargetAtTime(0.14, audioCtx.currentTime, 0.18);
-      humOsc1.frequency.setTargetAtTime(64, audioCtx.currentTime, 0.18);
-    } else if (remSec <= 38 && remSec > 0) {
-      humGain.gain.setTargetAtTime(0.10, audioCtx.currentTime, 0.25);
-      humOsc1.frequency.setTargetAtTime(58, audioCtx.currentTime, 0.25);
-    } else {
-      humGain.gain.setTargetAtTime(0.05, audioCtx.currentTime, 0.35);
-      humOsc1.frequency.setTargetAtTime(52, audioCtx.currentTime, 0.35);
-    }
+    humGain.gain.setTargetAtTime(remSec <= 40 && remSec > 0 ? 0.08 : 0.05, audioCtx.currentTime, 0.3);
+    humOsc1.frequency.setTargetAtTime(52, audioCtx.currentTime, 0.3);
   } catch (e) {}
 }
 
-// 1. صوت إعلان التعادل السينمائي (مطابق لضربة "طعااااط" في المقطع الثاني)
+// 1. صوت إعلان التعادل السينمائي (ضربة نحاسية ثقيلة)
 function playTieHornSound() {
   try {
     unlockAudio();
@@ -1196,10 +1182,10 @@ function playTieHornSound() {
     osc1.frequency.setValueAtTime(116.5, now);
     osc1.frequency.exponentialRampToValueAtTime(73.4, now + duration);
 
-    osc2.frequency.setValueAtTime(117.2, now); // detune للثقل السينمائي
+    osc2.frequency.setValueAtTime(117.2, now);
     osc2.frequency.exponentialRampToValueAtTime(73.9, now + duration);
 
-    osc3.frequency.setValueAtTime(58.2, now); // sub-bass
+    osc3.frequency.setValueAtTime(58.2, now);
     osc3.frequency.exponentialRampToValueAtTime(36.7, now + duration);
 
     filter.type = 'lowpass';
@@ -1226,73 +1212,58 @@ function playTieHornSound() {
   } catch (e) {}
 }
 
-// 2. نبض التوتر السينمائي العميق في الثانية 38 (مطابق لجو video_2.mp4 بدون أي طقعة)
-function playTananPulse(remSec) {
+// 2. لحن "تينين .. تئنّين" الثابت من الثانية 40 حتى 0 بدون أي تصاعد
+function playTeeneenLoop() {
   try {
     unlockAudio();
     if (!audioCtx) return;
     const now = audioCtx.currentTime;
 
-    const progress = Math.min(1, Math.max(0, (38 - remSec) / 34));
+    function playSingleTone(startTime, duration, freq, peakVol) {
+      const osc1 = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const filter = audioCtx.createBiquadFilter();
+      const gain = audioCtx.createGain();
 
-    const subOsc = audioCtx.createOscillator();
-    const subGain = audioCtx.createGain();
-    subOsc.type = 'sine';
-    const rootFreq = 46 + (progress * 10);
-    subOsc.frequency.setValueAtTime(rootFreq, now);
+      osc1.type = 'triangle';
+      osc2.type = 'sine';
+      osc1.frequency.setValueAtTime(freq, startTime);
+      osc2.frequency.setValueAtTime(freq * 1.004, startTime); // نعومة ورنين خفيف
 
-    // طبقة باد داكنة مزدوجة مع detune خفيف تعطي عمق سينمائي
-    const pad1 = audioCtx.createOscillator();
-    const pad2 = audioCtx.createOscillator();
-    const padFilter = audioCtx.createBiquadFilter();
-    const padGain = audioCtx.createGain();
+      filter.type = 'bandpass';
+      filter.Q.setValueAtTime(3.0, startTime);
+      filter.frequency.setValueAtTime(freq * 1.35, startTime);
 
-    pad1.type = 'sawtooth';
-    pad2.type = 'triangle';
-    pad1.frequency.setValueAtTime(rootFreq * 2, now);
-    pad2.frequency.setValueAtTime(rootFreq * 3.005, now);
+      gain.gain.setValueAtTime(0.001, startTime);
+      gain.gain.linearRampToValueAtTime(peakVol, startTime + 0.035);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
 
-    padFilter.type = 'lowpass';
-    padFilter.Q.setValueAtTime(2.0, now);
-    padFilter.frequency.setValueAtTime(95, now);
-    padFilter.frequency.linearRampToValueAtTime(240 + (progress * 420), now + 0.22);
-    padFilter.frequency.exponentialRampToValueAtTime(85, now + 0.88);
+      osc1.connect(filter);
+      osc2.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
 
-    const subVol = 0.26 + (progress * 0.22);
-    subGain.gain.setValueAtTime(0.001, now);
-    subGain.gain.linearRampToValueAtTime(subVol, now + 0.14);
-    subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.92);
+      osc1.start(startTime);
+      osc2.start(startTime);
+      osc1.stop(startTime + duration + 0.03);
+      osc2.stop(startTime + duration + 0.03);
+    }
 
-    const padVol = 0.09 + (progress * 0.12);
-    padGain.gain.setValueAtTime(0.001, now);
-    padGain.gain.linearRampToValueAtTime(padVol, now + 0.18);
-    padGain.gain.exponentialRampToValueAtTime(0.001, now + 0.88);
+    // "تينين" (نغمة أولى قصيرة ثم الثانية)
+    playSingleTone(now, 0.24, 246.9, 0.24);        // B3
+    playSingleTone(now + 0.26, 0.36, 220.0, 0.20); // A3
 
-    subOsc.connect(subGain);
-    subGain.connect(audioCtx.destination);
-
-    pad1.connect(padFilter);
-    pad2.connect(padFilter);
-    padFilter.connect(padGain);
-    padGain.connect(audioCtx.destination);
-
-    subOsc.start(now);
-    pad1.start(now);
-    pad2.start(now);
-    subOsc.stop(now + 0.96);
-    pad1.stop(now + 0.96);
-    pad2.stop(now + 0.96);
+    // "تئنّين" (أعمق قليلاً وممتدة)
+    playSingleTone(now + 0.78, 0.24, 233.1, 0.22); // Bb3
+    playSingleTone(now + 1.04, 0.52, 196.0, 0.24); // G3
   } catch (e) {}
 }
 
-// 3. صوت التموج الكهرومغناطيسي المتصاعد قبل الصاعقة (مطابق لجو video_1.mov)
-function updateMagneticBuildUp(remMs) {
+// 3. صوت التموج الكهرومغناطيسي (يستمر طوال الموسيقى من 40 حتى 0)
+function updateMagneticBuildUp(remSec, remMs) {
   try {
     if (!audioCtx) return;
-    const windowMs = 3500;
-    if (remMs > 0 && remMs <= windowMs) {
-      const progress = 1 - (remMs / windowMs); // 0 -> 1
-
+    if (remSec <= 40 && remMs > 0) {
       if (!magRunning) {
         const sub = audioCtx.createOscillator();
         const wave1 = audioCtx.createOscillator();
@@ -1311,14 +1282,14 @@ function updateMagneticBuildUp(remMs) {
         wave2.frequency.setValueAtTime(165.4, audioCtx.currentTime);
 
         lfo.type = 'sine';
-        lfo.frequency.setValueAtTime(3.2, audioCtx.currentTime);
-        lfoGain.gain.setValueAtTime(140, audioCtx.currentTime);
+        lfo.frequency.setValueAtTime(4.2, audioCtx.currentTime);
+        lfoGain.gain.setValueAtTime(160, audioCtx.currentTime);
 
         filter.type = 'bandpass';
         filter.Q.setValueAtTime(4.2, audioCtx.currentTime);
-        filter.frequency.setValueAtTime(280, audioCtx.currentTime);
+        filter.frequency.setValueAtTime(340, audioCtx.currentTime);
 
-        mainGain.gain.setValueAtTime(0.02, audioCtx.currentTime);
+        mainGain.gain.setValueAtTime(0.08, audioCtx.currentTime);
 
         lfo.connect(lfoGain);
         lfoGain.connect(filter.frequency);
@@ -1337,15 +1308,9 @@ function updateMagneticBuildUp(remMs) {
         magNodes = { sub, wave1, wave2, lfo, lfoGain, filter, mainGain };
         magRunning = true;
       }
-
+      // يبقى ثابتاً بدون تصاعد حتى الصفر
       const now = audioCtx.currentTime;
-      const curve = progress * progress; // تصاعد سينمائي أقوى قرب النهاية
-      magNodes.sub.frequency.setTargetAtTime(55 + (curve * 95), now, 0.05);
-      magNodes.wave1.frequency.setTargetAtTime(110 + (curve * 380), now, 0.05);
-      magNodes.wave2.frequency.setTargetAtTime(165.4 + (curve * 570), now, 0.05);
-      magNodes.lfo.frequency.setTargetAtTime(3.2 + (progress * 18), now, 0.05);
-      magNodes.filter.frequency.setTargetAtTime(280 + (curve * 2200), now, 0.05);
-      magNodes.mainGain.gain.setTargetAtTime(0.04 + (curve * 0.42), now, 0.05);
+      magNodes.mainGain.gain.setTargetAtTime(0.11, now, 0.25);
     } else {
       stopMagneticBuildUp();
     }
@@ -1418,7 +1383,7 @@ function playHeartbeat(intensity = 1) {
       osc.type = 'sine';
       osc.frequency.setValueAtTime(idx === 0 ? 78 : 58, audioCtx.currentTime + offset);
       osc.frequency.exponentialRampToValueAtTime(26, audioCtx.currentTime + offset + 0.15);
-      gain.gain.setValueAtTime(0.48 * intensity, audioCtx.currentTime + offset);
+      gain.gain.setValueAtTime(0.42 * intensity, audioCtx.currentTime + offset);
       gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + offset + 0.16);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
@@ -1475,7 +1440,6 @@ function playLightningSound() {
   } catch (e) {}
 }
 
-// برق واحد حاد وواقعي (أبيض على أحمر) يصعق اللاعب بسرعة ثم يختفي
 function generateSingleBoltPath(x1, y1, x2, y2) {
   let pts = [{ x: x1, y: y1 }, { x: x2, y: y2 }];
   let disp = 34;
@@ -2547,16 +2511,13 @@ function localTimerTick() {
     centerTimer.textContent = formatted;
 
     updateTensionHum(remSec);
-    updateMagneticBuildUp(remMs);
+    // صوت التموج يشتغل مع الموسيقى من الثانية 40 حتى 0 بدون تصاعد
+    updateMagneticBuildUp(remSec, remMs);
 
-    // من 38 ثانية (وفي التعادل مباشرة) يشتغل النبض السينمائي العميق ويتسارع حتى 3.5 ثوانٍ
-    if (remMs > 3500 && remSec <= 38 && now >= nextPulseAt) {
-      playTananPulse(remSec);
-      let pulseInterval = 1100;
-      if (remSec <= 10) pulseInterval = 480;
-      else if (remSec <= 20) pulseInterval = 680;
-      else if (remSec <= 30) pulseInterval = 880;
-      nextPulseAt = now + pulseInterval;
+    // موسيقى "تينين.. تئنّين" تتكرر بثبات تام بدون تصاعد من الثانية 40 حتى 0
+    if (remMs > 0 && remSec <= 40 && now >= nextPulseAt) {
+      playTeeneenLoop();
+      nextPulseAt = now + 1650;
     }
 
     if (remSec > 0 && remSec <= 5) {
@@ -2674,9 +2635,8 @@ function renderAll() {
       lockStrip.textContent = '💀 تم صعقك! تشاهد الآن بقية الجولة';
       instrPill.textContent = 'انتظر انتهاء الجولة أو مواجهة النهائي';
     } else if (me.voteTarget) {
-      const targetName = roomData.players[me.voteTarget]?.name || '';
-      lockStrip.textContent = `تم تثبيت تصويتك السري ضد ${targetName} 🔒`;
-      instrPill.textContent = 'تصويتك يبان لك أنت فقط ومقفل حتى انتهاء المؤقت';
+      lockStrip.textContent = 'تم قفل تصويتك السري 🔒';
+      instrPill.textContent = 'الوميض الأحمر يظهر لك أنت فقط حتى انتهاء المؤقت';
     } else {
       lockStrip.textContent = 'لم تقم بالتصويت بعد... اختر هدفك سراً';
       instrPill.textContent = 'اضغط مباشرة على دائرة أي لاعب حي للتصويت السري ضده';
@@ -2684,9 +2644,8 @@ function renderAll() {
   } else if (roomData.status === 'tiebreak') {
     const tiedNames = (roomData.tiedIds || []).map(id => roomData.players[id]?.name).join(' و ');
     if (me && me.alive && me.voteTarget) {
-      const targetName = roomData.players[me.voteTarget]?.name || '';
-      lockStrip.textContent = `تم تثبيت تصويتك في التعادل ضد ${targetName} 🔒`;
-      instrPill.textContent = 'تصويتك يبان لك أنت فقط حتى نهاية الـ 20 ثانية';
+      lockStrip.textContent = 'تم قفل تصويتك في التعادل 🔒';
+      instrPill.textContent = 'الوميض الأحمر يظهر لك أنت فقط حتى نهاية الـ 20 ثانية';
     } else {
       lockStrip.textContent = `⚖️ تعادل! جولة حسم 20 ثانية بين: ${tiedNames}`;
       instrPill.textContent = `صوّت خلال 20 ثانية بين المتعادلين فقط (${tiedNames})`;
@@ -2711,7 +2670,7 @@ function renderAll() {
     if (!p.alive) node.classList.add('dead');
     if (p.id === activeShockTargetId) node.classList.add('electrocuted');
 
-    // إظهار الشخص الذي صوّت عليه أنت فقط (عادي أو تعادل)
+    // وميض أحمر على اللاعب الذي صوّت عليه أنت فقط (بدون أي كتابة)
     const isMyVoteTarget = Boolean(me && me.voteTarget === p.id && (roomData.status === 'voting' || roomData.status === 'tiebreak'));
     if (isMyVoteTarget) node.classList.add('voted-target');
 
@@ -2730,13 +2689,11 @@ function renderAll() {
 
     const seatNum = idx + 1;
     const tieArrowHtml = isTiedPlayer ? '<div class="tie-arrow-head"></div>' : '';
-    const myVoteBadgeHtml = isMyVoteTarget ? '<div class="my-vote-badge">✓ تصويتك</div>' : '';
 
     node.innerHTML = `
       ${tieArrowHtml}
       <div class="player-disc">${seatNum}</div>
       <div class="player-name">${p.name}</div>
-      ${myVoteBadgeHtml}
     `;
 
     if ((roomData.status === 'voting' || roomData.status === 'tiebreak') && p.alive && p.id !== myId) {
