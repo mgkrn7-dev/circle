@@ -573,10 +573,10 @@
   }
 
   .player-node.electrocuted .player-disc {
-    border-color: #fff !important;
-    background: #ff2e55 !important;
-    box-shadow: 0 0 35px #ff2e55, 0 0 60px #fff !important;
-    animation: shockShake 0.08s infinite;
+    border-color: #ffffff !important;
+    background: #ff1744 !important;
+    box-shadow: 0 0 28px #ff1744, 0 0 55px #ffffff !important;
+    animation: shockShake 0.07s infinite;
   }
 
   @keyframes shockShake {
@@ -595,17 +595,6 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     text-align: center;
-  }
-
-  .voted-dot {
-    position: absolute;
-    top: -3px;
-    right: -3px;
-    width: 11px;
-    height: 11px;
-    border-radius: 50%;
-    background: var(--green);
-    border: 2px solid #0b0f19;
   }
 
   .voters-footer-pill {
@@ -724,11 +713,11 @@
   .flash-overlay {
     position: fixed;
     inset: 0;
-    background: radial-gradient(circle, #ffffff 0%, #ff2e55 85%);
+    background: radial-gradient(circle, #ffffff 0%, #ff1744 80%);
     opacity: 0;
     pointer-events: none;
     z-index: 120;
-    transition: opacity 0.1s ease-out;
+    transition: opacity 0.08s ease-out;
   }
 
   .modal-backdrop {
@@ -1049,18 +1038,18 @@ let lastRenderedChatCount = 0;
 let activeShockTargetId = '';
 let delayModalUntil = 0;
 
-// ==================== محرك الصوتيات المتدرج (توتر + ساعة متسارعة + دقات قلب + طنين آخر 5 ثواني) ====================
+// ==================== محرك الصوتيات المتدرج (توتر + ساعة ميكانيكية حقيقية + دقات قلب + طنين آخر 5 ثواني) ====================
 let audioCtx = null;
 let humOsc1 = null;
 let humOsc2 = null;
 let humGain = null;
 let humRunning = false;
 
-// طنين آخر 5 ثواني المتصاعد (Rising High-Pitch Whine)
 let whineOsc = null;
 let whineGain = null;
 let whineRunning = false;
 
+let tickParity = false; // لتبديل صوت الساعة بين "تك" و "توك" مثل الساعة الحقيقية
 let nextClockTickAt = 0;
 let nextHeartbeatAt = 0;
 let lastProcessedEventId = '';
@@ -1133,7 +1122,6 @@ function updateTensionHum(remSec) {
   } catch (e) {}
 }
 
-// تشغيل الطنين المتصاعد في آخر 5 ثواني (يبدأ خفيف ويعلى تدريجياً)
 function updateFinalFiveWhine(remMs) {
   try {
     if (!audioCtx) return;
@@ -1143,16 +1131,15 @@ function updateFinalFiveWhine(remMs) {
         whineGain = audioCtx.createGain();
         whineOsc.type = 'sine';
         whineOsc.frequency.setValueAtTime(420, audioCtx.currentTime);
-        whineGain.gain.setValueAtTime(0.015, audioCtx.currentTime); // خفيف جداً في البداية
+        whineGain.gain.setValueAtTime(0.015, audioCtx.currentTime);
         whineOsc.connect(whineGain);
         whineGain.connect(audioCtx.destination);
         whineOsc.start();
         whineRunning = true;
       }
-      // كل ما قرب للصفر (0 -> 1) يعلى الصوت ويرتفع التردد
       const progress = 1 - (remMs / 5000);
-      const targetFreq = 420 + (progress * 880); // يصعد من 420Hz إلى 1300Hz
-      const targetGain = 0.02 + (progress * 0.24); // يعلى من خفيف إلى قوي جداً
+      const targetFreq = 420 + (progress * 880);
+      const targetGain = 0.02 + (progress * 0.24);
       whineOsc.frequency.setTargetAtTime(targetFreq, audioCtx.currentTime, 0.08);
       whineGain.gain.setTargetAtTime(targetGain, audioCtx.currentTime, 0.08);
     } else {
@@ -1181,20 +1168,54 @@ function stopAllTensionAudio() {
   } catch (e) {}
 }
 
-function playClockTick(isUrgent, isCritical) {
+// صوت ساعة ميكانيكية حقيقية (تك-توك) بنقرة خشبية/معدنية دقيقة
+function playRealisticClockTick(isUrgent, isCritical) {
   try {
     unlockAudio();
     if (!audioCtx) return;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = isCritical ? 'sawtooth' : (isUrgent ? 'square' : 'triangle');
-    osc.frequency.setValueAtTime(isCritical ? 1280 : (isUrgent ? 980 : 640), audioCtx.currentTime);
-    gain.gain.setValueAtTime(isCritical ? 0.18 : (isUrgent ? 0.12 : 0.06), audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.065);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + 0.07);
+    const now = audioCtx.currentTime;
+    tickParity = !tickParity;
+
+    // 1. نقرة ميكانيكية قصيرة جداً من ضوضاء مفلترة
+    const bufLen = Math.floor(audioCtx.sampleRate * 0.028);
+    const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.0045));
+    }
+
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buf;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    // تردد مختلف بين "تك" و "توك" لمحاكاة الساعة الحقيقية
+    const baseFreq = tickParity ? 2400 : 1850;
+    filter.frequency.setValueAtTime(isCritical ? baseFreq + 450 : baseFreq, now);
+    filter.Q.setValueAtTime(4.2, now);
+
+    const noiseGain = audioCtx.createGain();
+    const vol = isCritical ? 0.55 : (isUrgent ? 0.42 : 0.30);
+    noiseGain.gain.setValueAtTime(vol, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
+
+    noise.connect(filter);
+    filter.connect(noiseGain);
+    noiseGain.connect(audioCtx.destination);
+    noise.start(now);
+
+    // 2. صدى جسم الساعة الخشبي/المعدني الخفيف
+    const bodyOsc = audioCtx.createOscillator();
+    const bodyGain = audioCtx.createGain();
+    bodyOsc.type = 'triangle';
+    bodyOsc.frequency.setValueAtTime(tickParity ? 820 : 620, now);
+    bodyOsc.frequency.exponentialRampToValueAtTime(180, now + 0.02);
+    bodyGain.gain.setValueAtTime(vol * 0.32, now);
+    bodyGain.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
+    bodyOsc.connect(bodyGain);
+    bodyGain.connect(audioCtx.destination);
+    bodyOsc.start(now);
+    bodyOsc.stop(now + 0.025);
   } catch (e) {}
 }
 
@@ -1266,21 +1287,82 @@ function playLightningSound() {
   } catch (e) {}
 }
 
+// خوارزمية توليد مسار برق واقعي بالتكسر العشوائي (Midpoint Displacement)
+function generateBoltPath(x1, y1, x2, y2, displacement, detail) {
+  let pts = [{ x: x1, y: y1 }, { x: x2, y: y2 }];
+  let disp = displacement;
+  for (let i = 0; i < detail; i++) {
+    const next = [pts[0]];
+    for (let j = 0; j < pts.length - 1; j++) {
+      const a = pts[j];
+      const b = pts[j + 1];
+      const mx = (a.x + b.x) / 2;
+      const my = (a.y + b.y) / 2;
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len;
+      const ny = dx / len;
+      const offset = (Math.random() - 0.5) * disp;
+      next.push({ x: mx + nx * offset, y: my + ny * offset });
+      next.push(b);
+    }
+    pts = next;
+    disp *= 0.55;
+  }
+  return pts;
+}
+
+function drawRealisticBolt(ctx, pts, isBranch) {
+  if (pts.length < 2) return;
+  const trace = () => {
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+    ctx.stroke();
+  };
+
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  // الطبقة 1: هالة خارجية حمراء متوهجة
+  ctx.strokeStyle = 'rgba(255, 23, 68, 0.45)';
+  ctx.shadowColor = '#ff1744';
+  ctx.shadowBlur = isBranch ? 12 : 26;
+  ctx.lineWidth = isBranch ? 4.5 : 10;
+  trace();
+
+  // الطبقة 2: جسم البرق الأحمر القرمزي
+  ctx.strokeStyle = '#ff2e55';
+  ctx.shadowBlur = isBranch ? 6 : 14;
+  ctx.lineWidth = isBranch ? 2.2 : 5;
+  trace();
+
+  // الطبقة 3: القلب الأبيض الساطع
+  ctx.strokeStyle = '#ffffff';
+  ctx.shadowColor = '#ffffff';
+  ctx.shadowBlur = isBranch ? 2 : 6;
+  ctx.lineWidth = isBranch ? 0.9 : 2.2;
+  trace();
+
+  ctx.restore();
+}
+
 function triggerVisualLightning(targetPlayerId) {
   playLightningSound();
   activeShockTargetId = targetPlayerId;
   delayModalUntil = Date.now() + 2100;
 
-  // إيقاف الوميض الأحمر فوراً عند ضرب الصاعقة
   document.getElementById('redVignette').classList.remove('active', 'critical');
   document.getElementById('arenaPanel').classList.remove('red-flash');
 
   try {
     const flash = document.getElementById('flashOverlay');
-    flash.style.opacity = '0.92';
-    setTimeout(() => { flash.style.opacity = '0.2'; }, 120);
-    setTimeout(() => { flash.style.opacity = '0.75'; }, 220);
-    setTimeout(() => { flash.style.opacity = '0'; }, 380);
+    flash.style.opacity = '0.88';
+    setTimeout(() => { flash.style.opacity = '0.18'; }, 100);
+    setTimeout(() => { flash.style.opacity = '0.72'; }, 190);
+    setTimeout(() => { flash.style.opacity = '0'; }, 340);
 
     const targetNode = document.getElementById('node_' + targetPlayerId);
     if (targetNode) targetNode.classList.add('electrocuted');
@@ -1310,34 +1392,33 @@ function triggerVisualLightning(targetPlayerId) {
         return;
       }
 
-      ctx.save();
-      ctx.strokeStyle = frames % 2 === 0 ? '#ffffff' : '#ff2e55';
-      ctx.shadowColor = '#ff2e55';
-      ctx.shadowBlur = 28;
-      ctx.lineWidth = frames % 2 === 0 ? 5.5 : 3.5;
+      // الشعاع الرئيسي الواقعي (أبيض على أحمر)
+      const mainPts = generateBoltPath(startX, startY, endX, endY, 55, 5);
+      drawRealisticBolt(ctx, mainPts, false);
 
-      ctx.beginPath();
-      ctx.moveTo(startX, startY);
-      const steps = 12;
-      for (let i = 1; i < steps; i++) {
-        const t = i / steps;
-        const x = startX + (endX - startX) * t + (Math.random() - 0.5) * 42;
-        const y = startY + (endY - startY) * t + (Math.random() - 0.5) * 42;
-        ctx.lineTo(x, y);
-        if (i % 3 === 0) {
-          ctx.moveTo(x, y);
-          ctx.lineTo(x + (Math.random() - 0.5) * 45, y + (Math.random() - 0.5) * 45);
-          ctx.moveTo(x, y);
-        }
+      // تفرعات كهربائية جانبية متفرعة من الشعاع الرئيسي
+      for (let b = 0; b < 3; b++) {
+        const pickIdx = Math.floor(mainPts.length * (0.25 + Math.random() * 0.5));
+        const origin = mainPts[pickIdx];
+        if (!origin) continue;
+        const angle = Math.random() * Math.PI * 2;
+        const len = 28 + Math.random() * 44;
+        const bx = origin.x + Math.cos(angle) * len;
+        const by = origin.y + Math.sin(angle) * len;
+        const branchPts = generateBoltPath(origin.x, origin.y, bx, by, 24, 3);
+        drawRealisticBolt(ctx, branchPts, true);
       }
-      ctx.lineTo(endX, endY);
-      ctx.stroke();
 
+      // وميض الشرارة البيضاء-الحمراء عند نقطة اصطدام البرق بالضحية
+      ctx.save();
+      const grad = ctx.createRadialGradient(endX, endY, 2, endX, endY, 26 + Math.random() * 10);
+      grad.addColorStop(0, 'rgba(255,255,255,0.95)');
+      grad.addColorStop(0.4, 'rgba(255,23,68,0.65)');
+      grad.addColorStop(1, 'rgba(255,23,68,0)');
+      ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.arc(endX, endY, 22 + Math.random() * 10, 0, Math.PI * 2);
-      ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
+      ctx.arc(endX, endY, 34, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
 
       frames++;
@@ -1691,7 +1772,7 @@ function startSoloBotPractice() {
   pollInterval = setInterval(botLoopTick, 350);
 
   if (uiTickInterval) clearInterval(uiTickInterval);
-  uiTickInterval = setInterval(localTimerTick, 80); // تحديث سريع لدقة تسارع الساعة والطنين
+  uiTickInterval = setInterval(localTimerTick, 60);
 }
 
 function scheduleBotVotes() {
@@ -1774,7 +1855,6 @@ function resolveBotVoting(alivePlayers) {
   Object.values(counts).forEach(v => { if (v > maxVotes) maxVotes = v; });
   const top = candidates.filter(c => counts[c.id] === maxVotes);
 
-  // عند التعادل: 20 ثانية جديدة مع إعادة تشغيل كامل التوتر ودقات القلب والطنين
   if (top.length > 1 && roomData.status === 'voting') {
     stopFinalFiveWhine();
     startTensionHum();
@@ -1998,7 +2078,7 @@ function enterOnlineLobby(room) {
   pollInterval = setInterval(syncOnlineRoomState, 1100);
 
   if (uiTickInterval) clearInterval(uiTickInterval);
-  uiTickInterval = setInterval(localTimerTick, 80);
+  uiTickInterval = setInterval(localTimerTick, 60);
 }
 
 function leaveRoomToHome() {
@@ -2257,7 +2337,7 @@ async function castVote(targetId) {
     return;
   }
 
-  playClockTick(false, false);
+  playRealisticClockTick(false, false);
   me.voteTarget = targetId;
   renderAll();
 
@@ -2272,7 +2352,7 @@ async function submitShowdownChoice(choice) {
   const me = roomData.players[myId];
   if (!me || !me.alive || me.showdownChoice) return;
 
-  playClockTick(true, false);
+  playRealisticClockTick(true, false);
   me.showdownChoice = choice;
   document.getElementById('showdownButtons').classList.add('hidden');
   document.getElementById('showdownWaitingText').classList.remove('hidden');
@@ -2282,7 +2362,7 @@ async function submitShowdownChoice(choice) {
   }
 }
 
-// ======================= المؤقت المحلي (تسارع الساعة + دقات القلب في 10ث + وميض أحمر + طنين آخر 5ث) =======================
+// ======================= المؤقت المحلي (تسارع الساعة الحقيقية + دقات القلب + وميض أحمر + طنين آخر 5ث) =======================
 function localTimerTick() {
   if (!roomData) return;
   const topTimer = document.getElementById('topTimerChip');
@@ -2314,7 +2394,6 @@ function localTimerTick() {
     updateTensionHum(remSec);
     updateFinalFiveWhine(remMs);
 
-    // 1. الوميض الأحمر والتفاعل البصري عند 10 ثواني و 5 ثواني
     if (remSec > 0 && remSec <= 5) {
       topTimer.classList.add('danger');
       centerRing.classList.remove('urgent-pulse');
@@ -2335,19 +2414,19 @@ function localTimerTick() {
       vignette.classList.remove('active', 'critical');
     }
 
-    // 2. صوت الساعة المتسارع كل ما يمر الوقت
+    // تسارع صوت الساعة الميكانيكية الحقيقية تدريجياً كل ما مر الوقت
     if (remMs > 0 && now >= nextClockTickAt) {
       let interval = 1000;
-      if (remSec <= 5) interval = 250;       // آخر 5 ثواني: سريعة جداً (4 دقات/ثانية)
-      else if (remSec <= 10) interval = 420; // آخر 10 ثواني: سريعة
-      else if (remSec <= 20) interval = 650; // آخر 20 ثانية / التعادل: متوسطة السرعة
-      else if (remSec <= 45) interval = 850; // منتصف الجولة: أسرع قليلاً
+      if (remSec <= 5) interval = 190;        // آخر 5 ثواني: سريعة جداً للتوتر
+      else if (remSec <= 10) interval = 320;  // آخر 10 ثواني: متسارعة
+      else if (remSec <= 20) interval = 520;  // آخر 20 ثانية / التعادل: سريعة
+      else if (remSec <= 45) interval = 720;  // منتصف الجولة
+      else if (remSec <= 90) interval = 880;  // تبدأ تتسارع بهدوء
 
-      playClockTick(remSec <= 10, remSec <= 5);
+      playRealisticClockTick(remSec <= 10, remSec <= 5);
       nextClockTickAt = now + interval;
     }
 
-    // 3. دقات القلب في آخر 10 ثواني وتتسارع بقوة في آخر 5 ثواني
     if (remMs > 0 && remSec <= 10 && now >= nextHeartbeatAt) {
       const isCrit = remSec <= 5;
       playHeartbeat(isCrit ? 1.45 : 1.0);
@@ -2469,11 +2548,9 @@ function renderAll() {
     node.style.top = y + '%';
 
     const seatNum = idx + 1;
-    const votedDot = (p.alive && p.voteTarget && (roomData.status === 'voting' || roomData.status === 'tiebreak'))
-      ? '<span class="voted-dot"></span>' : '';
-
+    // تمت إزالة النقطة الخضراء تماماً للحفاظ على سرية التصويت 100%
     node.innerHTML = `
-      <div class="player-disc">${seatNum}${votedDot}</div>
+      <div class="player-disc">${seatNum}</div>
       <div class="player-name">${p.name}</div>
     `;
 
