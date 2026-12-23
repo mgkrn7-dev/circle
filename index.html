@@ -64,12 +64,12 @@
     animation: vignettePulse 0.65s infinite alternate;
   }
   .red-vignette.critical {
-    animation: vignettePulse 0.3s infinite alternate;
+    animation: vignettePulse 0.28s infinite alternate;
     box-shadow: inset 0 0 140px 55px rgba(255, 10, 45, 0.95);
   }
   @keyframes vignettePulse {
-    from { opacity: 0.15; }
-    to { opacity: 0.85; }
+    from { opacity: 0.18; }
+    to { opacity: 0.92; }
   }
 
   .home-header {
@@ -937,8 +937,8 @@
     <h3 style="margin-top:0; color:var(--cyan);">📜 قواعد لعبة CIRCLE | الدائرة</h3>
     <ol class="rules-list">
       <li>يبدأ الصندوق بمبلغ <b>150,000 ريال</b> ويُوزع سراً بأرقام عشوائية فريدة (غير متكررة) على جميع اللاعبين.</li>
+      <li>الهدف هو الحفاظ على أكبر مبلغ في الصندوق! إذا أُقصي أصحاب المبالغ الكبيرة يقل الصندوق على الجميع.</li>
       <li>في كل دور (<b>دقيقتان</b>) يضغط كل لاعب على دائرة اللاعب الذي يريد إقصاءه، ويُقفل تصويته سراً حتى نهاية الوقت.</li>
-      <li>عند انتهاء الوقت يُصعق صاحب أعلى نسبة تصويت بالبرق، ويظهر اسمه ومبلغه الأساسي ويُخصم من الصندوق.</li>
       <li>إذا حدث <b>تعادل</b>، تُفتح جولة حسم (<b>20 ثانية</b>) بين المتعادلين فقط بنفس التوتر ودقات القلب والطنين؛ وإذا استمر التعادل يُصعق أحدهم عشوائياً.</li>
       <li>عند بقاء <b>آخر لاعبين</b>، يختاران سراً بين <b>🤝 تقاسم</b> (تنطفئ الدائرة ويتقاسمان المتبقي) أو <b>🗡️ غدر</b> (يُصعق المخدوع ويأخذ الغادر كامل الصندوق).</li>
     </ol>
@@ -1038,7 +1038,7 @@ let lastRenderedChatCount = 0;
 let activeShockTargetId = '';
 let delayModalUntil = 0;
 
-// ==================== محرك الصوتيات المتدرج (توتر + ساعة ميكانيكية حقيقية + دقات قلب + طنين آخر 5 ثواني) ====================
+// ==================== محرك الصوتيات المتدرج ====================
 let audioCtx = null;
 let humOsc1 = null;
 let humOsc2 = null;
@@ -1049,7 +1049,7 @@ let whineOsc = null;
 let whineGain = null;
 let whineRunning = false;
 
-let tickParity = false; // لتبديل صوت الساعة بين "تك" و "توك" مثل الساعة الحقيقية
+let tickParity = false;
 let nextClockTickAt = 0;
 let nextHeartbeatAt = 0;
 let lastProcessedEventId = '';
@@ -1110,11 +1110,14 @@ function updateTensionHum(remSec) {
   try {
     if (!humRunning || !audioCtx || !humGain || !humOsc1) return;
     if (remSec <= 5 && remSec > 0) {
-      humGain.gain.setTargetAtTime(0.16, audioCtx.currentTime, 0.15);
-      humOsc1.frequency.setTargetAtTime(78, audioCtx.currentTime, 0.15);
+      humGain.gain.setTargetAtTime(0.18, audioCtx.currentTime, 0.12);
+      humOsc1.frequency.setTargetAtTime(82, audioCtx.currentTime, 0.12);
     } else if (remSec <= 10 && remSec > 0) {
-      humGain.gain.setTargetAtTime(0.12, audioCtx.currentTime, 0.2);
-      humOsc1.frequency.setTargetAtTime(66, audioCtx.currentTime, 0.2);
+      humGain.gain.setTargetAtTime(0.14, audioCtx.currentTime, 0.18);
+      humOsc1.frequency.setTargetAtTime(68, audioCtx.currentTime, 0.18);
+    } else if (remSec <= 30 && remSec > 0) {
+      humGain.gain.setTargetAtTime(0.09, audioCtx.currentTime, 0.25);
+      humOsc1.frequency.setTargetAtTime(60, audioCtx.currentTime, 0.25);
     } else {
       humGain.gain.setTargetAtTime(0.06, audioCtx.currentTime, 0.3);
       humOsc1.frequency.setTargetAtTime(55, audioCtx.currentTime, 0.3);
@@ -1176,7 +1179,6 @@ function playRealisticClockTick(isUrgent, isCritical) {
     const now = audioCtx.currentTime;
     tickParity = !tickParity;
 
-    // 1. نقرة ميكانيكية قصيرة جداً من ضوضاء مفلترة
     const bufLen = Math.floor(audioCtx.sampleRate * 0.028);
     const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
     const data = buf.getChannelData(0);
@@ -1189,13 +1191,12 @@ function playRealisticClockTick(isUrgent, isCritical) {
 
     const filter = audioCtx.createBiquadFilter();
     filter.type = 'bandpass';
-    // تردد مختلف بين "تك" و "توك" لمحاكاة الساعة الحقيقية
     const baseFreq = tickParity ? 2400 : 1850;
     filter.frequency.setValueAtTime(isCritical ? baseFreq + 450 : baseFreq, now);
     filter.Q.setValueAtTime(4.2, now);
 
     const noiseGain = audioCtx.createGain();
-    const vol = isCritical ? 0.55 : (isUrgent ? 0.42 : 0.30);
+    const vol = isCritical ? 0.65 : (isUrgent ? 0.48 : 0.34);
     noiseGain.gain.setValueAtTime(vol, now);
     noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
 
@@ -1204,13 +1205,12 @@ function playRealisticClockTick(isUrgent, isCritical) {
     noiseGain.connect(audioCtx.destination);
     noise.start(now);
 
-    // 2. صدى جسم الساعة الخشبي/المعدني الخفيف
     const bodyOsc = audioCtx.createOscillator();
     const bodyGain = audioCtx.createGain();
     bodyOsc.type = 'triangle';
     bodyOsc.frequency.setValueAtTime(tickParity ? 820 : 620, now);
     bodyOsc.frequency.exponentialRampToValueAtTime(180, now + 0.02);
-    bodyGain.gain.setValueAtTime(vol * 0.32, now);
+    bodyGain.gain.setValueAtTime(vol * 0.35, now);
     bodyGain.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
     bodyOsc.connect(bodyGain);
     bodyGain.connect(audioCtx.destination);
@@ -1227,9 +1227,9 @@ function playHeartbeat(intensity = 1) {
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(idx === 0 ? 82 : 62, audioCtx.currentTime + offset);
+      osc.frequency.setValueAtTime(idx === 0 ? 84 : 64, audioCtx.currentTime + offset);
       osc.frequency.exponentialRampToValueAtTime(28, audioCtx.currentTime + offset + 0.14);
-      gain.gain.setValueAtTime(0.45 * intensity, audioCtx.currentTime + offset);
+      gain.gain.setValueAtTime(0.5 * intensity, audioCtx.currentTime + offset);
       gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + offset + 0.15);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
@@ -1287,7 +1287,7 @@ function playLightningSound() {
   } catch (e) {}
 }
 
-// خوارزمية توليد مسار برق واقعي بالتكسر العشوائي (Midpoint Displacement)
+// خوارزمية توليد مسار برق واقعي بالتكسر العشوائي
 function generateBoltPath(x1, y1, x2, y2, displacement, detail) {
   let pts = [{ x: x1, y: y1 }, { x: x2, y: y2 }];
   let disp = displacement;
@@ -1326,20 +1326,17 @@ function drawRealisticBolt(ctx, pts, isBranch) {
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
-  // الطبقة 1: هالة خارجية حمراء متوهجة
   ctx.strokeStyle = 'rgba(255, 23, 68, 0.45)';
   ctx.shadowColor = '#ff1744';
   ctx.shadowBlur = isBranch ? 12 : 26;
   ctx.lineWidth = isBranch ? 4.5 : 10;
   trace();
 
-  // الطبقة 2: جسم البرق الأحمر القرمزي
   ctx.strokeStyle = '#ff2e55';
   ctx.shadowBlur = isBranch ? 6 : 14;
   ctx.lineWidth = isBranch ? 2.2 : 5;
   trace();
 
-  // الطبقة 3: القلب الأبيض الساطع
   ctx.strokeStyle = '#ffffff';
   ctx.shadowColor = '#ffffff';
   ctx.shadowBlur = isBranch ? 2 : 6;
@@ -1392,11 +1389,9 @@ function triggerVisualLightning(targetPlayerId) {
         return;
       }
 
-      // الشعاع الرئيسي الواقعي (أبيض على أحمر)
       const mainPts = generateBoltPath(startX, startY, endX, endY, 55, 5);
       drawRealisticBolt(ctx, mainPts, false);
 
-      // تفرعات كهربائية جانبية متفرعة من الشعاع الرئيسي
       for (let b = 0; b < 3; b++) {
         const pickIdx = Math.floor(mainPts.length * (0.25 + Math.random() * 0.5));
         const origin = mainPts[pickIdx];
@@ -1409,7 +1404,6 @@ function triggerVisualLightning(targetPlayerId) {
         drawRealisticBolt(ctx, branchPts, true);
       }
 
-      // وميض الشرارة البيضاء-الحمراء عند نقطة اصطدام البرق بالضحية
       ctx.save();
       const grad = ctx.createRadialGradient(endX, endY, 2, endX, endY, 26 + Math.random() * 10);
       grad.addColorStop(0, 'rgba(255,255,255,0.95)');
@@ -1516,7 +1510,7 @@ function distributeUniqueValues(count, total = 150000) {
   return fallback.sort(() => Math.random() - 0.5);
 }
 
-// ======================= نظام الدردشة الواقعي =======================
+// ======================= نظام الدردشة الذكي (منطق اللعبة الصحيح + سوالف طبيعية) =======================
 function addChatMessage(senderName, text, type = 'other', senderId = '') {
   if (!roomData) return;
   if (!roomData.chat) roomData.chat = [];
@@ -1587,64 +1581,75 @@ function triggerSmartBotRepliesToUser(userText) {
     return clean.includes(bClean);
   });
 
-  const isAccusing = /(شيل|شيلو|صوت|صوتو|طلع|اطلع|عليه|ضد|مبلغه عالي|كثير|غدار|نصاب)/.test(clean);
-  const isAskingMoney = /(كم مبلغ|مبلغكم|فلوس|كم معك|كم جاك|الصندوق)/.test(clean);
-  const isAlliance = /(تحالف|نتقاسم|تقاسم|معك|اتفاق|لا تصوت|امان)/.test(clean);
-  const isGreeting = /(سلام|هلا|مرحبا|كيف|اخبار|جاهز)/.test(clean);
+  const isCorrectingLogic = /(غبي|دلاخه|بتخسر|نخسر|ما حيبقى|يطيح الصندوق|كبير|كبيره)/.test(clean);
+  const isAccusing = /(شيل|شيلو|صوت|صوتو|طلع|اطلع|عليه|ضد|مبلغه قليل|طايح|غدار|نصاب|كذاب)/.test(clean);
+  const isAskingMoney = /(كم مبلغ|مبلغكم|فلوس|كم معك|كم جاك|الصندوق|رقمك)/.test(clean);
+  const isAlliance = /(تحالف|نتقاسم|تقاسم|معك|اتفاق|لا تصوت|امان|نحمي)/.test(clean);
+  const isGreeting = /(سلام|هلا|مرحبا|كيف|اخبار|جاهز|هلو|مساء|صباح)/.test(clean);
+  const isQuestion = /(\?|؟|ليش|وش|وين|مين|من|كيف|تتوقع)/.test(clean);
 
   setTimeout(() => {
     if (!roomData || !isBotPractice) return;
     const currentAlive = getSortedPlayers(roomData).filter(p => p.alive && p.isBot);
     if (currentAlive.length === 0) return;
+    const bot1 = mentionedBot && mentionedBot.alive
+      ? mentionedBot
+      : currentAlive[Math.floor(Math.random() * currentAlive.length)];
 
-    if (mentionedBot && mentionedBot.alive) {
+    if (isCorrectingLogic) {
+      const answers = [
+        `اي والله صادق يا ${myName}، المفروض نحمي أصحاب المبالغ الكبيرة عشان الصندوق يبقى عالي ونربح!`,
+        `صح كلامك يا ${myName}، لو طلعنا الكبار كلنا بنطلع بفتات، لازم نصيد المبالغ الصغيرة.`,
+        `معك حق، اللعب الصح إننا نطير أصحاب الأرقام القليلة ونخلي الكبار للنهائي.`
+      ];
+      addChatMessage(bot1.name, answers[Math.floor(Math.random() * answers.length)], 'other', bot1.id);
+    } else if (mentionedBot && mentionedBot.alive) {
       if (isAccusing) {
         const defenses = [
-          `شدعوة يا ${myName}?! والله مبلغي طايح لا تظلموني!`,
-          `يا ${myName} تبي تصرف الأنظار عنك؟ ترا مبلغي أقل منكم كلكم!`,
-          `لا تصدقون ${myName} يا جماعة، قاعد يوجه التصويت عشان يحمي نفسه!`,
-          `والله العظيم إني ما صوت عليك يا ${myName}، ليش تقلب الطاولة علي؟`
+          `شدعوة يا ${myName}؟! أنا مبلغي زين ويحفظ الصندوق، لا تفرط فيني!`,
+          `والله لو طلعتوني بتتحسفون على المبلغ اللي بينخصم من الصندوق يا ${myName}!`,
+          `يا ${myName} ليش حاط عينك علي؟ شوف اللي ساكتين ومبالغهم طايحة!`,
+          `أنا ما غدرت بأحد يا ${myName}، لو طرت الحين بتضر الصندوق صدق.`
         ];
-        addChatMessage(mentionedBot.name, defenses[Math.floor(Math.random() * defenses.length)], 'other', mentionedBot.id);
+        addChatMessage(bot1.name, defenses[Math.floor(Math.random() * defenses.length)], 'other', bot1.id);
       } else {
         const replies = [
-          `سم يا ${myName}؟ أنا مركز معك، وش خطتك؟`,
-          `هلا ${myName}، معك على الخط بس خلك حذر من الباقين.`,
-          `وش رايك يا ${myName} نركز على اللي ساكتين؟`
+          `سم يا ${myName}؟ أنا مركز معك، من تقترح نشيل هالدور؟`,
+          `هلا ${myName}، كلامك على العين والرأس، عندك شك بأحد معين؟`,
+          `معك يا ${myName}، بس خلك منتبه لا نطلع واحد مبلغه كبير بالغلط.`
         ];
-        addChatMessage(mentionedBot.name, replies[Math.floor(Math.random() * replies.length)], 'other', mentionedBot.id);
+        addChatMessage(bot1.name, replies[Math.floor(Math.random() * replies.length)], 'other', bot1.id);
       }
     } else if (isAskingMoney) {
-      const bot1 = currentAlive[Math.floor(Math.random() * currentAlive.length)];
-      const lowFake = (Math.floor(Math.random() * 6) + 3) * 500;
       const answers = [
-        `أنا جاني ${lowFake.toLocaleString()} ريال بس، اللي ساكتين هم اللي معهم المبالغ الكبيرة!`,
-        `مبلغي قليل مرة يا ${myName}، لو انصعقت ما بيفرق في الصندوق شي.`,
-        `ما حد بيعلم بمبلغه الحقيقي يا ${myName}، بس واضح إن فيه اثنين ماخذين نص الصندوق!`
+        `والله يا ${myName} مبلغي فوق المتوسط ويستاهل يبقى في الدائرة عشان الصندوق ما يطيح.`,
+        `ما أقدر أعلم بالرقم بالضبط عشان ما يغدرون فيني، بس صدقني أنا أفيدكم في الصندوق!`,
+        `أنا رقمي ممتاز يا ${myName}، أنت كم جاك؟ لا يكون قليل؟ 😄`
       ];
       addChatMessage(bot1.name, answers[Math.floor(Math.random() * answers.length)], 'other', bot1.id);
     } else if (isAlliance) {
-      const bot1 = currentAlive[Math.floor(Math.random() * currentAlive.length)];
       const replies = [
-        `تم يا ${myName} أنا معك، بس الوعد قدام إذا وصلنا النهائي!`,
-        `كلامك حلو يا ${myName}، ما بصوت ضدك هالدور وبنشوف.`,
-        `والله الثقة صعبة في الدائرة يا ${myName}، بس يلا نمشيها هالجولة.`
+        `تم يا ${myName} أنا معك، ننظف الدائرة من المبالغ الصغيرة ونتقابل في النهائي.`,
+        `اتفقنا يا ${myName}، ما بصوت ضدك هالجولة بس لا تغدر فيني آخر شي!`,
+        `أنا أثق فيك يا ${myName}، خلنا ننسق على واحد معين قبل لا يخلص الوقت.`
       ];
       addChatMessage(bot1.name, replies[Math.floor(Math.random() * replies.length)], 'other', bot1.id);
     } else if (isGreeting) {
-      const bot1 = currentAlive[Math.floor(Math.random() * currentAlive.length)];
-      addChatMessage(bot1.name, `هلا والله يا ${myName}، جاهزين للدائرة بس الله يستر من الغدر!`, 'other', bot1.id);
+      addChatMessage(bot1.name, `هلا والله يا ${myName}، حياك! خلنا نشغل مخنا عشان نطلع بأكبر مبلغ من الصندوق.`, 'other', bot1.id);
+    } else if (isQuestion) {
+      const other = currentAlive.filter(b => b.id !== bot1.id)[0] || bot1;
+      addChatMessage(bot1.name, `والله يا ${myName} أنا شاك في ${other.name}، أحس رقمه صغير ويسوي نفسه ثقيل.`, 'other', bot1.id);
     } else {
-      const bot1 = currentAlive[Math.floor(Math.random() * currentAlive.length)];
-      const generic = [
-        `كلام منطقي يا ${myName}، لازم ننتبه للي يغيرون رأيهم بسرعة.`,
-        `أنا معك يا ${myName}، خلونا نركز قبل ما يخلص الوقت.`,
-        `تتوقعون من اللي ماخذ أعلى رقم في الصندوق يا ${myName}؟`
+      const replies = [
+        `صادق يا ${myName}، لازم نركز كويس قبل ما يضيع الوقت علينا.`,
+        `والله كلامك منطقي يا ${myName}، بس خلك حذر ترى كل واحد يلعب لمصلحته هنا.`,
+        `أنت يا ${myName} شكلك فاهم اللعبة زين، وش خطتك للجولة الجاية؟`
       ];
-      addChatMessage(bot1.name, generic[Math.floor(Math.random() * generic.length)], 'other', bot1.id);
+      addChatMessage(bot1.name, replies[Math.floor(Math.random() * replies.length)], 'other', bot1.id);
     }
-  }, 1000);
+  }, 950);
 
+  // رد ثانوي من لاعب ثاني عشان تصير الجلسة حية وطبيعية
   setTimeout(() => {
     if (!roomData || !isBotPractice) return;
     const currentAlive = getSortedPlayers(roomData).filter(p => p.alive && p.isBot && (!mentionedBot || p.id !== mentionedBot.id));
@@ -1652,22 +1657,16 @@ function triggerSmartBotRepliesToUser(userText) {
     const bot2 = currentAlive[Math.floor(Math.random() * currentAlive.length)];
 
     if (mentionedBot && mentionedBot.alive && isAccusing) {
-      if (!bot2.voteTarget && Math.random() < 0.65) {
+      if (!bot2.voteTarget && Math.random() < 0.6) {
         bot2.voteTarget = mentionedBot.id;
         renderAll();
       }
-      const secondReplies = [
-        `صادق يا ${myName}، أنا بعد شاك في ${mentionedBot.name} وصوت عليه!`,
-        `ارتباك ${mentionedBot.name} يثبت كلامك يا ${myName}..`,
-        `مدري والله، بس كلام ${myName} مقنع صراحة.`
-      ];
-      addChatMessage(bot2.name, secondReplies[Math.floor(Math.random() * secondReplies.length)], 'other', bot2.id);
-    } else {
-      const targetSample = currentAlive[Math.floor(Math.random() * currentAlive.length)];
+      addChatMessage(bot2.name, `إذا كلام ${myName} صح وإن ${mentionedBot.name} مبلغه قليل، خلاص أنا معكم!`, 'other', bot2.id);
+    } else if (Math.random() < 0.75) {
       const followUps = [
-        `أشوف ${targetSample.name} ساكت بزيادة هالدور، وش عندك يا ${targetSample.name}؟`,
-        `انتبهوا يا جماعة الوقت يمشي، لا يضيع الصندوق علينا.`,
-        `أنا صوت وخلصت، الله يستر من الصاعقة!`
+        `يا جماعة اللي يتهرب من الكلام هو اللي مبلغه صغير غالباً.`,
+        `المهم ما نجيب العيد ونطير أكبر رقم في الدائرة، انتبهوا!`,
+        `أنا جاهز أصوّت، بس عطوني اسم واضح.`
       ];
       addChatMessage(bot2.name, followUps[Math.floor(Math.random() * followUps.length)], 'other', bot2.id);
     }
@@ -1686,16 +1685,17 @@ function startBotAmbientChatter() {
     const speaker = aliveBots[Math.floor(Math.random() * aliveBots.length)];
     const other = aliveBots.filter(b => b.id !== speaker.id)[Math.floor(Math.random() * (aliveBots.length - 1))];
 
+    // سوالف منطقية تحمي الصندوق وتشكك في أصحاب المبالغ الصغيرة
     const lines = [
-      `يا ${other.name} أحس مبلغك فوق الـ 20 ألف، اعترف!`,
-      `شباب لازم نشيل أصحاب المبالغ الكبيرة عشان يبقى في الصندوق شي يسوى.`,
-      `مين اللي صوت ضدي قبل شوي؟ ترا بيجيه الدور!`,
-      `يا ${myName} وش رايك في ${other.name}؟ أحسه يلعب من تحت الطاولة.`,
-      `والله التوتر يذبح إذا قربت آخر 10 ثواني!`,
-      `لا أحد يثق في أحد إذا بقينا آخر اثنين، الكل يدور مصلحته.`
+      `انتبهوا يا شباب، لا نطلع المبالغ الكبيرة عشان ما يطيح الصندوق علينا!`,
+      `يا ${other.name} أحس مبلغك صغير وما بتخسرنا شي لو طلعت، اعترف؟`,
+      `أفضل شي الحين نشيل أصحاب الأرقام الطايحة ونخلي الصندوق صامد.`,
+      `يا ${myName} وش رايك في ${other.name}؟ تحس رقمه عالي ولا قليل؟`,
+      `والله السالفة تخوف، لو انصعق واحد مبلغه كبير بنطلع كلنا بفتات.`,
+      `لا أحد يصوت بعشوائية، اللي ساكتين هم الخطر الحقيقي على الصندوق.`
     ];
     addChatMessage(speaker.name, lines[Math.floor(Math.random() * lines.length)], 'other', speaker.id);
-  }, 6000);
+  }, 6500);
 }
 
 // ======================= 1. طور التدريب ضد الكمبيوتر =======================
@@ -1757,12 +1757,12 @@ function startSoloBotPractice() {
   showScreen('gameScreen');
   renderAll();
 
-  addChatMessage('النظام', `بدأت الجولة التجريبية! مبلغك السري هو ${values[0].toLocaleString()} ريال. ناقش اللاعبين وصوّت بحذر.`, 'system');
+  addChatMessage('النظام', `بدأت الجولة! مبلغك السري هو ${values[0].toLocaleString()} ريال. حاولوا تحمون المبالغ الكبيرة عشان ما يطيح الصندوق!`, 'system');
   setTimeout(() => {
-    if (isBotPractice && roomData) addChatMessage('راكان', `يلا يا جماعة الصندوق 150,000 ريال، خلونا نشوف من اللي جايه مبلغ عالي!`, 'other', 'bot_13');
+    if (isBotPractice && roomData) addChatMessage('راكان', `يلا يا جماعة الصندوق 150,000 ريال، انتبهوا لا نطير الكبار ونخسر كلنا!`, 'other', 'bot_13');
   }, 1100);
   setTimeout(() => {
-    if (isBotPractice && roomData) addChatMessage('دانة', `أنا مبلغي قليل والله، لا أحد يصوت لي!`, 'other', 'bot_10');
+    if (isBotPractice && roomData) addChatMessage('دانة', `صح كلامك يا راكان، خلونا ندور على أصحاب المبالغ الصغيرة أول.`, 'other', 'bot_10');
   }, 2400);
 
   scheduleBotVotes();
@@ -1772,7 +1772,7 @@ function startSoloBotPractice() {
   pollInterval = setInterval(botLoopTick, 350);
 
   if (uiTickInterval) clearInterval(uiTickInterval);
-  uiTickInterval = setInterval(localTimerTick, 60);
+  uiTickInterval = setInterval(localTimerTick, 55);
 }
 
 function scheduleBotVotes() {
@@ -2078,7 +2078,7 @@ function enterOnlineLobby(room) {
   pollInterval = setInterval(syncOnlineRoomState, 1100);
 
   if (uiTickInterval) clearInterval(uiTickInterval);
-  uiTickInterval = setInterval(localTimerTick, 60);
+  uiTickInterval = setInterval(localTimerTick, 55);
 }
 
 function leaveRoomToHome() {
@@ -2362,7 +2362,7 @@ async function submitShowdownChoice(choice) {
   }
 }
 
-// ======================= المؤقت المحلي (تسارع الساعة الحقيقية + دقات القلب + وميض أحمر + طنين آخر 5ث) =======================
+// ======================= المؤقت المحلي (تسارع الساعة من 45 و 30 ثانية + دقات قلب ووميض أحمر في آخر 10 ثواني) =======================
 function localTimerTick() {
   if (!roomData) return;
   const topTimer = document.getElementById('topTimerChip');
@@ -2414,23 +2414,25 @@ function localTimerTick() {
       vignette.classList.remove('active', 'critical');
     }
 
-    // تسارع صوت الساعة الميكانيكية الحقيقية تدريجياً كل ما مر الوقت
+    // تسارع صوت الساعة الميكانيكية الحقيقية تدريجياً من 45 و 30 ثانية حتى آخر لحظة
     if (remMs > 0 && now >= nextClockTickAt) {
       let interval = 1000;
-      if (remSec <= 5) interval = 190;        // آخر 5 ثواني: سريعة جداً للتوتر
-      else if (remSec <= 10) interval = 320;  // آخر 10 ثواني: متسارعة
-      else if (remSec <= 20) interval = 520;  // آخر 20 ثانية / التعادل: سريعة
-      else if (remSec <= 45) interval = 720;  // منتصف الجولة
-      else if (remSec <= 90) interval = 880;  // تبدأ تتسارع بهدوء
+      if (remSec <= 5) interval = 175;        // آخر 5 ثواني: سريعة جداً للتوتر
+      else if (remSec <= 10) interval = 280;  // آخر 10 ثواني: متسارعة بقوة
+      else if (remSec <= 20) interval = 420;  // آخر 20 ثانية / التعادل: سريعة
+      else if (remSec <= 30) interval = 560;  // عند 30 ثانية: يبدأ الصراع والتسارع
+      else if (remSec <= 45) interval = 720;  // عند 45 ثانية: أسرع بوضوح
+      else if (remSec <= 90) interval = 880;  // بداية التوتر الخفيف
 
       playRealisticClockTick(remSec <= 10, remSec <= 5);
       nextClockTickAt = now + interval;
     }
 
+    // دقات القلب تشتغل وتزيد عند 10 ثواني وتتسارع أكثر في آخر 5 ثواني
     if (remMs > 0 && remSec <= 10 && now >= nextHeartbeatAt) {
       const isCrit = remSec <= 5;
-      playHeartbeat(isCrit ? 1.45 : 1.0);
-      nextHeartbeatAt = now + (isCrit ? 480 : 820);
+      playHeartbeat(isCrit ? 1.5 : 1.1);
+      nextHeartbeatAt = now + (isCrit ? 430 : 750);
     }
   } else {
     topTimer.classList.remove('danger');
@@ -2548,7 +2550,6 @@ function renderAll() {
     node.style.top = y + '%';
 
     const seatNum = idx + 1;
-    // تمت إزالة النقطة الخضراء تماماً للحفاظ على سرية التصويت 100%
     node.innerHTML = `
       <div class="player-disc">${seatNum}</div>
       <div class="player-name">${p.name}</div>
