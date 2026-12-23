@@ -205,22 +205,6 @@
     margin: 8px 0 16px;
   }
 
-  .pot-badge {
-    width: 100%;
-    background: rgba(251, 191, 36, 0.08);
-    border: 1px solid rgba(251, 191, 36, 0.35);
-    border-radius: 14px;
-    padding: 11px 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    font-weight: 800;
-    font-size: 0.95rem;
-    margin-bottom: 14px;
-  }
-  .pot-badge .amount { color: var(--gold); font-size: 1.05rem; }
-
   .name-input {
     width: 100%;
     background: #0a0e17;
@@ -276,28 +260,45 @@
     margin-bottom: 0;
   }
 
-  .rounds-selector {
+  .rounds-selector, .pot-selector {
     display: flex;
     gap: 6px;
     width: 100%;
-    margin: 10px 0 18px;
+    margin: 8px 0 14px;
   }
-  .round-chip {
+  .round-chip, .pot-chip {
     flex: 1;
-    padding: 11px 0;
+    padding: 10px 0;
     border-radius: 12px;
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.12);
     color: var(--muted);
     font-weight: 800;
+    font-size: 0.88rem;
     text-align: center;
     cursor: pointer;
+    transition: all 0.15s;
   }
-  .round-chip.active {
+  .round-chip.active, .pot-chip.active {
     background: rgba(225, 29, 72, 0.22);
     border-color: var(--red-bright);
     color: #fff;
     box-shadow: 0 0 12px var(--red-glow);
+  }
+  .pot-chip.active {
+    background: rgba(251, 191, 36, 0.2);
+    border-color: var(--gold);
+    color: var(--gold);
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.45);
+  }
+
+  .setting-label {
+    width: 100%;
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin-top: 4px;
   }
 
   .top-hud-card {
@@ -535,7 +536,6 @@
     transition: opacity 0.3s, transform 0.2s;
   }
 
-  /* رأس السهم فقط للمتعادلين يومض أحمر وأبيض */
   .tie-arrow-head {
     position: absolute;
     top: -20px;
@@ -587,7 +587,6 @@
     box-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
   }
 
-  /* وميض أحمر على اللاعب الذي صوّت عليه أنت فقط - بدون أي كتابة */
   .player-node.voted-target .player-disc {
     animation: myVoteRedFlash 0.45s infinite alternate;
   }
@@ -846,43 +845,47 @@
       لعب جماعي مباشر من جوال كل لاعب (3 إلى 15 لاعباً حقيقياً بدون بوتات). تصويت سري مقفل حتى مواجهة النهائي!
     </p>
 
-    <div class="pot-badge">
-      <span>💰 الصندوق السري لكل جولة:</span>
-      <span class="amount">150,000 ريال</span>
-    </div>
-
     <input id="playerNameInput" class="name-input" type="text" maxlength="14" placeholder="اكتب اسمك هنا...">
 
     <button class="btn btn-red" onclick="goToCreateRoom()">🏠 إنشاء غرفة خاصة</button>
     <button class="btn btn-blue-outline" onclick="goToJoinRoom()">🔑 انضمام لغرفة بكود</button>
-    <button class="btn btn-bot" onclick="startSoloBotPractice()">🤖 قيم ضد الكمبيوتر (جولة واحدة لفهم اللعبة)</button>
+    <button class="btn btn-bot" onclick="goToBotSetup()">🤖 قيم ضد الكمبيوتر (جولة واحدة لفهم اللعبة)</button>
   </div>
 </section>
 
-<!-- 2. شاشة إعداد الغرفة الخاصة -->
-<section id="createRoomScreen" class="screen hidden" style="justify-content:center;">
+<!-- 2. شاشة اختيار مبلغ الكمبيوتر -->
+<section id="botSetupScreen" class="screen hidden" style="justify-content:center;">
   <div class="main-hero-card">
-    <h2 style="margin:0 0 8px;">إعداد الغرفة الخاصة</h2>
-    <p style="color:var(--muted); font-size:0.86rem; text-align:center; margin:0 0 14px;">
-      حدد عدد الجولات الكاملة (من 1 إلى 7 جولات)
+    <h2 style="margin:0 0 8px;">إعداد جولة الكمبيوتر</h2>
+    <p style="color:var(--muted); font-size:0.86rem; text-align:center; margin:0 0 10px;">
+      اختر مبلغ الصندوق السري للجولة
     </p>
 
-    <div class="rounds-selector">
-      <div class="round-chip active" data-val="1" onclick="selectRounds(1)">1</div>
-      <div class="round-chip" data-val="2" onclick="selectRounds(2)">2</div>
-      <div class="round-chip" data-val="3" onclick="selectRounds(3)">3</div>
-      <div class="round-chip" data-val="4" onclick="selectRounds(4)">4</div>
-      <div class="round-chip" data-val="5" onclick="selectRounds(5)">5</div>
-      <div class="round-chip" data-val="6" onclick="selectRounds(6)">6</div>
-      <div class="round-chip" data-val="7" onclick="selectRounds(7)">7</div>
+    <div class="pot-selector" id="botPotSelector">
+      <div class="pot-chip" data-val="50000" onclick="selectPot(50000)">50,000</div>
+      <div class="pot-chip" data-val="100000" onclick="selectPot(100000)">100,000</div>
+      <div class="pot-chip active" data-val="150000" onclick="selectPot(150000)">150,000</div>
     </div>
+
+    <button class="btn btn-red" onclick="startSoloBotPractice()">⚡ ابدأ ضد الكمبيوتر</button>
+    <button class="btn btn-blue-outline" style="margin-bottom:0;" onclick="showScreen('homeScreen')">رجوع</button>
+  </div>
+</section>
+
+<!-- 3. شاشة إنشاء الغرفة الخاصة -->
+<section id="createRoomScreen" class="screen hidden" style="justify-content:center;">
+  <div class="main-hero-card">
+    <h2 style="margin:0 0 8px;">إنشاء غرفة خاصة</h2>
+    <p style="color:var(--muted); font-size:0.86rem; text-align:center; margin:0 0 14px;">
+      تقدر تعدل المبلغ وعدد الجولات من داخل القاعة أيضاً
+    </p>
 
     <button id="confirmCreateBtn" class="btn btn-red" onclick="createOnlineRoom()">⚡ فتح قاعة الانتظار</button>
     <button class="btn btn-blue-outline" style="margin-bottom:0;" onclick="showScreen('homeScreen')">رجوع</button>
   </div>
 </section>
 
-<!-- 3. شاشة الانضمام بكود -->
+<!-- 4. شاشة الانضمام بكود -->
 <section id="joinRoomScreen" class="screen hidden" style="justify-content:center;">
   <div class="main-hero-card">
     <h2 style="margin:0 0 8px;">انضمام لغرفة بكود</h2>
@@ -897,7 +900,7 @@
   </div>
 </section>
 
-<!-- 4. شاشة القاعة واللعب -->
+<!-- 5. شاشة القاعة واللعب -->
 <section id="gameScreen" class="screen hidden">
   <div class="top-hud-card">
     <div id="lockStatusStrip" class="lock-status-strip">
@@ -912,6 +915,7 @@
     </div>
   </div>
 
+  <!-- شريط الكود وإعدادات المضيف داخل الغرفة الخاصة -->
   <div id="lobbyCodeBar" class="top-hud-card" style="text-align:center;">
     <div style="font-size:0.78rem; color:var(--muted);">كود الغرفة الخاصة (أرسله لأخوياك)</div>
     <div style="display:flex; align-items:center; justify-content:center; gap:10px; margin:6px 0;">
@@ -919,6 +923,27 @@
       <button class="pill-btn" onclick="copyRoomCode()">نسخ الكود</button>
     </div>
     <div id="lobbyCountText" style="font-size:0.8rem; color:var(--gold); font-weight:700;">اللاعبون في القاعة: 1 / 15</div>
+
+    <!-- يظهر للمضيف داخل القاعة فقط -->
+    <div id="hostLobbySettings" class="hidden" style="margin-top:10px; border-top:1px solid rgba(255,255,255,0.08); padding-top:10px;">
+      <div class="setting-label">💰 مبلغ الصندوق السري</div>
+      <div class="pot-selector" id="lobbyPotSelector">
+        <div class="pot-chip" data-val="50000" onclick="hostUpdateSettings(50000, null)">50,000</div>
+        <div class="pot-chip" data-val="100000" onclick="hostUpdateSettings(100000, null)">100,000</div>
+        <div class="pot-chip active" data-val="150000" onclick="hostUpdateSettings(150000, null)">150,000</div>
+      </div>
+
+      <div class="setting-label">🔄 عدد الجولات</div>
+      <div class="rounds-selector" id="lobbyRoundsSelector" style="margin-bottom:4px;">
+        <div class="round-chip active" data-val="1" onclick="hostUpdateSettings(null, 1)">1</div>
+        <div class="round-chip" data-val="2" onclick="hostUpdateSettings(null, 2)">2</div>
+        <div class="round-chip" data-val="3" onclick="hostUpdateSettings(null, 3)">3</div>
+        <div class="round-chip" data-val="4" onclick="hostUpdateSettings(null, 4)">4</div>
+        <div class="round-chip" data-val="5" onclick="hostUpdateSettings(null, 5)">5</div>
+        <div class="round-chip" data-val="6" onclick="hostUpdateSettings(null, 6)">6</div>
+        <div class="round-chip" data-val="7" onclick="hostUpdateSettings(null, 7)">7</div>
+      </div>
+    </div>
   </div>
 
   <div class="stats-grid">
@@ -982,7 +1007,7 @@
   <div class="modal-box">
     <h3 style="margin-top:0; color:var(--cyan);">📜 قواعد لعبة CIRCLE | الدائرة</h3>
     <ol class="rules-list">
-      <li>يبدأ الصندوق بمبلغ <b>150,000 ريال</b> ويُوزع سراً بأرقام عشوائية فريدة (غير متكررة) على جميع اللاعبين.</li>
+      <li>يبدأ الصندوق بمبلغ يحدده المضيف (<b>50,000</b> أو <b>100,000</b> أو <b>150,000 ريال</b>) ويُوزع سراً بأرقام عشوائية فريدة على جميع اللاعبين.</li>
       <li>الهدف هو الحفاظ على أكبر مبلغ في الصندوق! إذا أُقصي أصحاب المبالغ الكبيرة يقل الصندوق على الجميع.</li>
       <li>في كل دور (<b>دقيقتان</b>) يضغط كل لاعب على دائرة اللاعب الذي يريد إقصاءه، ويُقفل تصويته سراً (يومض باللون الأحمر له هو فقط).</li>
       <li>إذا حدث <b>تعادل</b>، يُسمع صوت التعادل وتُفتح جولة حسم (<b>20 ثانية</b>) بين المتعادلين فقط؛ وإذا استمر التعادل يُصعق أحدهم عشوائياً.</li>
@@ -1072,6 +1097,7 @@ try {
 } catch (e) {}
 
 let selectedTotalRounds = 1;
+let selectedPot = 150000;
 let currentRoomCode = '';
 let isHost = false;
 let isBotPractice = false;
@@ -1161,7 +1187,7 @@ function updateTensionHum(remSec) {
   } catch (e) {}
 }
 
-// 1. صوت إعلان التعادل السينمائي (ضربة نحاسية ثقيلة)
+// 1. صوت إعلان التعادل السينمائي
 function playTieHornSound() {
   try {
     unlockAudio();
@@ -1212,40 +1238,45 @@ function playTieHornSound() {
   } catch (e) {}
 }
 
-// 2. رنة واحدة ثابتة: "تنين.. تنين.. تنين.." تتكرر من الثانية 40 حتى 0 بدون أي تصاعد
+// 2. إنذار "تنين.. تنين.. تنين.." ثابت كل ثانيتين من الثانية 40 حتى 0 (بدون تصاعد)
 function playTeeneenLoop() {
   try {
     unlockAudio();
     if (!audioCtx) return;
     const now = audioCtx.currentTime;
 
-    const osc1 = audioCtx.createOscillator();
-    const osc2 = audioCtx.createOscillator();
-    const filter = audioCtx.createBiquadFilter();
-    const gain = audioCtx.createGain();
+    function firePing(startTime, freq, dur, vol) {
+      const osc1 = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const filter = audioCtx.createBiquadFilter();
+      const gain = audioCtx.createGain();
 
-    osc1.type = 'sawtooth';
-    osc2.type = 'triangle';
-    osc1.frequency.setValueAtTime(196.0, now);   // G3
-    osc2.frequency.setValueAtTime(392.0, now);   // G4
+      osc1.type = 'sawtooth';
+      osc2.type = 'triangle';
+      osc1.frequency.setValueAtTime(freq, startTime);
+      osc2.frequency.setValueAtTime(freq * 2.0, startTime);
 
-    filter.type = 'bandpass';
-    filter.Q.setValueAtTime(3.2, now);
-    filter.frequency.setValueAtTime(520, now);
+      filter.type = 'bandpass';
+      filter.Q.setValueAtTime(3.6, startTime);
+      filter.frequency.setValueAtTime(freq * 2.4, startTime);
 
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.28, now + 0.025);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+      gain.gain.setValueAtTime(0.001, startTime);
+      gain.gain.linearRampToValueAtTime(vol, startTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + dur);
 
-    osc1.connect(filter);
-    osc2.connect(filter);
-    filter.connect(gain);
-    gain.connect(audioCtx.destination);
+      osc1.connect(filter);
+      osc2.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
 
-    osc1.start(now);
-    osc2.start(now);
-    osc1.stop(now + 0.45);
-    osc2.stop(now + 0.45);
+      osc1.start(startTime);
+      osc2.start(startTime);
+      osc1.stop(startTime + dur + 0.03);
+      osc2.stop(startTime + dur + 0.03);
+    }
+
+    firePing(now, 220.0, 0.28, 0.28);
+    firePing(now + 0.30, 220.0, 0.38, 0.24);
   } catch (e) {}
 }
 
@@ -1568,6 +1599,11 @@ function validateName() {
   return true;
 }
 
+function goToBotSetup() {
+  if (!validateName()) return;
+  showScreen('botSetupScreen');
+}
+
 function goToCreateRoom() {
   if (!validateName()) return;
   showScreen('createRoomScreen');
@@ -1578,10 +1614,10 @@ function goToJoinRoom() {
   showScreen('joinRoomScreen');
 }
 
-function selectRounds(n) {
-  selectedTotalRounds = n;
-  document.querySelectorAll('.round-chip').forEach(c => {
-    c.classList.toggle('active', Number(c.dataset.val) === n);
+function selectPot(amount) {
+  selectedPot = amount;
+  document.querySelectorAll('#botPotSelector .pot-chip').forEach(c => {
+    c.classList.toggle('active', Number(c.dataset.val) === amount);
   });
 }
 
@@ -1745,9 +1781,9 @@ function triggerSmartBotRepliesToUser(userText) {
       addChatMessage(bot1.name, `هلا والله يا ${myName}، حياك! خلنا نشغل مخنا عشان نطلع بأكبر مبلغ من الصندوق.`, 'other', bot1.id);
     } else {
       const replies = [
-        `صادق يا ${myName}، لازم نركز كويس قبل ما يضيع الوقت علينا.`,
-        `والله كلامك منطقي يا ${myName}، بس خلك حذر ترى كل واحد يلعب لمصلحته هنا.`,
-        `وش خطتك للجولة هذي يا ${myName}؟`
+        `صادق يا ${myName}، لازم نركز كويس قبل ما نصوّت عشان ما يضيع الصندوق.`,
+        `والله كلامك منطقي يا ${myName}، خلنا نشاور البقية قبل لا نقرر.`,
+        `وش خطتك للجولة هذي يا ${myName}؟ تحس في أحد يمثل علينا؟`
       ];
       addChatMessage(bot1.name, replies[Math.floor(Math.random() * replies.length)], 'other', bot1.id);
     }
@@ -1760,18 +1796,14 @@ function triggerSmartBotRepliesToUser(userText) {
     const bot2 = others[Math.floor(Math.random() * others.length)];
 
     if (mentionedBot && mentionedBot.alive && isAccusingOrSuspecting) {
-      if (!bot2.voteTarget && Math.random() < 0.6) {
-        bot2.voteTarget = mentionedBot.id;
-        renderAll();
-      }
       const reactions = [
         `أنا بعد ملاحظ ${mentionedBot.name} متوتر شوي.. يا ${myName} تتوقع مبلغه قليل؟`,
-        `إذا فعلاً ${mentionedBot.name} مبلغه صغير فأنا معكم ونصوت عليه.`,
+        `خلنا نتأكد من ${mentionedBot.name} قبل ما نستعجل ونصوّت.`,
         `لا تستعجلون على ${mentionedBot.name}، تأكدوا لا يكون مبلغه كبير ويطيح الصندوق!`
       ];
       addChatMessage(bot2.name, reactions[Math.floor(Math.random() * reactions.length)], 'other', bot2.id);
     }
-  }, 2300);
+  }, 2400);
 }
 
 function startBotAmbientChatter() {
@@ -1787,14 +1819,14 @@ function startBotAmbientChatter() {
     const other = aliveBots.filter(b => b.id !== speaker.id)[Math.floor(Math.random() * (aliveBots.length - 1))];
 
     const lines = [
-      `انتبهوا يا شباب، لا نطلع المبالغ الكبيرة عشان ما يطيح الصندوق علينا!`,
+      `انتبهوا يا شباب، لا نستعجل بالتصويت خلنا نتشاور أول عشان ما نطير الكبار!`,
       `يا ${other.name} أحس مبلغك صغير وما بتخسرنا شي لو طلعت، اعترف؟`,
       `أفضل شي الحين نشيل أصحاب الأرقام الطايحة ونخلي الصندوق صامد.`,
       `يا ${myName} وش رايك في ${other.name}؟ تحس رقمه عالي ولا قليل؟`,
       `والله السالفة تخوف، لو انصعق واحد مبلغه كبير بنطلع كلنا بفتات.`
     ];
     addChatMessage(speaker.name, lines[Math.floor(Math.random() * lines.length)], 'other', speaker.id);
-  }, 6500);
+  }, 5500);
 }
 
 // ======================= 1. طور التدريب ضد الكمبيوتر =======================
@@ -1813,7 +1845,7 @@ function startSoloBotPractice() {
 
   const botNames = ['فهد', 'سارة', 'ماجد', 'ملاك', 'سلطان', 'ريم', 'لمى', 'هند', 'جود', 'دانة', 'شهد', 'أروى', 'راكان', 'رهف'];
   const totalCount = 15;
-  const values = distributeUniqueValues(totalCount, 150000);
+  const values = distributeUniqueValues(totalCount, selectedPot);
 
   const playersObj = {};
   playersObj[myId] = {
@@ -1848,7 +1880,8 @@ function startSoloBotPractice() {
     status: 'voting',
     totalRounds: 1,
     currentRound: 1,
-    pot: 150000,
+    initialPot: selectedPot,
+    pot: selectedPot,
     phaseEndTime: Date.now() + 120000,
     tiedIds: [],
     lastEvent: null,
@@ -1859,13 +1892,13 @@ function startSoloBotPractice() {
   showScreen('gameScreen');
   renderAll();
 
-  addChatMessage('النظام', `بدأت الجولة! مبلغك السري هو ${values[0].toLocaleString()} ريال. حاولوا تحمون المبالغ الكبيرة عشان ما يطيح الصندوق!`, 'system');
+  addChatMessage('النظام', `بدأت الجولة! الصندوق (${selectedPot.toLocaleString()} ريال) ومبلغك السري هو ${values[0].toLocaleString()} ريال.`, 'system');
   setTimeout(() => {
-    if (isBotPractice && roomData) addChatMessage('راكان', `يلا يا جماعة الصندوق 150,000 ريال، انتبهوا لا نطير الكبار ونخسر كلنا!`, 'other', 'bot_13');
-  }, 1100);
+    if (isBotPractice && roomData) addChatMessage('راكان', `يلا يا جماعة لا حد يستعجل بالتصويت! خلنا نتشاور أول ونعرف من معه مبلغ صغير.`, 'other', 'bot_13');
+  }, 1500);
   setTimeout(() => {
-    if (isBotPractice && roomData) addChatMessage('دانة', `صح كلامك يا راكان، خلونا ندور على أصحاب المبالغ الصغيرة أول.`, 'other', 'bot_10');
-  }, 2400);
+    if (isBotPractice && roomData) addChatMessage('دانة', `صح كلامك يا راكان، خلونا نسولف ونركز قبل لا يضيع الصندوق.`, 'other', 'bot_10');
+  }, 3200);
 
   scheduleBotVotes();
   startBotAmbientChatter();
@@ -1877,10 +1910,12 @@ function startSoloBotPractice() {
   uiTickInterval = setInterval(localTimerTick, 55);
 }
 
+// البوتات تتأخر وتتشاور قبل التصويت (18 إلى 75 ثانية في الجولة العادية، و5 إلى 14 ثانية في التعادل)
 function scheduleBotVotes() {
   if (!roomData) return;
+  const isTie = roomData.status === 'tiebreak';
   const alive = getSortedPlayers(roomData).filter(p => p.alive);
-  const candidates = (roomData.status === 'tiebreak' && roomData.tiedIds.length > 0)
+  const candidates = (isTie && roomData.tiedIds.length > 0)
     ? alive.filter(p => roomData.tiedIds.includes(p.id))
     : alive;
 
@@ -1889,12 +1924,15 @@ function scheduleBotVotes() {
       const options = candidates.filter(c => c.id !== p.id);
       if (options.length > 0) {
         const pick = options[Math.floor(Math.random() * options.length)];
+        const delayMs = isTie
+          ? (5000 + Math.random() * 9000)
+          : (18000 + Math.random() * 57000);
         setTimeout(() => {
           if (roomData && (roomData.status === 'voting' || roomData.status === 'tiebreak') && roomData.players[p.id]?.alive && !roomData.players[p.id].voteTarget) {
             roomData.players[p.id].voteTarget = pick.id;
             renderAll();
           }
-        }, 1200 + Math.random() * 5000);
+        }, delayMs);
       }
     }
   });
@@ -2091,7 +2129,8 @@ async function createOnlineRoom() {
       status: 'lobby',
       totalRounds: selectedTotalRounds,
       currentRound: 1,
-      pot: 150000,
+      initialPot: selectedPot,
+      pot: selectedPot,
       phaseEndTime: 0,
       tiedIds: [],
       lastEvent: null,
@@ -2119,6 +2158,25 @@ async function createOnlineRoom() {
     btn.disabled = false;
     btn.textContent = '⚡ فتح قاعة الانتظار';
   }
+}
+
+async function hostUpdateSettings(newPot, newRounds) {
+  if (!isHost || !roomData || roomData.status !== 'lobby') return;
+  const patch = {};
+  if (newPot !== null) {
+    selectedPot = newPot;
+    roomData.initialPot = newPot;
+    roomData.pot = newPot;
+    patch.initialPot = newPot;
+    patch.pot = newPot;
+  }
+  if (newRounds !== null) {
+    selectedTotalRounds = newRounds;
+    roomData.totalRounds = newRounds;
+    patch.totalRounds = newRounds;
+  }
+  renderAll();
+  try { await fbPatch(`rooms/${currentRoomCode}`, patch); } catch (e) {}
 }
 
 async function joinOnlineRoom() {
@@ -2221,7 +2279,8 @@ async function hostNextFullRound() {
 }
 
 async function startNewOnlineRound(roundNum, players) {
-  const values = distributeUniqueValues(players.length, 150000);
+  const roundPot = roomData.initialPot || selectedPot || 150000;
+  const values = distributeUniqueValues(players.length, roundPot);
   const updatedPlayers = {};
   players.forEach((p, idx) => {
     updatedPlayers[p.id] = {
@@ -2236,7 +2295,7 @@ async function startNewOnlineRound(roundNum, players) {
   await fbPatch(`rooms/${currentRoomCode}`, {
     status: 'voting',
     currentRound: roundNum,
-    pot: 150000,
+    pot: roundPot,
     phaseEndTime: Date.now() + 120000,
     tiedIds: [],
     lastEvent: null,
@@ -2510,13 +2569,11 @@ function localTimerTick() {
     centerTimer.textContent = formatted;
 
     updateTensionHum(remSec);
-    // صوت التموج الكهرومغناطيسي يشتغل ويتجمع في آخر 3.5 ثوانٍ قبل الصعقة
     updateMagneticBuildUp(remSec, remMs);
 
-    // رنة "تنين.. تنين.. تنين.." الواحدة تتكرر بثبات من 40 ثانية حتى 0
     if (remMs > 0 && remSec <= 40 && now >= nextPulseAt) {
       playTeeneenLoop();
-      nextPulseAt = now + 700;
+      nextPulseAt = now + 2000;
     }
 
     if (remSec > 0 && remSec <= 5) {
@@ -2539,7 +2596,6 @@ function localTimerTick() {
       vignette.classList.remove('active', 'critical');
     }
 
-    // تسريع تكات الساعة
     if (remMs > 0 && now >= nextClockTickAt) {
       let interval = 1000;
       if (remSec <= 5) interval = 185;
@@ -2553,7 +2609,6 @@ function localTimerTick() {
       nextClockTickAt = now + interval;
     }
 
-    // دقات قلب أقوى وأسرع من الثانية 10 حتى 0
     if (remMs > 0 && remSec <= 10 && now >= nextHeartbeatAt) {
       const isCrit = remSec <= 5;
       playHeartbeat(isCrit ? 1.85 : 1.35);
@@ -2605,6 +2660,19 @@ function renderAll() {
   document.getElementById('lobbyCodeBar').classList.toggle('hidden', !isLobby || isBotPractice);
   document.getElementById('displayRoomCode').textContent = roomData.code;
   document.getElementById('lobbyCountText').textContent = `اللاعبون في القاعة: ${players.length} / 15 (الحد الأدنى 3)`;
+
+  const hostSettingsDiv = document.getElementById('hostLobbySettings');
+  if (isLobby && isHost && !isBotPractice) {
+    hostSettingsDiv.classList.remove('hidden');
+    document.querySelectorAll('#lobbyPotSelector .pot-chip').forEach(c => {
+      c.classList.toggle('active', Number(c.dataset.val) === Number(roomData.initialPot || roomData.pot));
+    });
+    document.querySelectorAll('#lobbyRoundsSelector .round-chip').forEach(c => {
+      c.classList.toggle('active', Number(c.dataset.val) === Number(roomData.totalRounds));
+    });
+  } else {
+    hostSettingsDiv.classList.add('hidden');
+  }
 
   const hostWrap = document.getElementById('hostStartWrap');
   if (isLobby && isHost && !isBotPractice) {
@@ -2671,7 +2739,6 @@ function renderAll() {
     if (!p.alive) node.classList.add('dead');
     if (p.id === activeShockTargetId) node.classList.add('electrocuted');
 
-    // وميض أحمر على اللاعب الذي صوّت عليه أنت فقط (بدون أي كتابة)
     const isMyVoteTarget = Boolean(me && me.voteTarget === p.id && (roomData.status === 'voting' || roomData.status === 'tiebreak'));
     if (isMyVoteTarget) node.classList.add('voted-target');
 
