@@ -663,10 +663,8 @@ let activeShockTargetIds = [];
 let delayModalUntil = 0;
 let inspectingPlayerId = '';
 
-// ==================== محرك الصوتيات السينمائية الموزونة على سماعة الجوال ====================
+// ==================== محرك الصوتيات المباشر والمضمون 100% على iOS Safari ====================
 let audioCtx = null;
-let masterGain = null;
-let echoBus = null;
 let chargeNodes = null, chargeRunning = false;
 let nextTickTime = 0;
 let tickParity = 0;
@@ -680,123 +678,79 @@ function unlockAudio() {
   try {
     if (!audioCtx) {
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) {
-        audioCtx = new AC();
-        const comp = audioCtx.createDynamicsCompressor();
-        comp.threshold.setValueAtTime(-14, audioCtx.currentTime);
-        comp.ratio.setValueAtTime(5, audioCtx.currentTime);
-
-        masterGain = audioCtx.createGain();
-        masterGain.gain.setValueAtTime(1.0, audioCtx.currentTime);
-
-        echoBus = audioCtx.createDelay();
-        echoBus.delayTime.setValueAtTime(0.24, audioCtx.currentTime);
-        const echoFilter = audioCtx.createBiquadFilter();
-        echoFilter.type = 'lowpass';
-        echoFilter.frequency.setValueAtTime(560, audioCtx.currentTime);
-        const echoGain = audioCtx.createGain();
-        echoGain.gain.setValueAtTime(0.24, audioCtx.currentTime);
-
-        echoBus.connect(echoFilter);
-        echoFilter.connect(echoGain);
-        echoGain.connect(echoBus);
-        echoGain.connect(masterGain);
-
-        masterGain.connect(comp);
-        comp.connect(audioCtx.destination);
-      }
+      if (AC) audioCtx = new AC();
     }
-    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
   } catch (e) {}
 }
 
-// 1. صوت ساعة حقيقية (نقرة ميكانيكية نظيفة تيك - توك)
+// 1. صوت ساعة حقيقية (تيك - توك)
 function playClockTick(intensity = 0.5) {
   try {
-    if (!audioCtx || !masterGain) return;
+    if (!audioCtx) return;
     const now = audioCtx.currentTime;
     const isTick = (tickParity++ % 2 === 0);
 
-    const bufLen = Math.floor(audioCtx.sampleRate * 0.018);
-    const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < bufLen; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.22));
-    }
-    const noise = audioCtx.createBufferSource();
-    noise.buffer = buf;
-
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(isTick ? 2400 : 1850, now);
-    filter.Q.setValueAtTime(3.2, now);
-
+    const osc = audioCtx.createOscillator();
     const g = audioCtx.createGain();
-    const vol = 0.16 + intensity * 0.16;
-    g.gain.setValueAtTime(vol, now);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(isTick ? 1600 : 1200, now);
+    g.gain.setValueAtTime(0.06 + intensity * 0.06, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
 
-    noise.connect(filter);
-    filter.connect(g);
-    g.connect(masterGain);
-    noise.start(now);
-    noise.stop(now + 0.025);
+    osc.connect(g);
+    g.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.025);
   } catch (e) {}
 }
 
-// 2. نبضة (بانن... بانن...) سينمائية دافئة وواضحة جداً على سماعة الآيفون بدون إزعاج وبسرعة ثابتة
-function playBananPulse(intensity = 0.9) {
+// 2. نبضة (بانن... بانن...) مباشرة وواضحة جداً على سماعة الآيفون وبسرعة ثابتة تماماً
+function playBananPulse(intensity = 1.0) {
   try {
-    if (!audioCtx || !masterGain || !echoBus) return;
+    unlockAudio();
+    if (!audioCtx) return;
     const now = audioCtx.currentTime;
 
     const hit = (offset, fStart, fEnd, vol, dur) => {
       const oscMain = audioCtx.createOscillator();
-      oscMain.type = 'sine';
+      oscMain.type = 'triangle';
       oscMain.frequency.setValueAtTime(fStart, now + offset);
       oscMain.frequency.exponentialRampToValueAtTime(fEnd, now + offset + dur);
 
-      const oscBody = audioCtx.createOscillator();
-      oscBody.type = 'triangle';
-      oscBody.frequency.setValueAtTime(fStart * 1.5, now + offset);
-      oscBody.frequency.exponentialRampToValueAtTime(fEnd * 1.5, now + offset + dur);
-
-      const bodyGain = audioCtx.createGain();
-      bodyGain.gain.setValueAtTime(0.28, now + offset);
-
-      const filter = audioCtx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(420, now + offset);
-      filter.exponentialRampToValueAtTime(140, now + offset + dur);
+      const oscSub = audioCtx.createOscillator();
+      oscSub.type = 'sine';
+      oscSub.frequency.setValueAtTime(fStart * 0.5, now + offset);
+      oscSub.frequency.exponentialRampToValueAtTime(fEnd * 0.5, now + offset + dur);
 
       const env = audioCtx.createGain();
       env.gain.setValueAtTime(0.001, now + offset);
-      env.gain.linearRampToValueAtTime(vol, now + offset + 0.03);
+      env.gain.linearRampToValueAtTime(vol, now + offset + 0.02);
       env.gain.exponentialRampToValueAtTime(0.001, now + offset + dur);
 
-      oscMain.connect(filter);
-      oscBody.connect(bodyGain);
-      bodyGain.connect(filter);
-      filter.connect(env);
-      env.connect(masterGain);
-      env.connect(echoBus);
+      oscMain.connect(env);
+      oscSub.connect(env);
+      env.connect(audioCtx.destination);
 
       oscMain.start(now + offset);
-      oscBody.start(now + offset);
-      oscMain.stop(now + offset + dur + 0.05);
-      oscBody.stop(now + offset + dur + 0.05);
+      oscSub.start(now + offset);
+      oscMain.stop(now + offset + dur + 0.04);
+      oscSub.stop(now + offset + dur + 0.04);
     };
 
-    const baseVol = 0.62 * intensity;
-    hit(0, 142, 96, baseVol, 0.28);
-    hit(0.22, 126, 82, baseVol * 0.9, 0.36);
+    const v = 0.55 * intensity;
+    // ترددات واضحة جداً ومسموعة بقوة على أي سماعة جوال
+    hit(0, 196, 130, v, 0.28);
+    hit(0.22, 165, 110, v * 0.9, 0.34);
   } catch (e) {}
 }
 
-// 3. دقات قلب عميقة وواضحة (آخر 10 ثوانٍ)
+// 3. دقات قلب (آخر 10 ثوانٍ)
 function playHeartbeat(intensity) {
   try {
-    if (!audioCtx || !masterGain) return;
+    if (!audioCtx) return;
     const now = audioCtx.currentTime;
     const thump = (offset, startFreq, endFreq, vol) => {
       const osc = audioCtx.createOscillator();
@@ -805,52 +759,43 @@ function playHeartbeat(intensity) {
       osc.frequency.setValueAtTime(startFreq, now + offset);
       osc.frequency.exponentialRampToValueAtTime(endFreq, now + offset + 0.14);
       gain.gain.setValueAtTime(0.001, now + offset);
-      gain.gain.linearRampToValueAtTime(vol, now + offset + 0.012);
+      gain.gain.linearRampToValueAtTime(vol, now + offset + 0.015);
       gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.22);
-      osc.connect(gain); gain.connect(masterGain);
-      osc.start(now + offset); osc.stop(now + offset + 0.24);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + offset);
+      osc.stop(now + offset + 0.24);
     };
-    const v = 0.65 + intensity * 0.30;
-    thump(0, 128, 48, v);
-    thump(0.16, 108, 42, v * 0.85);
+    const v = 0.45 + intensity * 0.25;
+    thump(0, 150, 60, v);
+    thump(0.16, 125, 52, v * 0.85);
   } catch (e) {}
 }
 
 // 4. صوت التموج المغناطيسي المتصاعد (آخر 4 ثوانٍ)
 function startEmCharge() {
   try {
-    unlockAudio(); if (!audioCtx || !masterGain || chargeRunning) return;
+    unlockAudio(); if (!audioCtx || chargeRunning) return;
     const now = audioCtx.currentTime;
 
     const oscMain = audioCtx.createOscillator();
     oscMain.type = 'sine';
-    oscMain.frequency.setValueAtTime(110, now);
+    oscMain.frequency.setValueAtTime(140, now);
 
     const oscHarm = audioCtx.createOscillator();
     oscHarm.type = 'triangle';
-    oscHarm.frequency.setValueAtTime(220, now);
-
-    const mod = audioCtx.createOscillator();
-    mod.type = 'sine';
-    mod.frequency.setValueAtTime(12, now);
-    const modGain = audioCtx.createGain();
-    modGain.gain.setValueAtTime(18, now);
-    mod.connect(modGain);
-    modGain.connect(oscMain.frequency);
-
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.Q.setValueAtTime(3.2, now);
-    filter.frequency.setValueAtTime(320, now);
+    oscHarm.frequency.setValueAtTime(280, now);
 
     const gain = audioCtx.createGain();
     gain.gain.setValueAtTime(0.04, now);
 
-    oscMain.connect(filter); oscHarm.connect(filter);
-    filter.connect(gain); gain.connect(masterGain);
+    oscMain.connect(gain);
+    oscHarm.connect(gain);
+    gain.connect(audioCtx.destination);
 
-    oscMain.start(now); oscHarm.start(now); mod.start(now);
-    chargeNodes = { oscA: oscMain, oscB: oscHarm, mod, filter, gain };
+    oscMain.start(now);
+    oscHarm.start(now);
+    chargeNodes = { oscA: oscMain, oscB: oscHarm, gain };
     chargeRunning = true;
   } catch (e) {}
 }
@@ -864,16 +809,14 @@ function updateEmCharge(remMs) {
   }
   const p = Math.min(1, Math.max(0, 1 - (remMs / 4000)));
   const c = p * p;
-  chargeNodes.oscA.frequency.setTargetAtTime(110 + c * 740, now, 0.03);
-  chargeNodes.oscB.frequency.setTargetAtTime(220 + c * 1480, now, 0.03);
-  chargeNodes.mod.frequency.setTargetAtTime(12 + c * 32, now, 0.03);
-  chargeNodes.filter.frequency.setTargetAtTime(320 + c * 2600, now, 0.03);
-  chargeNodes.gain.gain.setTargetAtTime(0.08 + c * 0.24, now, 0.03);
+  chargeNodes.oscA.frequency.setTargetAtTime(140 + c * 680, now, 0.03);
+  chargeNodes.oscB.frequency.setTargetAtTime(280 + c * 1360, now, 0.03);
+  chargeNodes.gain.gain.setTargetAtTime(0.06 + c * 0.22, now, 0.03);
 }
 
 function stopEmCharge() {
   if (chargeNodes) {
-    [chargeNodes.oscA, chargeNodes.oscB, chargeNodes.mod].forEach(o => {
+    [chargeNodes.oscA, chargeNodes.oscB].forEach(o => {
       try { if (o) { o.stop(); o.disconnect(); } } catch (e) {}
     });
     chargeNodes = null;
@@ -887,9 +830,9 @@ function stopAllTensionAudio() {
 }
 
 // التسلسل الصوتي الدقيق:
-// - فوق 40 ثانية: صوت الساعة الحقيقية فقط (تيك - توك)
-// - من 40 ثانية لين الصفر (00:00): يشتغل لحن (بانن - بانن) على نفس السرعة الثابتة بدون أي تسارع (950ms)
-// - آخر 10 ثوانٍ: تنضاف دقات القلب السريعة + تيك توك سريع
+// - فوق 40 ثانية: صوت الساعة (تيك - توك)
+// - من 40 ثانية لين الصفر (00:00): يشتغل لحن (بانن - بانن) على نفس السرعة الثابتة تماماً (950ms) بدون أي تسارع
+// - آخر 10 ثوانٍ: تنضاف دقات القلب + تيك توك سريع
 // - آخر 4 ثوانٍ: ينضاف التموج المغناطيسي المتصاعد
 function updateTensionAudio(remMs, isTiebreak) {
   const nowMs = Date.now(), remSec = remMs / 1000;
@@ -907,7 +850,7 @@ function updateTensionAudio(remMs, isTiebreak) {
   } else {
     // سرعة ثابتة تماماً (950ms) بدون أي تسارع من الثانية 40 لين الصفر
     if (nowMs >= nextBananTime) {
-      playBananPulse(0.95);
+      playBananPulse(1.0);
       nextBananTime = nowMs + 950;
     }
 
@@ -939,54 +882,41 @@ function updateTensionAudio(remMs, isTiebreak) {
 function playTieHornSound() {
   stopAllTensionAudio();
   try {
-    unlockAudio(); if (!audioCtx || !masterGain) return;
-    const now = audioCtx.currentTime, dur = 1.2;
-    const osc = audioCtx.createOscillator(), filter = audioCtx.createBiquadFilter(), gain = audioCtx.createGain();
+    unlockAudio(); if (!audioCtx) return;
+    const now = audioCtx.currentTime, dur = 1.0;
+    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
     osc.type = 'triangle';
-    osc.frequency.setValueAtTime(110, now); osc.frequency.exponentialRampToValueAtTime(82, now + dur);
-    filter.type = 'lowpass'; filter.frequency.setValueAtTime(420, now);
+    osc.frequency.setValueAtTime(160, now); osc.frequency.exponentialRampToValueAtTime(110, now + dur);
     gain.gain.setValueAtTime(0.001, now); gain.gain.linearRampToValueAtTime(0.32, now + 0.03); gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-    osc.connect(filter); filter.connect(gain); gain.connect(masterGain);
+    osc.connect(gain); gain.connect(audioCtx.destination);
     osc.start(now); osc.stop(now + dur + 0.05);
   } catch (e) {}
 }
 
-// 5. صوت البرق الحقيقي (فرقعة كهرباء + رعد عميق متدحرج)
+// 5. صوت البرق الحقيقي
 function playLightningSound() {
   try {
-    unlockAudio(); if (!audioCtx || !masterGain || !echoBus) return;
+    unlockAudio(); if (!audioCtx) return;
     const now = audioCtx.currentTime;
 
-    const crackDur = 0.22;
-    const cBuf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * crackDur), audioCtx.sampleRate);
-    const cData = cBuf.getChannelData(0);
-    for (let i = 0; i < cData.length; i++) {
-      cData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.035));
-    }
-    const crack = audioCtx.createBufferSource(); crack.buffer = cBuf;
-    const cFilter = audioCtx.createBiquadFilter(); cFilter.type = 'highpass'; cFilter.frequency.setValueAtTime(1800, now);
-    const cGain = audioCtx.createGain(); cGain.gain.setValueAtTime(0.95, now); cGain.gain.exponentialRampToValueAtTime(0.001, now + crackDur);
-    crack.connect(cFilter); cFilter.connect(cGain); cGain.connect(masterGain); crack.start(now);
-
-    const rDur = 1.45;
+    const rDur = 1.1;
     const rBuf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * rDur), audioCtx.sampleRate);
     const rData = rBuf.getChannelData(0);
     for (let i = 0; i < rData.length; i++) {
-      rData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.42));
+      rData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.35));
     }
     const rumble = audioCtx.createBufferSource(); rumble.buffer = rBuf;
-    const rFilter = audioCtx.createBiquadFilter(); rFilter.type = 'lowpass'; rFilter.frequency.setValueAtTime(620, now); rFilter.frequency.exponentialRampToValueAtTime(85, now + 1.35);
-    const rGain = audioCtx.createGain(); rGain.gain.setValueAtTime(0.85, now); rGain.gain.exponentialRampToValueAtTime(0.001, now + rDur);
-    rumble.connect(rFilter); rFilter.connect(rGain); rGain.connect(masterGain); rGain.connect(echoBus); rumble.start(now);
+    const rGain = audioCtx.createGain(); rGain.gain.setValueAtTime(0.65, now); rGain.gain.exponentialRampToValueAtTime(0.001, now + rDur);
+    rumble.connect(rGain); rGain.connect(audioCtx.destination); rumble.start(now);
 
     const boom = audioCtx.createOscillator(), bGain = audioCtx.createGain();
-    boom.type = 'sine'; boom.frequency.setValueAtTime(125, now); boom.frequency.exponentialRampToValueAtTime(28, now + 0.55);
-    bGain.gain.setValueAtTime(0.75, now); bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
-    boom.connect(bGain); bGain.connect(masterGain); boom.start(now); boom.stop(now + 0.62);
+    boom.type = 'sine'; boom.frequency.setValueAtTime(140, now); boom.frequency.exponentialRampToValueAtTime(32, now + 0.55);
+    bGain.gain.setValueAtTime(0.7, now); bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+    boom.connect(bGain); bGain.connect(audioCtx.destination); boom.start(now); boom.stop(now + 0.62);
   } catch (e) {}
 }
 
-// ======================= البرق المربوط بالزاوية الهندسية الثابتة (بدون أي دائرة في الرأس) =======================
+// ======================= البرق المربوط بالزاوية الهندسية الثابتة =======================
 function generateBoltPath(x1, y1, x2, y2, displacement = 18) {
   let pts = [{ x: x1, y: y1 }, { x: x2, y: y2 }];
   let disp = displacement;
