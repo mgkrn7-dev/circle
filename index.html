@@ -157,7 +157,8 @@
   }
   .mode-chip.active { background: rgba(56, 189, 248, 0.16); border-color: var(--cyan); color: #fff; box-shadow: 0 0 12px rgba(56, 189, 248, 0.35); }
 
-  .rounds-selector, .pot-selector { display: flex; gap: 6px; width: 100%; margin: 6px 0 12px; }
+  .rounds-selector { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: 100%; margin: 6px 0 12px; }
+  .pot-selector { display: flex; gap: 6px; width: 100%; margin: 6px 0 12px; }
   .round-chip, .pot-chip {
     flex: 1; padding: 9px 0; border-radius: 12px;
     background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12);
@@ -367,7 +368,7 @@
     </div>
 
     <div id="botRoundsWrap" class="hidden" style="width:100%;">
-      <div class="setting-label">🔄 عدد الجولات (1 إلى 7)</div>
+      <div class="setting-label">🔄 عدد الجولات (1 إلى 10)</div>
       <div class="rounds-selector" id="botRoundsSelector">
         <div class="round-chip active" data-val="1" onclick="selectRounds(1)">1</div>
         <div class="round-chip" data-val="2" onclick="selectRounds(2)">2</div>
@@ -376,6 +377,9 @@
         <div class="round-chip" data-val="5" onclick="selectRounds(5)">5</div>
         <div class="round-chip" data-val="6" onclick="selectRounds(6)">6</div>
         <div class="round-chip" data-val="7" onclick="selectRounds(7)">7</div>
+        <div class="round-chip" data-val="8" onclick="selectRounds(8)">8</div>
+        <div class="round-chip" data-val="9" onclick="selectRounds(9)">9</div>
+        <div class="round-chip" data-val="10" onclick="selectRounds(10)">10</div>
       </div>
     </div>
 
@@ -452,7 +456,7 @@
         </div>
       </div>
 
-      <div class="setting-label">🔄 عدد الجولات (1 إلى 7)</div>
+      <div class="setting-label">🔄 عدد الجولات (1 إلى 10)</div>
       <div class="rounds-selector" id="lobbyRoundsSelector" style="margin-bottom:4px;">
         <div class="round-chip active" data-val="1" onclick="hostUpdateSettings(null, 1, null)">1</div>
         <div class="round-chip" data-val="2" onclick="hostUpdateSettings(null, 2, null)">2</div>
@@ -461,6 +465,9 @@
         <div class="round-chip" data-val="5" onclick="hostUpdateSettings(null, 5, null)">5</div>
         <div class="round-chip" data-val="6" onclick="hostUpdateSettings(null, 6, null)">6</div>
         <div class="round-chip" data-val="7" onclick="hostUpdateSettings(null, 7, null)">7</div>
+        <div class="round-chip" data-val="8" onclick="hostUpdateSettings(null, 8, null)">8</div>
+        <div class="round-chip" data-val="9" onclick="hostUpdateSettings(null, 9, null)">9</div>
+        <div class="round-chip" data-val="10" onclick="hostUpdateSettings(null, 10, null)">10</div>
       </div>
     </div>
   </div>
@@ -661,7 +668,7 @@ let activeShockTargetIds = [];
 let delayModalUntil = 0;
 let inspectingPlayerId = '';
 
-// ==================== محرك الصوتيات المباشر (مضمون على iOS / Safari بدون تعليق) ====================
+// ==================== محرك الصوتيات المباشر ====================
 let audioCtx = null;
 let speechUnlocked = false;
 let cachedEnglishVoice = null;
@@ -719,7 +726,7 @@ function unlockAudio() {
   } catch (e) {}
 }
 
-// 1. بداية اللعبة: تكتكة ساعة حادة + بيس خفيف
+// 1. دقات الوقت: تشتغل من البداية إلى الصفر حتى مع التعادل
 function playStartClockTick(withBass = false) {
   try {
     if (!audioCtx) return;
@@ -744,7 +751,7 @@ function playStartClockTick(withBass = false) {
       sub.type = 'sine';
       sub.frequency.setValueAtTime(95, now);
       sub.frequency.exponentialRampToValueAtTime(42, now + 0.16);
-      subG.gain.setValueAtTime(0.3, now);
+      subG.gain.setValueAtTime(0.28, now);
       subG.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
       sub.connect(subG);
       subG.connect(audioCtx.destination);
@@ -754,14 +761,14 @@ function playStartClockTick(withBass = false) {
   } catch (e) {}
 }
 
-// 2. صوت الإنذار (آخر 40 ثانية): مباشر وواضح بدون Convolver عشان ما يعلق على Safari
+// 2. صوت الإنذار (مطابق لـ video_1.mp4): يشتغل من آخر 40 ثانية إلى الصفر، وحتى في التعادل
 function playWarHorn40s() {
   try {
     unlockAudio();
     if (!audioCtx) return;
     if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     const now = audioCtx.currentTime;
-    const dur = 2.4;
+    const dur = 2.65;
 
     const osc1 = audioCtx.createOscillator();
     const osc2 = audioCtx.createOscillator();
@@ -770,33 +777,34 @@ function playWarHorn40s() {
     osc2.type = 'sawtooth';
     oscSub.type = 'triangle';
 
-    osc1.frequency.setValueAtTime(92, now);
-    osc1.frequency.exponentialRampToValueAtTime(132, now + 0.6);
-    osc1.frequency.setValueAtTime(132, now + 1.35);
-    osc1.frequency.exponentialRampToValueAtTime(86, now + dur);
+    // بداية صاعدة مثل بوق المقطع ثم ثبات قوي ثم نزول
+    osc1.frequency.setValueAtTime(84, now);
+    osc1.frequency.exponentialRampToValueAtTime(138, now + 0.65);
+    osc1.frequency.setValueAtTime(138, now + 1.55);
+    osc1.frequency.exponentialRampToValueAtTime(82, now + dur);
 
-    osc2.frequency.setValueAtTime(93.5, now);
-    osc2.frequency.exponentialRampToValueAtTime(134.0, now + 0.6);
-    osc2.frequency.setValueAtTime(134.0, now + 1.35);
-    osc2.frequency.exponentialRampToValueAtTime(87.2, now + dur);
+    osc2.frequency.setValueAtTime(85.2, now);
+    osc2.frequency.exponentialRampToValueAtTime(139.8, now + 0.65);
+    osc2.frequency.setValueAtTime(139.8, now + 1.55);
+    osc2.frequency.exponentialRampToValueAtTime(83.2, now + dur);
 
-    oscSub.frequency.setValueAtTime(46, now);
-    oscSub.frequency.exponentialRampToValueAtTime(66, now + 0.6);
-    oscSub.frequency.setValueAtTime(66, now + 1.35);
-    oscSub.frequency.exponentialRampToValueAtTime(43, now + dur);
+    oscSub.frequency.setValueAtTime(42, now);
+    oscSub.frequency.exponentialRampToValueAtTime(69, now + 0.65);
+    oscSub.frequency.setValueAtTime(69, now + 1.55);
+    oscSub.frequency.exponentialRampToValueAtTime(41, now + dur);
 
     const filter = audioCtx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(260, now);
-    filter.frequency.exponentialRampToValueAtTime(980, now + 0.6);
-    filter.frequency.setValueAtTime(920, now + 1.35);
-    filter.frequency.exponentialRampToValueAtTime(200, now + dur);
+    filter.frequency.setValueAtTime(240, now);
+    filter.frequency.exponentialRampToValueAtTime(1020, now + 0.65);
+    filter.frequency.setValueAtTime(950, now + 1.55);
+    filter.frequency.exponentialRampToValueAtTime(190, now + dur);
     filter.Q.setValueAtTime(2.0, now);
 
     const gain = audioCtx.createGain();
     gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.55, now + 0.3);
-    gain.gain.setValueAtTime(0.5, now + 1.45);
+    gain.gain.linearRampToValueAtTime(0.55, now + 0.35);
+    gain.gain.setValueAtTime(0.5, now + 1.65);
     gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
     osc1.connect(filter);
@@ -810,10 +818,9 @@ function playWarHorn40s() {
   } catch (e) {}
 }
 
-// 3. العد التنازلي (آخر 10 ثوانٍ): نطق Ten, Nine, Eight... + نبضة ناعمة مضمونة
+// 3. العد التنازلي الصوتي (آخر 10 ثوانٍ): نطق Ten..One + نبضة ناعمة مضمونة
 function speakCountdownNumber(sec) {
   try {
-    // نبضة خفيفة واضحة لضمان أن الصوت لا يختفي أبداً على أي جهاز
     if (audioCtx) {
       if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       const now = audioCtx.currentTime;
@@ -821,7 +828,7 @@ function speakCountdownNumber(sec) {
       const g = audioCtx.createGain();
       o.type = 'sine';
       o.frequency.setValueAtTime(sec <= 3 ? 880 : 620, now);
-      g.gain.setValueAtTime(0.16, now);
+      g.gain.setValueAtTime(0.14, now);
       g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
       o.connect(g); g.connect(audioCtx.destination);
       o.start(now); o.stop(now + 0.1);
@@ -885,47 +892,93 @@ function updateTensionAudio(remMs, isTiebreak) {
   const nowMs = Date.now(), remSec = remMs / 1000, ceilSec = Math.ceil(remSec);
   if (remMs <= 0) { stopAllTensionAudio(); return; }
 
-  if (!isTiebreak && remSec > 40.0) {
-    stopEmCharge(); nextHornTime = 0; lastSpokenSec = -1;
-    if (nowMs >= nextTickTime) { playStartClockTick(tickParity % 2 === 0); nextTickTime = nowMs + 500; }
-  } else if (!isTiebreak && remSec > 10.0) {
-    stopEmCharge(); lastSpokenSec = -1;
-    if (nowMs >= nextHornTime) { playWarHorn40s(); nextHornTime = nowMs + 3000; }
-    if (nowMs >= nextTickTime) { playStartClockTick(false); nextTickTime = nowMs + 500; }
+  // دقات الوقت: شغالة دائماً من البداية إلى الصفر حتى مع التعادل
+  if (nowMs >= nextTickTime) {
+    playStartClockTick(tickParity % 2 === 0);
+    nextTickTime = nowMs + 500;
+  }
+
+  // الإنذار: يشتغل في آخر 40 ثانية إلى الصفر، وطوال مدة التعادل إلى الصفر
+  if (isTiebreak || remSec <= 40.0) {
+    if (nowMs >= nextHornTime) {
+      playWarHorn40s();
+      nextHornTime = nowMs + 3300;
+    }
   } else {
-    nextHornTime = 0; nextTickTime = 0;
-    if (ceilSec >= 1 && ceilSec <= 10 && ceilSec !== lastSpokenSec) { lastSpokenSec = ceilSec; speakCountdownNumber(ceilSec); }
-    if (remSec <= 4.0) { startEmCharge(); updateEmCharge(remMs); } else { stopEmCharge(); }
+    nextHornTime = 0;
+  }
+
+  // العد التنازلي الصوتي آخر 10 ثوانٍ + شحن آخر 4 ثوانٍ
+  if (remSec <= 10.0) {
+    if (ceilSec >= 1 && ceilSec <= 10 && ceilSec !== lastSpokenSec) {
+      lastSpokenSec = ceilSec;
+      speakCountdownNumber(ceilSec);
+    }
+    if (remSec <= 4.0) {
+      startEmCharge();
+      updateEmCharge(remMs);
+    } else {
+      stopEmCharge();
+    }
+  } else {
+    stopEmCharge();
+    lastSpokenSec = -1;
   }
 }
 
 function playTieHornSound() { stopAllTensionAudio(); playWarHorn40s(); }
 
-// 5. صوت الصاعقة الكهربائية والرعد الحقيقي عند الصفر
+// 5. صوت صعقة البرق والرعد الحقيقي (كهرباء + فرقعة + دوي رعد عميق)
 function playLightningSound() {
   try {
     unlockAudio(); if (!audioCtx) return;
     if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     const now = audioCtx.currentTime;
 
-    const rDur = 1.15;
+    // أ) فرقعة كهربائية حادة (Crack)
+    const crackDur = 0.28;
+    const cBuf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * crackDur), audioCtx.sampleRate);
+    const cData = cBuf.getChannelData(0);
+    for (let i = 0; i < cData.length; i++) {
+      const env = Math.pow(1 - i / cData.length, 3.0);
+      cData[i] = (Math.random() * 2 - 1) * env * (i % 90 < 25 ? 1.0 : 0.35);
+    }
+    const crack = audioCtx.createBufferSource(); crack.buffer = cBuf;
+    const cFilter = audioCtx.createBiquadFilter(); cFilter.type = 'bandpass'; cFilter.frequency.setValueAtTime(3200, now); cFilter.Q.setValueAtTime(1.1, now);
+    const cGain = audioCtx.createGain(); cGain.gain.setValueAtTime(0.85, now);
+    crack.connect(cFilter); cFilter.connect(cGain); cGain.connect(audioCtx.destination);
+    crack.start(now);
+
+    // ب) شرارة كهربائية مترددة (Electric Arc Zap)
+    const zap = audioCtx.createOscillator(), zGain = audioCtx.createGain();
+    zap.type = 'sawtooth';
+    zap.frequency.setValueAtTime(1450, now);
+    zap.frequency.exponentialRampToValueAtTime(180, now + 0.14);
+    zap.frequency.setValueAtTime(980, now + 0.15);
+    zap.frequency.exponentialRampToValueAtTime(90, now + 0.34);
+    const zFilter = audioCtx.createBiquadFilter(); zFilter.type = 'highpass'; zFilter.frequency.setValueAtTime(420, now);
+    zGain.gain.setValueAtTime(0.32, now); zGain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+    zap.connect(zFilter); zFilter.connect(zGain); zGain.connect(audioCtx.destination);
+    zap.start(now); zap.stop(now + 0.38);
+
+    // ج) دوي رعد عميق ومتدرج (Rolling Thunder)
+    const rDur = 1.65;
     const rBuf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * rDur), audioCtx.sampleRate);
     const rData = rBuf.getChannelData(0);
-    for (let i = 0; i < rData.length; i++) rData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.34));
+    let lastOut = 0;
+    for (let i = 0; i < rData.length; i++) {
+      const white = Math.random() * 2 - 1;
+      lastOut = (lastOut + (0.04 * white)) / 1.04;
+      const t = i / audioCtx.sampleRate;
+      const swell = Math.min(1, t / 0.08) * Math.exp(-t / 0.62);
+      const flutter = 0.75 + 0.25 * Math.sin(t * 22);
+      rData[i] = lastOut * 5.2 * swell * flutter;
+    }
     const rumble = audioCtx.createBufferSource(); rumble.buffer = rBuf;
-    const rFilter = audioCtx.createBiquadFilter(); rFilter.type = 'lowpass'; rFilter.frequency.setValueAtTime(1100, now);
-    const rGain = audioCtx.createGain(); rGain.gain.setValueAtTime(0.75, now); rGain.gain.exponentialRampToValueAtTime(0.001, now + rDur);
-    rumble.connect(rFilter); rFilter.connect(rGain); rGain.connect(audioCtx.destination); rumble.start(now);
-
-    const zap = audioCtx.createOscillator(), zGain = audioCtx.createGain();
-    zap.type = 'sawtooth'; zap.frequency.setValueAtTime(920, now); zap.frequency.exponentialRampToValueAtTime(65, now + 0.22);
-    zGain.gain.setValueAtTime(0.45, now); zGain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-    zap.connect(zGain); zGain.connect(audioCtx.destination); zap.start(now); zap.stop(now + 0.27);
-
-    const boom = audioCtx.createOscillator(), bGain = audioCtx.createGain();
-    boom.type = 'sine'; boom.frequency.setValueAtTime(140, now); boom.frequency.exponentialRampToValueAtTime(30, now + 0.58);
-    bGain.gain.setValueAtTime(0.8, now); bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.62);
-    boom.connect(bGain); bGain.connect(audioCtx.destination); boom.start(now); boom.stop(now + 0.64);
+    const rFilter = audioCtx.createBiquadFilter(); rFilter.type = 'lowpass'; rFilter.frequency.setValueAtTime(340, now); rFilter.frequency.exponentialRampToValueAtTime(95, now + rDur);
+    const rGain = audioCtx.createGain(); rGain.gain.setValueAtTime(0.95, now); rGain.gain.exponentialRampToValueAtTime(0.001, now + rDur);
+    rumble.connect(rFilter); rFilter.connect(rGain); rGain.connect(audioCtx.destination);
+    rumble.start(now + 0.03);
   } catch (e) {}
 }
 
