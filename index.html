@@ -545,7 +545,7 @@
       <li><b>💰 الخزنة العظمى:</b> يتوزع مبلغ الصندوق (50k/100k/150k) سراً بأرقام فريدة؛ من يُصعق ينخصم مبلغه. آخر لاعبين يختاران <b>تقاسم</b> أو <b>غدر</b>.</li>
       <li><b>🗡️ القاتل الخفي:</b> لاعب واحد يكون <b>القاتل الخفي</b>. إذا لم يأتِ عليه أي صوت في الدورة <b>يُحسب صوته هو فقط</b> ويُصعق هدفه! إذا أُقصي القاتل تنتهي اللعبة بفوز الباقين، وإذا بقي آخر لاعبين يفوز القاتل دايركت.</li>
       <li><b>🎬 فيلم سيركل الأساسي:</b> في الدائرة تظهر <b>أسامي اللاعبين فقط</b>. اضغط على أي لاعب لتظهر لك <b>صفة الشخصية ومعلومة خيالية عنها وكم نقاطها</b>، ثم صوّت ضده إذا أردت.</li>
-      <li><b>الصوتيات والبرق:</b> ساعة حقيقية تيك توك ← عند 40 ثانية يبدأ إنذار سينمائي عميق وواضح (بنااان... بنااان...) بسرعة ثابتة مثل المقطع ← دقات قلب آخر 10 ثوانٍ ← تموج مغناطيسي آخر 4 ثوانٍ ← رعد وبرق يصعق نفس اللاعب المقصود بالضبط!</li>
+      <li><b>الصوتيات والبرق:</b> ساعة حقيقية تيك توك ← عند 40 ثانية يبدأ <b>دق طبول حرب تاريخية هادئ وله صدى</b> كأنه إعلان للحرب ← دقات قلب آخر 10 ثوانٍ ← تموج مغناطيسي آخر 4 ثوانٍ ← رعد وبرق يصعق نفس اللاعب المقصود بالضبط!</li>
     </ol>
     <button class="btn btn-red" style="margin-bottom:0;" onclick="closeRules()">فهمت القواعد</button>
   </div>
@@ -661,12 +661,12 @@ let activeShockTargetIds = [];
 let delayModalUntil = 0;
 let inspectingPlayerId = '';
 
-// ==================== محرك الصوتيات السينمائي (بنااان... بنااان... مطابق للمقطع) ====================
+// ==================== محرك الصوتيات التاريخي (طبول حرب هادئة بصدى عميق) ====================
 let audioCtx = null;
 let chargeNodes = null, chargeRunning = false;
 let nextTickTime = 0;
 let tickParity = 0;
-let nextBananTime = 0;
+let nextDrumTime = 0;
 let nextHeartTime = 0;
 let lastProcessedEventId = '';
 let lastStatusSeen = '';
@@ -705,62 +705,76 @@ function playClockTick(intensity = 0.5) {
   } catch (e) {}
 }
 
-// 2. إنذار "بنااان..." سينمائي واضح وعميق مطابق لإيقاع المقطع (بدون سرعة ولا تلاصق)
-function playBananPulse(intensity = 1.0) {
+// 2. دق طبول حرب تاريخية هادئ وعميق مع صدى واسع (إعلان للحرب)
+function playWarDrumPulse(intensity = 1.0) {
   try {
     unlockAudio();
     if (!audioCtx) return;
     const now = audioCtx.currentTime;
 
-    // فلتر دافئ وسينمائي ينعم الصوت ويشيل أي حدة مزعجة
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(750, now);
-    filter.frequency.exponentialRampToValueAtTime(220, now + 0.72);
-    filter.Q.setValueAtTime(1.5, now);
+    // جسم الطبل الكبير (ضربة هادئة وعميقة)
+    const drumOsc = audioCtx.createOscillator();
+    drumOsc.type = 'sine';
+    drumOsc.frequency.setValueAtTime(115, now);
+    drumOsc.frequency.exponentialRampToValueAtTime(42, now + 0.38);
 
-    const masterGain = audioCtx.createGain();
-    masterGain.gain.setValueAtTime(0.001, now);
-    // "بـ" (هجوم ناعم وواضح)
-    masterGain.gain.linearRampToValueAtTime(0.55 * intensity, now + 0.05);
-    // "ناااان" (امتداد سينمائي هادئ ثم تلاشي نظيف قبل النبضة اللي بعدها)
-    masterGain.gain.setValueAtTime(0.46 * intensity, now + 0.22);
-    masterGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.78);
+    const drumGain = audioCtx.createGain();
+    drumGain.gain.setValueAtTime(0.001, now);
+    drumGain.gain.linearRampToValueAtTime(0.68 * intensity, now + 0.018);
+    drumGain.gain.exponentialRampToValueAtTime(0.001, now + 0.68);
 
-    // طبقة الباص العميق (إحساس الإنذار السينمائي)
-    const subOsc = audioCtx.createOscillator();
-    subOsc.type = 'sine';
-    subOsc.frequency.setValueAtTime(125, now);
-    subOsc.frequency.exponentialRampToValueAtTime(92, now + 0.16);
-    subOsc.frequency.exponentialRampToValueAtTime(84, now + 0.72);
+    // ملمس جلد الطبل (ارتطام خفيف وهادئ)
+    const noiseDur = 0.14;
+    const noiseBuf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * noiseDur), audioCtx.sampleRate);
+    const data = noiseBuf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.045));
+    }
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = noiseBuf;
 
-    // طبقة النغمة المتوسطة (تعطي وضوح حرف النون "بنااان")
-    const midOsc = audioCtx.createOscillator();
-    midOsc.type = 'triangle';
-    midOsc.frequency.setValueAtTime(250, now);
-    midOsc.frequency.exponentialRampToValueAtTime(184, now + 0.16);
-    midOsc.frequency.exponentialRampToValueAtTime(168, now + 0.72);
+    const noiseFilter = audioCtx.createBiquadFilter();
+    noiseFilter.type = 'lowpass';
+    noiseFilter.frequency.setValueAtTime(260, now);
 
-    // صدى سينمائي خفيف جداً يعطي فخامة وعمق
-    const delay = audioCtx.createDelay();
-    delay.delayTime.setValueAtTime(0.24, now);
-    const delayGain = audioCtx.createGain();
-    delayGain.gain.setValueAtTime(0.18, now);
+    const noiseGain = audioCtx.createGain();
+    noiseGain.gain.setValueAtTime(0.28 * intensity, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + noiseDur);
 
-    subOsc.connect(filter);
-    midOsc.connect(filter);
-    filter.connect(masterGain);
+    // صدى سينمائي مزدوج يعطي إحساس ساحة حرب أو قلعة تاريخية
+    const echo1 = audioCtx.createDelay();
+    echo1.delayTime.setValueAtTime(0.32, now);
+    const echo1Gain = audioCtx.createGain();
+    echo1Gain.gain.setValueAtTime(0.28 * intensity, now);
 
-    // المسار المباشر + مسار الصدى
-    masterGain.connect(audioCtx.destination);
-    masterGain.connect(delay);
-    delay.connect(delayGain);
-    delayGain.connect(audioCtx.destination);
+    const echo2 = audioCtx.createDelay();
+    echo2.delayTime.setValueAtTime(0.64, now);
+    const echo2Gain = audioCtx.createGain();
+    echo2Gain.gain.setValueAtTime(0.14 * intensity, now);
 
-    subOsc.start(now);
-    midOsc.start(now);
-    subOsc.stop(now + 0.85);
-    midOsc.stop(now + 0.85);
+    // توصيل مسار الصوت
+    drumOsc.connect(drumGain);
+    noise.connect(noiseFilter);
+    noiseFilter.connect(noiseGain);
+
+    // المسار المباشر
+    drumGain.connect(audioCtx.destination);
+    noiseGain.connect(audioCtx.destination);
+
+    // مسار الصدى
+    drumGain.connect(echo1);
+    noiseGain.connect(echo1);
+    echo1.connect(echo1Gain);
+    echo1Gain.connect(audioCtx.destination);
+
+    drumGain.connect(echo2);
+    echo2.connect(echo2Gain);
+    echo2Gain.connect(audioCtx.destination);
+
+    drumOsc.start(now);
+    noise.start(now);
+    drumOsc.stop(now + 0.72);
+    noise.stop(now + noiseDur + 0.02);
   } catch (e) {}
 }
 
@@ -843,12 +857,12 @@ function stopEmCharge() {
 
 function stopAllTensionAudio() {
   stopEmCharge();
-  nextTickTime = 0; nextBananTime = 0; nextHeartTime = 0;
+  nextTickTime = 0; nextDrumTime = 0; nextHeartTime = 0;
 }
 
 // التسلسل الصوتي الدقيق:
 // - فوق 40 ثانية: صوت الساعة (تيك - توك)
-// - من 40 ثانية لين الصفر (00:00): إنذار "بنااان..." سينمائي بطيء وواضح (1120ms بين كل نبضة والثانية مثل المقطع بالضبط)
+// - من 40 ثانية لين الصفر (00:00): دق طبول حرب تاريخية هادئ بصدى كل 1.15 ثانية
 // - آخر 10 ثوانٍ: تنضاف دقات القلب + تيك توك سريع
 // - آخر 4 ثوانٍ: ينضاف التموج المغناطيسي المتصاعد
 function updateTensionAudio(remMs, isTiebreak) {
@@ -857,7 +871,7 @@ function updateTensionAudio(remMs, isTiebreak) {
 
   if (!isTiebreak && remSec > 40.0) {
     stopEmCharge();
-    nextHeartTime = 0; nextBananTime = 0;
+    nextHeartTime = 0; nextDrumTime = 0;
     const pEarly = Math.min(1, Math.max(0, (120 - remSec) / 80));
     const tickMs = Math.max(480, 950 - pEarly * 450);
     if (nowMs >= nextTickTime) {
@@ -865,10 +879,10 @@ function updateTensionAudio(remMs, isTiebreak) {
       nextTickTime = nowMs + tickMs;
     }
   } else {
-    // إنذار "بنااان..." كل 1.12 ثانية (مطابق للمقطع تماماً بدون أي تلاصق أو سرعة)
-    if (nowMs >= nextBananTime) {
-      playBananPulse(1.0);
-      nextBananTime = nowMs + 1120;
+    // دق طبول حرب هادئ بصدى متكرر كل 1150ms (من وقت الـ 40 ثانية)
+    if (nowMs >= nextDrumTime) {
+      playWarDrumPulse(1.0);
+      nextDrumTime = nowMs + 1150;
     }
 
     if (remSec <= 10.0 || isTiebreak) {
