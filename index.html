@@ -545,7 +545,7 @@
       <li><b>💰 الخزنة العظمى:</b> يتوزع مبلغ الصندوق (50k/100k/150k) سراً بأرقام فريدة؛ من يُصعق ينخصم مبلغه. آخر لاعبين يختاران <b>تقاسم</b> أو <b>غدر</b>.</li>
       <li><b>🗡️ القاتل الخفي:</b> لاعب واحد يكون <b>القاتل الخفي</b>. إذا لم يأتِ عليه أي صوت في الدورة <b>يُحسب صوته هو فقط</b> ويُصعق هدفه! إذا أُقصي القاتل تنتهي اللعبة بفوز الباقين، وإذا بقي آخر لاعبين يفوز القاتل دايركت.</li>
       <li><b>🎬 فيلم سيركل الأساسي:</b> في الدائرة تظهر <b>أسامي اللاعبين فقط</b>. اضغط على أي لاعب لتظهر لك <b>صفة الشخصية ومعلومة خيالية عنها وكم نقاطها</b>، ثم صوّت ضده إذا أردت.</li>
-      <li><b>الصوتيات السينمائية:</b> دقات ساعة ناعمة تتسارع تدريجياً + موسيقى توتر عميقة وهادية عند الثانية 40 + دقات قلب واضحة ومتسارعة آخر 10 ثوانٍ + تموج مغناطيسي ناعم آخر 4 ثوانٍ + برق يضرب مكان اللاعب بالضبط واحد وراء الثاني!</li>
+      <li><b>الصوتيات والبرق:</b> موسيقى توتر عميقة وطاغية عند الثانية 40 + دقات ساعة ودقات قلب واضحة تظهر فقط آخر 10 ثوانٍ + تموج مغناطيسي متصاعد آخر 4 ثوانٍ + برق متفرّع حقيقي يتوقف عند حافة اللاعب بالضبط!</li>
     </ol>
     <button class="btn btn-red" style="margin-bottom:0;" onclick="closeRules()">فهمت القواعد</button>
   </div>
@@ -661,7 +661,7 @@ let activeShockTargetIds = [];
 let delayModalUntil = 0;
 let inspectingPlayerId = '';
 
-// ==================== محرك الصوتيات السينمائية الموزونة (بدون أي زعيق) ====================
+// ==================== محرك الصوتيات السينمائية الموزونة ====================
 let audioCtx = null;
 let masterGain = null;
 let ambientNodes = null, ambientRunning = false;
@@ -679,7 +679,6 @@ function unlockAudio() {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (AC) {
         audioCtx = new AC();
-        // ضاغط ومستوى صوت رئيسي مريح للأذن
         const comp = audioCtx.createDynamicsCompressor();
         comp.threshold.setValueAtTime(-16, audioCtx.currentTime);
         comp.ratio.setValueAtTime(6, audioCtx.currentTime);
@@ -693,7 +692,7 @@ function unlockAudio() {
   } catch (e) {}
 }
 
-// 1) دقة ساعة ناعمة ومكتومة (بدون صفير) تتسارع كل ما مشى الوقت
+// دقة ساعة ناعمة (تشتغل فقط في آخر 10 ثوانٍ)
 function playClockTick(progress) {
   try {
     if (!audioCtx || !masterGain) return;
@@ -706,7 +705,7 @@ function playClockTick(progress) {
     osc.frequency.exponentialRampToValueAtTime(160, now + 0.025);
     filter.type = 'lowpass';
     filter.frequency.setValueAtTime(900, now);
-    const vol = 0.045 + progress * 0.045;
+    const vol = 0.06 + progress * 0.06;
     gain.gain.setValueAtTime(0.001, now);
     gain.gain.linearRampToValueAtTime(vol, now + 0.004);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
@@ -715,7 +714,7 @@ function playClockTick(progress) {
   } catch (e) {}
 }
 
-// 2) دقات قلب قوية وواضحة على سماعات الجوال (من الثانية 10 إلى الصفر)
+// دقات قلب قوية وواضحة على سماعات الجوال (آخر 10 ثوانٍ)
 function playHeartbeat(intensity) {
   try {
     if (!audioCtx || !masterGain) return;
@@ -733,21 +732,19 @@ function playHeartbeat(intensity) {
       osc.start(now + offset); osc.stop(now + offset + 0.24);
     };
     const v = 0.55 + intensity * 0.35;
-    // Lub
     thump(0, 118, 42, v);
-    // Dub
     thump(0.17, 96, 36, v * 0.82);
   } catch (e) {}
 }
 
-// 3) خلفية التوتر الهادئة والعميقة (نفس أجواء البداية في المقطع video_1.mp4)
+// خلفية التوتر الهادئة قبل الثانية 40
 function startAmbientBed() {
   try {
     unlockAudio(); if (!audioCtx || !masterGain || ambientRunning) return;
     const now = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(55, now); // A1 عميق ودافئ
+    osc.frequency.setValueAtTime(55, now);
     const filter = audioCtx.createBiquadFilter();
     filter.type = 'lowpass';
     filter.frequency.setValueAtTime(140, now);
@@ -773,42 +770,40 @@ function stopAmbientBed() {
   ambientRunning = false;
 }
 
-// 4) موسيقى التوتر السينمائية العميقة في الثانية الـ 40 (موزونة وهادية بدون أي زعيق)
+// موسيقى الثانية 40 بطابع طاغي وعميق على نفس اللحن
 function startCinematic40Music() {
   try {
     unlockAudio(); if (!audioCtx || !masterGain || cinematic40Running) return;
     const now = audioCtx.currentTime;
 
-    // Bass دافئ ينبض ببطء وعمق
     const subOsc = audioCtx.createOscillator();
-    subOsc.type = 'triangle';
-    subOsc.frequency.setValueAtTime(55, now);
+    subOsc.type = 'sawtooth';
+    subOsc.frequency.setValueAtTime(55, now); // A1
 
-    // وتر منخفض جداً لإحساس الخطر السينمائي (بدون أي ترددات حادة تزعق)
-    const padOsc = audioCtx.createOscillator();
-    padOsc.type = 'sine';
-    padOsc.frequency.setValueAtTime(110, now);
+    const sub2 = audioCtx.createOscillator();
+    sub2.type = 'triangle';
+    sub2.frequency.setValueAtTime(110, now); // A2
 
     const filter = audioCtx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(190, now);
-    filter.Q.setValueAtTime(0.9, now);
+    filter.frequency.setValueAtTime(220, now);
+    filter.Q.setValueAtTime(1.4, now);
 
     const lfo = audioCtx.createOscillator();
     lfo.type = 'sine';
-    lfo.frequency.setValueAtTime(1.15, now);
+    lfo.frequency.setValueAtTime(1.35, now);
     const lfoGain = audioCtx.createGain();
-    lfoGain.gain.setValueAtTime(0.07, now);
+    lfoGain.gain.setValueAtTime(0.09, now);
 
     const g = audioCtx.createGain();
     g.gain.setValueAtTime(0.001, now);
-    g.gain.linearRampToValueAtTime(0.16, now + 1.2); // دخول ناعم
+    g.gain.linearRampToValueAtTime(0.28, now + 0.9);
 
     lfo.connect(lfoGain); lfoGain.connect(g.gain);
-    subOsc.connect(filter); padOsc.connect(filter); filter.connect(g); g.connect(masterGain);
+    subOsc.connect(filter); sub2.connect(filter); filter.connect(g); g.connect(masterGain);
 
-    subOsc.start(now); padOsc.start(now); lfo.start(now);
-    cinematic40Nodes = { subOsc, padOsc, lfo, gain: g, filter };
+    subOsc.start(now); sub2.start(now); lfo.start(now);
+    cinematic40Nodes = { subOsc, padOsc: sub2, lfo, gain: g, filter };
     cinematic40Running = true;
   } catch (e) {}
 }
@@ -820,33 +815,66 @@ function stopCinematic40Music() {
   cinematic40Running = false;
 }
 
-// 5) صوت التموج المغناطيسي الناعم والمتصاعد (آخر 4 ثوانٍ)
+// صوت التموج المغناطيسي المتصاعد في آخر 4 ثوانٍ
 function startEmCharge() {
   try {
     unlockAudio(); if (!audioCtx || !masterGain || chargeRunning) return;
     const now = audioCtx.currentTime;
-    const oscA = audioCtx.createOscillator(); oscA.type = 'sine'; oscA.frequency.setValueAtTime(75, now);
-    const oscB = audioCtx.createOscillator(); oscB.type = 'triangle'; oscB.frequency.setValueAtTime(150, now);
-    const filter = audioCtx.createBiquadFilter(); filter.type = 'lowpass'; filter.Q.setValueAtTime(2.0, now); filter.frequency.setValueAtTime(240, now);
-    const gain = audioCtx.createGain(); gain.gain.setValueAtTime(0.04, now);
-    oscA.connect(filter); oscB.connect(filter); filter.connect(gain); gain.connect(masterGain);
-    oscA.start(now); oscB.start(now);
-    chargeNodes = { oscA, oscB, filter, gain }; chargeRunning = true;
+
+    const oscMain = audioCtx.createOscillator();
+    oscMain.type = 'sawtooth';
+    oscMain.frequency.setValueAtTime(90, now);
+
+    const oscHarm = audioCtx.createOscillator();
+    oscHarm.type = 'square';
+    oscHarm.frequency.setValueAtTime(182, now);
+
+    const mod = audioCtx.createOscillator();
+    mod.type = 'sine';
+    mod.frequency.setValueAtTime(14, now);
+    const modGain = audioCtx.createGain();
+    modGain.gain.setValueAtTime(18, now);
+    mod.connect(modGain);
+    modGain.connect(oscMain.frequency);
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.Q.setValueAtTime(3.2, now);
+    filter.frequency.setValueAtTime(280, now);
+
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.03, now);
+
+    oscMain.connect(filter); oscHarm.connect(filter);
+    filter.connect(gain); gain.connect(masterGain);
+
+    oscMain.start(now); oscHarm.start(now); mod.start(now);
+    chargeNodes = { oscA: oscMain, oscB: oscHarm, mod, filter, gain };
+    chargeRunning = true;
   } catch (e) {}
 }
+
 function updateEmCharge(remMs) {
   if (!chargeRunning || !audioCtx || !chargeNodes) return;
   const now = audioCtx.currentTime;
-  if (remMs <= 140) { chargeNodes.gain.gain.setTargetAtTime(0.0001, now, 0.015); return; }
-  const p = Math.min(1, Math.max(0, 1 - (remMs / 4000))), c = p * p;
-  chargeNodes.oscA.frequency.setTargetAtTime(75 + c * 320, now, 0.04);
-  chargeNodes.oscB.frequency.setTargetAtTime(150 + c * 640, now, 0.04);
-  chargeNodes.filter.frequency.setTargetAtTime(240 + c * 950, now, 0.04);
-  chargeNodes.gain.gain.setTargetAtTime(0.04 + c * 0.14, now, 0.04);
+  if (remMs <= 120) {
+    chargeNodes.gain.gain.setTargetAtTime(0.0001, now, 0.015);
+    return;
+  }
+  const p = Math.min(1, Math.max(0, 1 - (remMs / 4000)));
+  const c = p * p;
+  chargeNodes.oscA.frequency.setTargetAtTime(90 + c * 420, now, 0.035);
+  chargeNodes.oscB.frequency.setTargetAtTime(182 + c * 840, now, 0.035);
+  chargeNodes.mod.frequency.setTargetAtTime(14 + c * 32, now, 0.035);
+  chargeNodes.filter.frequency.setTargetAtTime(280 + c * 1650, now, 0.035);
+  chargeNodes.gain.gain.setTargetAtTime(0.05 + c * 0.16, now, 0.035);
 }
+
 function stopEmCharge() {
   if (chargeNodes) {
-    [chargeNodes.oscA, chargeNodes.oscB].forEach(o => { try { o.stop(); o.disconnect(); } catch (e) {} });
+    [chargeNodes.oscA, chargeNodes.oscB, chargeNodes.mod].forEach(o => {
+      try { if (o) { o.stop(); o.disconnect(); } } catch (e) {}
+    });
     chargeNodes = null;
   }
   chargeRunning = false;
@@ -861,40 +889,41 @@ function updateTensionAudio(remMs, isTiebreak) {
   const nowMs = Date.now(), remSec = remMs / 1000;
   if (remMs <= 0) { stopAllTensionAudio(); return; }
 
-  // دقات الساعة ناعمة وتزيد سرعتها تدريجياً من بداية اللعبة للصفر
-  const totalSec = isTiebreak ? 20 : 120;
-  const progress = Math.min(1, Math.max(0, 1 - (remSec / totalSec)));
-  const tickIntervalMs = remSec <= 10 ? 280 : Math.max(320, 1000 - progress * 650);
-  if (nowMs >= nextTickTime) {
-    playClockTick(progress);
-    nextTickTime = nowMs + tickIntervalMs;
-  }
-
-  // دقات القلب قوية وواضحة من الثانية 10 إلى الصفر (وتنخفض الموسيقى عشان تبرز)
+  // يختفي صوت الوقت تماماً فوق 10 ثوانٍ، ويظهر فقط في آخر 10 ثوانٍ مع دقات القلب
   if (remSec <= 10.0) {
-    const heartProgress = Math.min(1, Math.max(0, 1 - (remSec / 10.0)));
-    const heartIntervalMs = Math.max(380, 920 - heartProgress * 520);
+    const p10 = Math.min(1, Math.max(0, 1 - (remSec / 10.0)));
+    const tickIntervalMs = Math.max(250, 720 - p10 * 440);
+    if (nowMs >= nextTickTime) {
+      playClockTick(p10);
+      nextTickTime = nowMs + tickIntervalMs;
+    }
+
+    const heartIntervalMs = Math.max(360, 880 - p10 * 500);
     if (nowMs >= nextHeartTime) {
-      playHeartbeat(heartProgress);
+      playHeartbeat(p10);
       nextHeartTime = nowMs + heartIntervalMs;
     }
-    if (cinematic40Nodes && audioCtx) {
-      cinematic40Nodes.gain.gain.setTargetAtTime(0.05, audioCtx.currentTime, 0.25);
-    }
-  } else nextHeartTime = 0;
+  } else {
+    nextTickTime = 0;
+    nextHeartTime = 0;
+  }
 
-  // التموج المغناطيسي الناعم آخر 4 ثوانٍ
+  // التموج المغناطيسي في آخر 4 ثوانٍ
   if (remSec <= 4.0) {
     startEmCharge();
     updateEmCharge(remMs);
-    return;
+  } else {
+    stopEmCharge();
   }
-  stopEmCharge();
 
-  // موسيقى التوتر العميقة عند الثانية 40
+  // موسيقى الثانية 40: طاغية وواضحة على نفس اللحن العميق
   if (isTiebreak || remSec <= 40.0) {
     stopAmbientBed();
     startCinematic40Music();
+    if (cinematic40Nodes && audioCtx) {
+      const targetVol = remSec <= 4.0 ? 0.19 : 0.28;
+      cinematic40Nodes.gain.gain.setTargetAtTime(targetVol, audioCtx.currentTime, 0.25);
+    }
   } else {
     stopCinematic40Music();
     startAmbientBed();
@@ -916,7 +945,7 @@ function playTieHornSound() {
   } catch (e) {}
 }
 
-// صوت الصعق الكهربائي السينمائي (موزون وغير مزعج)
+// صوت الصعق الكهربائي السينمائي
 function playLightningSound() {
   try {
     unlockAudio(); if (!audioCtx || !masterGain) return;
@@ -937,8 +966,10 @@ function playLightningSound() {
   } catch (e) {}
 }
 
-function generateSingleBoltPath(x1, y1, x2, y2) {
-  let pts = [{ x: x1, y: y1 }, { x: x2, y: y2 }], disp = 24;
+// برق حقيقي متفرّع يتوقف عند حافة دائرة اللاعب بالضبط (بدون اختراق)
+function generateBoltPath(x1, y1, x2, y2, displacement = 22) {
+  let pts = [{ x: x1, y: y1 }, { x: x2, y: y2 }];
+  let disp = displacement;
   for (let i = 0; i < 4; i++) {
     const next = [pts[0]];
     for (let j = 0; j < pts.length - 1; j++) {
@@ -947,19 +978,28 @@ function generateSingleBoltPath(x1, y1, x2, y2) {
       const off = (Math.random() - 0.5) * disp;
       next.push({ x: (a.x + b.x) / 2 + (-dy / len) * off, y: (a.y + b.y) / 2 + (dx / len) * off }, b);
     }
-    pts = next; disp *= 0.5;
+    pts = next;
+    disp *= 0.52;
   }
   return pts;
 }
 
-// برق دقيق 100%: يضرب من منتصف الدائرة الحمراء مباشرة إلى مركز كورة اللاعب (.player-disc)
+function drawBranch(ctx, pts, width, color) {
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.stroke();
+}
+
 function triggerSingleBoltEffect(targetId) {
   return new Promise(resolve => {
     playLightningSound();
     activeShockTargetIds = [targetId];
     const flash = document.getElementById('flashOverlay');
-    flash.style.opacity = '0.68';
-    setTimeout(() => { flash.style.opacity = '0'; }, 130);
+    flash.style.opacity = '0.62';
+    setTimeout(() => { flash.style.opacity = '0'; }, 120);
 
     const tn = document.getElementById('node_' + targetId);
     const disc = tn ? tn.querySelector('.player-disc') : null;
@@ -967,7 +1007,6 @@ function triggerSingleBoltEffect(targetId) {
 
     const canvas = document.getElementById('lightningCanvas');
     const cRect = canvas.getBoundingClientRect();
-    // مزامنة دقة الكانفاس مع حجمه الحقيقي على الشاشة لمنع أي إزاحة
     if (canvas.width !== Math.round(cRect.width) || canvas.height !== Math.round(cRect.height)) {
       canvas.width = Math.round(cRect.width) || 350;
       canvas.height = Math.round(cRect.height) || 350;
@@ -976,8 +1015,9 @@ function triggerSingleBoltEffect(targetId) {
 
     const centerRing = document.getElementById('centerCircleRing');
     const cr = centerRing ? centerRing.getBoundingClientRect() : null;
-    const startX = cr ? (cr.left + cr.width / 2 - cRect.left) : canvas.width / 2;
-    const startY = cr ? (cr.top + cr.height / 2 - cRect.top) : canvas.height / 2;
+    const cx = cr ? (cr.left + cr.width / 2 - cRect.left) : canvas.width / 2;
+    const cy = cr ? (cr.top + cr.height / 2 - cRect.top) : canvas.height / 2;
+    const centerRadius = cr ? cr.width / 2 : 61;
 
     let frames = 0;
     const bi = setInterval(() => {
@@ -991,17 +1031,60 @@ function triggerSingleBoltEffect(targetId) {
       }
       if (disc) {
         const dr = disc.getBoundingClientRect();
-        const endX = dr.left + dr.width / 2 - cRect.left;
-        const endY = dr.top + dr.height / 2 - cRect.top;
-        const pts = generateSingleBoltPath(startX, startY, endX, endY);
-        const trace = () => {
-          ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
-          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
-          ctx.stroke();
-        };
-        ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-        ctx.strokeStyle = 'rgba(255,23,68,0.85)'; ctx.shadowColor = '#ff1744'; ctx.shadowBlur = 20; ctx.lineWidth = 7; trace();
-        ctx.strokeStyle = '#ffffff'; ctx.shadowColor = '#ffffff'; ctx.shadowBlur = 6; ctx.lineWidth = 2.4; trace();
+        const tx = dr.left + dr.width / 2 - cRect.left;
+        const ty = dr.top + dr.height / 2 - cRect.top;
+        const targetRadius = (dr.width / 2) + 2;
+
+        const dx = tx - cx, dy = ty - cy;
+        const dist = Math.hypot(dx, dy) || 1;
+        const ux = dx / dist, uy = dy / dist;
+
+        const startX = cx + ux * centerRadius;
+        const startY = cy + uy * centerRadius;
+        const endX = tx - ux * targetRadius;
+        const endY = ty - uy * targetRadius;
+
+        const mainPts = generateBoltPath(startX, startY, endX, endY, 24);
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        ctx.shadowColor = '#ff1744';
+        ctx.shadowBlur = 18;
+        drawBranch(ctx, mainPts, 5.5, 'rgba(255, 23, 68, 0.85)');
+
+        ctx.shadowColor = '#ffffff';
+        ctx.shadowBlur = 6;
+        drawBranch(ctx, mainPts, 2.0, '#ffffff');
+
+        if (mainPts.length > 6) {
+          const b1Idx = Math.floor(mainPts.length * 0.35);
+          const b1Start = mainPts[b1Idx];
+          const b1End = {
+            x: b1Start.x + (-uy * (Math.random() > 0.5 ? 18 : -18)) + ux * 16,
+            y: b1Start.y + (ux * (Math.random() > 0.5 ? 18 : -18)) + uy * 16
+          };
+          drawBranch(ctx, generateBoltPath(b1Start.x, b1Start.y, b1End.x, b1End.y, 10), 1.4, 'rgba(255, 255, 255, 0.9)');
+
+          const b2Idx = Math.floor(mainPts.length * 0.65);
+          const b2Start = mainPts[b2Idx];
+          const b2End = {
+            x: b2Start.x + (uy * (Math.random() > 0.5 ? 14 : -14)) + ux * 12,
+            y: b2Start.y + (-ux * (Math.random() > 0.5 ? 14 : -14)) + uy * 12
+          };
+          drawBranch(ctx, generateBoltPath(b2Start.x, b2Start.y, b2End.x, b2End.y, 8), 1.2, 'rgba(255, 180, 200, 0.85)');
+        }
+
+        const impact = ctx.createRadialGradient(endX, endY, 1, endX, endY, 14);
+        impact.addColorStop(0, 'rgba(255,255,255,1)');
+        impact.addColorStop(0.5, 'rgba(255,23,68,0.8)');
+        impact.addColorStop(1, 'rgba(255,23,68,0)');
+        ctx.fillStyle = impact;
+        ctx.beginPath();
+        ctx.arc(endX, endY, 14, 0, Math.PI * 2);
+        ctx.fill();
+
         ctx.restore();
       }
       frames++;
@@ -1048,7 +1131,6 @@ function getBotAmbientLine(bot, target) {
     ];
     return lines[Math.floor(Math.random() * lines.length)];
   }
-  // movie
   const lines = [
     `بالمنطق، ${target.name} (${target.character}) لازم نفكر في وضعه قبل ما نصوّت.`,
     `نقاط الشخصيات تفرق كثير لو وصلنا للقرار النهائي!`,
