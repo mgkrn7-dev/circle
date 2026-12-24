@@ -668,14 +668,16 @@ let activeShockTargetIds = [];
 let delayModalUntil = 0;
 let inspectingPlayerId = '';
 
-// ==================== محرك الصوتيات المباشر ====================
+// ==================== محرك الصوتيات المطور (مطابق للمقاطع 1 و 2 و 3) ====================
 let audioCtx = null;
 let speechUnlocked = false;
 let cachedEnglishVoice = null;
 let chargeNodes = null, chargeRunning = false;
 let nextTickTime = 0;
 let tickParity = 0;
-let nextHornTime = 0;
+let nextPurgeHornTime = 0;
+let nextHeartbeatTime = 0;
+let nextSharpAlarmTime = 0;
 let lastSpokenSec = -1;
 let lastProcessedEventId = '';
 let lastStatusSeen = '';
@@ -726,8 +728,8 @@ function unlockAudio() {
   } catch (e) {}
 }
 
-// 1. دقات الوقت: تشتغل من البداية إلى الصفر حتى مع التعادل
-function playStartClockTick(withBass = false) {
+// 1. دقات الوقت: عادية بالبداية، وتتسارع مع الوقت، وتخف بالخلفية عند بدء الموسيقى
+function playStartClockTick(volumeLevel = 0.24) {
   try {
     if (!audioCtx) return;
     if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
@@ -738,37 +740,23 @@ function playStartClockTick(withBass = false) {
     const g = audioCtx.createGain();
     osc.type = 'triangle';
     osc.frequency.setValueAtTime(isTick ? 1950 : 1480, now);
-    g.gain.setValueAtTime(0.09, now);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
+    g.gain.setValueAtTime(volumeLevel, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
     osc.connect(g);
     g.connect(audioCtx.destination);
     osc.start(now);
-    osc.stop(now + 0.03);
-
-    if (withBass) {
-      const sub = audioCtx.createOscillator();
-      const subG = audioCtx.createGain();
-      sub.type = 'sine';
-      sub.frequency.setValueAtTime(95, now);
-      sub.frequency.exponentialRampToValueAtTime(42, now + 0.16);
-      subG.gain.setValueAtTime(0.28, now);
-      subG.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-      sub.connect(subG);
-      subG.connect(audioCtx.destination);
-      sub.start(now);
-      sub.stop(now + 0.24);
-    }
+    osc.stop(now + 0.038);
   } catch (e) {}
 }
 
-// 2. صوت الإنذار (مطابق لـ video_1.mp4): يشتغل من آخر 40 ثانية إلى الصفر، وحتى في التعادل
-function playWarHorn40s() {
+// 2. إنذار الأربعين ثانية (مطابق لفيلم التطهير / الفوضى و video_3.mp4) - يوقف عند الثانية 10
+function playPurgeSiren() {
   try {
     unlockAudio();
     if (!audioCtx) return;
     if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     const now = audioCtx.currentTime;
-    const dur = 2.65;
+    const dur = 2.8;
 
     const osc1 = audioCtx.createOscillator();
     const osc2 = audioCtx.createOscillator();
@@ -777,34 +765,34 @@ function playWarHorn40s() {
     osc2.type = 'sawtooth';
     oscSub.type = 'triangle';
 
-    // بداية صاعدة مثل بوق المقطع ثم ثبات قوي ثم نزول
-    osc1.frequency.setValueAtTime(84, now);
-    osc1.frequency.exponentialRampToValueAtTime(138, now + 0.65);
-    osc1.frequency.setValueAtTime(138, now + 1.55);
-    osc1.frequency.exponentialRampToValueAtTime(82, now + dur);
+    // صعود إنذار التطهير البطيء والمخيف ثم ثبات ثم نزول
+    osc1.frequency.setValueAtTime(78, now);
+    osc1.frequency.exponentialRampToValueAtTime(142, now + 0.85);
+    osc1.frequency.setValueAtTime(142, now + 1.85);
+    osc1.frequency.exponentialRampToValueAtTime(76, now + dur);
 
-    osc2.frequency.setValueAtTime(85.2, now);
-    osc2.frequency.exponentialRampToValueAtTime(139.8, now + 0.65);
-    osc2.frequency.setValueAtTime(139.8, now + 1.55);
-    osc2.frequency.exponentialRampToValueAtTime(83.2, now + dur);
+    osc2.frequency.setValueAtTime(79.4, now);
+    osc2.frequency.exponentialRampToValueAtTime(143.8, now + 0.85);
+    osc2.frequency.setValueAtTime(143.8, now + 1.85);
+    osc2.frequency.exponentialRampToValueAtTime(77.4, now + dur);
 
-    oscSub.frequency.setValueAtTime(42, now);
-    oscSub.frequency.exponentialRampToValueAtTime(69, now + 0.65);
-    oscSub.frequency.setValueAtTime(69, now + 1.55);
-    oscSub.frequency.exponentialRampToValueAtTime(41, now + dur);
+    oscSub.frequency.setValueAtTime(39, now);
+    oscSub.frequency.exponentialRampToValueAtTime(71, now + 0.85);
+    oscSub.frequency.setValueAtTime(71, now + 1.85);
+    oscSub.frequency.exponentialRampToValueAtTime(38, now + dur);
 
     const filter = audioCtx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(240, now);
-    filter.frequency.exponentialRampToValueAtTime(1020, now + 0.65);
-    filter.frequency.setValueAtTime(950, now + 1.55);
-    filter.frequency.exponentialRampToValueAtTime(190, now + dur);
-    filter.Q.setValueAtTime(2.0, now);
+    filter.frequency.setValueAtTime(220, now);
+    filter.frequency.exponentialRampToValueAtTime(1080, now + 0.85);
+    filter.frequency.setValueAtTime(980, now + 1.85);
+    filter.frequency.exponentialRampToValueAtTime(180, now + dur);
+    filter.Q.setValueAtTime(2.6, now);
 
     const gain = audioCtx.createGain();
     gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.55, now + 0.35);
-    gain.gain.setValueAtTime(0.5, now + 1.65);
+    gain.gain.linearRampToValueAtTime(0.58, now + 0.42);
+    gain.gain.setValueAtTime(0.52, now + 1.9);
     gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
     osc1.connect(filter);
@@ -818,22 +806,67 @@ function playWarHorn40s() {
   } catch (e) {}
 }
 
-// 3. العد التنازلي الصوتي (آخر 10 ثوانٍ): نطق Ten..One + نبضة ناعمة مضمونة
-function speakCountdownNumber(sec) {
+// 3. موسيقى آخر 10 ثوانٍ (أ): نبض القلب المتسارع المطابق لـ video_2.mp4
+function playHeartbeatFinal10s(intensity = 1.0) {
   try {
-    if (audioCtx) {
-      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-      const now = audioCtx.currentTime;
+    if (!audioCtx) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    const now = audioCtx.currentTime;
+
+    const hit = (offset, freq, vol) => {
       const o = audioCtx.createOscillator();
       const g = audioCtx.createGain();
       o.type = 'sine';
-      o.frequency.setValueAtTime(sec <= 3 ? 880 : 620, now);
-      g.gain.setValueAtTime(0.14, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      o.frequency.setValueAtTime(freq, now + offset);
+      o.frequency.exponentialRampToValueAtTime(34, now + offset + 0.14);
+      g.gain.setValueAtTime(vol * intensity, now + offset);
+      g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.18);
       o.connect(g); g.connect(audioCtx.destination);
-      o.start(now); o.stop(now + 0.1);
-    }
+      o.start(now + offset); o.stop(now + offset + 0.2);
+    };
 
+    // دقة مزدوجة: Lub-Dub
+    hit(0, 74, 0.75);
+    hit(0.16, 62, 0.55);
+  } catch (e) {}
+}
+
+// 4. موسيقى آخر 10 ثوانٍ (ب): رنين الإنذار الحاد المطابق لـ video_1.mp4
+function playSharpAlarmFinal10s() {
+  try {
+    if (!audioCtx) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    const now = audioCtx.currentTime;
+    const dur = 0.42;
+
+    const o1 = audioCtx.createOscillator();
+    const o2 = audioCtx.createOscillator();
+    o1.type = 'sawtooth';
+    o2.type = 'square';
+    o1.frequency.setValueAtTime(740, now);
+    o2.frequency.setValueAtTime(746, now);
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1150, now);
+    filter.Q.setValueAtTime(1.8, now);
+
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.26, now + 0.04);
+    g.gain.setValueAtTime(0.22, now + dur - 0.08);
+    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+    o1.connect(filter); o2.connect(filter);
+    filter.connect(g); g.connect(audioCtx.destination);
+    o1.start(now); o2.start(now);
+    o1.stop(now + dur + 0.02); o2.stop(now + dur + 0.02);
+  } catch (e) {}
+}
+
+// 5. العد التنازلي الصوتي (آخر 10 ثوانٍ)
+function speakCountdownNumber(sec) {
+  try {
     const word = COUNTDOWN_WORDS[sec];
     if (!word) return;
     if ('speechSynthesis' in window) {
@@ -850,14 +883,14 @@ function speakCountdownNumber(sec) {
   } catch (e) {}
 }
 
-// 4. صوت التموج المغناطيسي المتصاعد (آخر 4 ثوانٍ)
+// 6. صوت التموج المغناطيسي المتصاعد (آخر 4 ثوانٍ)
 function startEmCharge() {
   try {
     unlockAudio(); if (!audioCtx || chargeRunning) return;
     const now = audioCtx.currentTime;
     const oscMain = audioCtx.createOscillator(); oscMain.type = 'sine'; oscMain.frequency.setValueAtTime(140, now);
     const oscHarm = audioCtx.createOscillator(); oscHarm.type = 'triangle'; oscHarm.frequency.setValueAtTime(280, now);
-    const gain = audioCtx.createGain(); gain.gain.setValueAtTime(0.04, now);
+    const gain = audioCtx.createGain(); gain.gain.setValueAtTime(0.03, now);
     oscMain.connect(gain); oscHarm.connect(gain); gain.connect(audioCtx.destination);
     oscMain.start(now); oscHarm.start(now);
     chargeNodes = { oscA: oscMain, oscB: oscHarm, gain };
@@ -872,7 +905,7 @@ function updateEmCharge(remMs) {
   const p = Math.min(1, Math.max(0, 1 - (remMs / 4000))), c = p * p;
   chargeNodes.oscA.frequency.setTargetAtTime(140 + c * 680, now, 0.03);
   chargeNodes.oscB.frequency.setTargetAtTime(280 + c * 1360, now, 0.03);
-  chargeNodes.gain.gain.setTargetAtTime(0.06 + c * 0.22, now, 0.03);
+  chargeNodes.gain.gain.setTargetAtTime(0.05 + c * 0.18, now, 0.03);
 }
 
 function stopEmCharge() {
@@ -884,36 +917,62 @@ function stopEmCharge() {
 }
 
 function stopAllTensionAudio() {
-  stopEmCharge(); nextTickTime = 0; nextHornTime = 0; lastSpokenSec = -1;
+  stopEmCharge();
+  nextTickTime = 0;
+  nextPurgeHornTime = 0;
+  nextHeartbeatTime = 0;
+  nextSharpAlarmTime = 0;
+  lastSpokenSec = -1;
   try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
 }
 
+// الموزع الرئيسي للصوت حسب الوقت المتبقي
 function updateTensionAudio(remMs, isTiebreak) {
   const nowMs = Date.now(), remSec = remMs / 1000, ceilSec = Math.ceil(remSec);
   if (remMs <= 0) { stopAllTensionAudio(); return; }
 
-  // دقات الوقت: شغالة دائماً من البداية إلى الصفر حتى مع التعادل
+  const isMusicActive = isTiebreak || remSec <= 40.0;
+
+  // 1) دقات الوقت: سرعتها تزيد مع الوقت، وصوتها يكون عادي بالبداية وقليل بالخلفية مع الموسيقى
+  const tickInterval = remSec > 60 ? 850 : (remSec > 40 ? 600 : (remSec > 20 ? 450 : (remSec > 10 ? 340 : 230)));
+  const tickVolume = isMusicActive ? 0.045 : 0.22;
   if (nowMs >= nextTickTime) {
-    playStartClockTick(tickParity % 2 === 0);
-    nextTickTime = nowMs + 500;
+    playStartClockTick(tickVolume);
+    nextTickTime = nowMs + tickInterval;
   }
 
-  // الإنذار: يشتغل في آخر 40 ثانية إلى الصفر، وطوال مدة التعادل إلى الصفر
-  if (isTiebreak || remSec <= 40.0) {
-    if (nowMs >= nextHornTime) {
-      playWarHorn40s();
-      nextHornTime = nowMs + 3300;
+  // 2) موسيقى الأربعين ثانية (إنذار التطهير): تشتغل من 40 ثانية وتوقف تماماً عند الثانية 10
+  if (remSec > 10.0 && (remSec <= 40.0 || isTiebreak)) {
+    if (nowMs >= nextPurgeHornTime) {
+      playPurgeSiren();
+      nextPurgeHornTime = nowMs + 3400;
     }
-  } else {
-    nextHornTime = 0;
-  }
+    nextHeartbeatTime = 0;
+    nextSharpAlarmTime = 0;
+    stopEmCharge();
+    lastSpokenSec = -1;
+  } else if (remSec <= 10.0) {
+    // إيقاف إنذار الأربعين ثانية عند العشرة
+    nextPurgeHornTime = 0;
 
-  // العد التنازلي الصوتي آخر 10 ثوانٍ + شحن آخر 4 ثوانٍ
-  if (remSec <= 10.0) {
+    // 3) آخر 10 ثوانٍ: دمج نبض القلب (video_2.mp4) + الإنذار الحاد (video_1.mp4)
+    const hbInterval = remSec > 5 ? 620 : (remSec > 2.5 ? 460 : 340);
+    if (nowMs >= nextHeartbeatTime) {
+      playHeartbeatFinal10s(1.0);
+      nextHeartbeatTime = nowMs + hbInterval;
+    }
+
+    const alarmInterval = remSec > 5 ? 1050 : 750;
+    if (nowMs >= nextSharpAlarmTime) {
+      playSharpAlarmFinal10s();
+      nextSharpAlarmTime = nowMs + alarmInterval;
+    }
+
     if (ceilSec >= 1 && ceilSec <= 10 && ceilSec !== lastSpokenSec) {
       lastSpokenSec = ceilSec;
       speakCountdownNumber(ceilSec);
     }
+
     if (remSec <= 4.0) {
       startEmCharge();
       updateEmCharge(remMs);
@@ -921,21 +980,23 @@ function updateTensionAudio(remMs, isTiebreak) {
       stopEmCharge();
     }
   } else {
+    nextPurgeHornTime = 0;
+    nextHeartbeatTime = 0;
+    nextSharpAlarmTime = 0;
     stopEmCharge();
     lastSpokenSec = -1;
   }
 }
 
-function playTieHornSound() { stopAllTensionAudio(); playWarHorn40s(); }
+function playTieHornSound() { stopAllTensionAudio(); playPurgeSiren(); }
 
-// 5. صوت صعقة البرق والرعد الحقيقي (كهرباء + فرقعة + دوي رعد عميق)
+// 7. صوت صعقة البرق والرعد الحقيقي
 function playLightningSound() {
   try {
     unlockAudio(); if (!audioCtx) return;
     if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     const now = audioCtx.currentTime;
 
-    // أ) فرقعة كهربائية حادة (Crack)
     const crackDur = 0.28;
     const cBuf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * crackDur), audioCtx.sampleRate);
     const cData = cBuf.getChannelData(0);
@@ -949,7 +1010,6 @@ function playLightningSound() {
     crack.connect(cFilter); cFilter.connect(cGain); cGain.connect(audioCtx.destination);
     crack.start(now);
 
-    // ب) شرارة كهربائية مترددة (Electric Arc Zap)
     const zap = audioCtx.createOscillator(), zGain = audioCtx.createGain();
     zap.type = 'sawtooth';
     zap.frequency.setValueAtTime(1450, now);
@@ -961,7 +1021,6 @@ function playLightningSound() {
     zap.connect(zFilter); zFilter.connect(zGain); zGain.connect(audioCtx.destination);
     zap.start(now); zap.stop(now + 0.38);
 
-    // ج) دوي رعد عميق ومتدرج (Rolling Thunder)
     const rDur = 1.65;
     const rBuf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * rDur), audioCtx.sampleRate);
     const rData = rBuf.getChannelData(0);
