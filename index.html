@@ -537,15 +537,15 @@
   </div>
 </div>
 
-<!-- نافذة قواعد الأطوار -->
+<!-- نافذة قواعد الأطوار (شرح اللعبة فقط بدون أي كلام عن الصوت أو الموسيقى) -->
 <div id="rulesModal" class="modal-backdrop hidden">
   <div class="modal-box">
     <h3 style="margin-top:0; color:var(--cyan);">📜 قواعد أطوار CIRCLE | الدائرة</h3>
     <ol class="rules-list">
-      <li><b>💰 الخزنة العظمى:</b> يتوزع مبلغ الصندوق (50k/100k/150k) سراً بأرقام فريدة؛ من يُصعق ينخصم مبلغه. آخر لاعبين يختاران <b>تقاسم</b> أو <b>غدر</b>.</li>
-      <li><b>🗡️ القاتل الخفي:</b> لاعب واحد يكون <b>القاتل الخفي</b>. إذا لم يأتِ عليه أي صوت في الدورة <b>يُحسب صوته هو فقط</b> ويُصعق هدفه! إذا أُقصي القاتل تنتهي اللعبة بفوز الباقين، وإذا بقي آخر لاعبين يفوز القاتل دايركت.</li>
-      <li><b>🎬 فيلم سيركل الأساسي:</b> في الدائرة تظهر <b>أسامي اللاعبين فقط</b>. اضغط على أي لاعب لتظهر لك <b>صفة الشخصية ومعلومة خيالية عنها وكم نقاطها</b>، ثم صوّت ضده إذا أردت.</li>
-      <li><b>الصوتيات والبرق:</b> بداية اللعبة تكتكة ساعة + بيس ← آخر 40 ثانية <b>بوق إنذار عميق متكرر</b> ← آخر 10 ثوانٍ <b>عد تنازلي صوتي (Ten, Nine, Eight...) بدون طراطيع</b> ← آخر 4 ثوانٍ <b>تموج مغناطيسي متصاعد</b> ← عند الصفر <b>صاعقة كهربائية ورعد</b>!</li>
+      <li><b>💰 الخزنة العظمى:</b> يتوزع مبلغ الصندوق (50k أو 100k أو 150k) سراً بأرقام فريدة على اللاعبين؛ كل لاعب يُصعق ينخصم مبلغه من الصندوق. عند بقاء آخر لاعبين يختاران سراً بين <b>تقاسم</b> أو <b>غدر</b> (إذا غدر الاثنان يُصعقان معاً ويضيع الصندوق).</li>
+      <li><b>🗡️ القاتل الخفي:</b> لاعب واحد يكون <b>القاتل الخفي</b>. إذا لم يأتِ عليه أي صوت في الجولة <b>يُحسب صوته هو فقط</b> ويُصعق هدفه! إذا أُقصي القاتل تنتهي اللعبة بفوز الباقين، وإذا وصل لآخر لاعبين يفوز القاتل مباشرة.</li>
+      <li><b>🎬 فيلم سيركل الأساسي:</b> في الدائرة تظهر <b>أسامي اللاعبين فقط</b>. اضغط على أي لاعب لتظهر لك <b>صفة شخصيته ومعلومة عنها وعدد نقاطها</b>، ثم صوّت ضده إذا أردت. في المواجهة النهائية بين آخر لاعبين يختار كل منهما <b>تضحية</b> (نصف النقاط) أو <b>تصويت ضد الخصم</b>.</li>
+      <li><b>⚖️ التعادل والحسم:</b> عند تعادل أكثر من لاعب في الأصوات تُقام جولة حسم سريعة مدتها 20 ثانية محصورة على المتعادلين فقط؛ وإذا استمر التعادل يُقصى المتعادلون معاً.</li>
     </ol>
     <button class="btn btn-red" style="margin-bottom:0;" onclick="closeRules()">فهمت القواعد</button>
   </div>
@@ -665,6 +665,7 @@ let inspectingPlayerId = '';
 let audioCtx = null;
 let castleReverbNode = null;
 let speechUnlocked = false;
+let cachedEnglishVoice = null;
 let chargeNodes = null, chargeRunning = false;
 let nextTickTime = 0;
 let tickParity = 0;
@@ -679,9 +680,29 @@ const COUNTDOWN_WORDS = {
   5: 'five', 4: 'four', 3: 'three', 2: 'two', 1: 'one'
 };
 
+function pickEnglishVoice() {
+  try {
+    if (!('speechSynthesis' in window)) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    cachedEnglishVoice =
+      voices.find(v => /en-US/i.test(v.lang) && /male|daniel|david|alex|aaron|fred|google us/i.test(v.name)) ||
+      voices.find(v => /en-US/i.test(v.lang)) ||
+      voices.find(v => /^en/i.test(v.lang)) ||
+      null;
+  } catch (e) {}
+  return cachedEnglishVoice;
+}
+
+if ('speechSynthesis' in window) {
+  pickEnglishVoice();
+  if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+    window.speechSynthesis.onvoiceschanged = pickEnglishVoice;
+  }
+}
+
 function buildHallReverb(ctx) {
-  const duration = 2.0;
-  const decay = 2.8;
+  const duration = 2.4;
+  const decay = 2.6;
   const sampleRate = ctx.sampleRate;
   const length = sampleRate * duration;
   const impulse = ctx.createBuffer(2, length, sampleRate);
@@ -712,8 +733,10 @@ function unlockAudio() {
     // فك قفل النطق الصوتي على iOS/Safari داخل أول لمسة شاشة
     if (!speechUnlocked && 'speechSynthesis' in window) {
       speechUnlocked = true;
-      const silent = new SpeechSynthesisUtterance('');
+      pickEnglishVoice();
+      const silent = new SpeechSynthesisUtterance(' ');
       silent.volume = 0;
+      silent.rate = 10;
       window.speechSynthesis.speak(silent);
     }
   } catch (e) {}
@@ -753,91 +776,86 @@ function playStartClockTick(withBass = false) {
   } catch (e) {}
 }
 
-// 2. صوت الإنذار (آخر 40 ثانية): مطابق لصفارة/بوق الإنذار في video_1.mp4
+// 2. صوت الإنذار (آخر 40 ثانية): مطابق لبوق/صفارة الإنذار في video_1.mp4
+//    (نغمة بوق عميقة تصعد من قرارها ثم تستمر بقوة وتنزل مع صدى، وتتكرر كل ~3.3 ثانية)
 function playWarHorn40s() {
   try {
     unlockAudio();
     if (!audioCtx) return;
     const now = audioCtx.currentTime;
-    const dur = 1.9;
+    const dur = 2.65;
 
     const osc1 = audioCtx.createOscillator();
     const osc2 = audioCtx.createOscillator();
-    const osc3 = audioCtx.createOscillator();
+    const oscSub = audioCtx.createOscillator();
     osc1.type = 'sawtooth';
     osc2.type = 'sawtooth';
-    osc3.type = 'triangle';
+    oscSub.type = 'triangle';
 
-    // صعود خفيف في بداية البوق ثم ثبات وهبوط يعطي نفس إحساس الإنذار المرعب
-    osc1.frequency.setValueAtTime(102, now);
-    osc1.frequency.linearRampToValueAtTime(126, now + 0.55);
-    osc1.frequency.linearRampToValueAtTime(122, now + 1.35);
-    osc1.frequency.linearRampToValueAtTime(94, now + dur);
+    // تدرج التردد مطابق للإنذار المسموع في video_1.mp4
+    osc1.frequency.setValueAtTime(92, now);
+    osc1.frequency.exponentialRampToValueAtTime(132, now + 0.65);
+    osc1.frequency.setValueAtTime(132, now + 1.45);
+    osc1.frequency.exponentialRampToValueAtTime(86, now + dur);
 
-    osc2.frequency.setValueAtTime(103.5, now);
-    osc2.frequency.linearRampToValueAtTime(127.5, now + 0.55);
-    osc2.frequency.linearRampToValueAtTime(123.5, now + 1.35);
-    osc2.frequency.linearRampToValueAtTime(95.5, now + dur);
+    osc2.frequency.setValueAtTime(93.5, now);
+    osc2.frequency.exponentialRampToValueAtTime(134.0, now + 0.65);
+    osc2.frequency.setValueAtTime(134.0, now + 1.45);
+    osc2.frequency.exponentialRampToValueAtTime(87.2, now + dur);
 
-    osc3.frequency.setValueAtTime(51, now);
-    osc3.frequency.linearRampToValueAtTime(63, now + 0.55);
-    osc3.frequency.linearRampToValueAtTime(61, now + 1.35);
-    osc3.frequency.linearRampToValueAtTime(47, now + dur);
+    oscSub.frequency.setValueAtTime(46, now);
+    oscSub.frequency.exponentialRampToValueAtTime(66, now + 0.65);
+    oscSub.frequency.setValueAtTime(66, now + 1.45);
+    oscSub.frequency.exponentialRampToValueAtTime(43, now + dur);
 
     const filter = audioCtx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(300, now);
-    filter.frequency.linearRampToValueAtTime(860, now + 0.55);
-    filter.frequency.exponentialRampToValueAtTime(220, now + dur);
+    filter.frequency.setValueAtTime(220, now);
+    filter.frequency.exponentialRampToValueAtTime(980, now + 0.65);
+    filter.frequency.setValueAtTime(920, now + 1.45);
+    filter.frequency.exponentialRampToValueAtTime(180, now + dur);
+    filter.Q.setValueAtTime(2.2, now);
 
     const gain = audioCtx.createGain();
     gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.45, now + 0.25);
-    gain.gain.setValueAtTime(0.42, now + 1.25);
+    gain.gain.linearRampToValueAtTime(0.5, now + 0.35);
+    gain.gain.setValueAtTime(0.46, now + 1.55);
     gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
     osc1.connect(filter);
     osc2.connect(filter);
-    osc3.connect(filter);
+    oscSub.connect(filter);
     filter.connect(gain);
     gain.connect(audioCtx.destination);
 
     if (castleReverbNode) {
       const wet = audioCtx.createGain();
-      wet.gain.setValueAtTime(0.42, now);
+      wet.gain.setValueAtTime(0.48, now);
       gain.connect(wet);
       wet.connect(castleReverbNode);
     }
 
-    osc1.start(now); osc2.start(now); osc3.start(now);
-    osc1.stop(now + dur + 0.05); osc2.stop(now + dur + 0.05); osc3.stop(now + dur + 0.05);
+    osc1.start(now); osc2.start(now); oscSub.start(now);
+    osc1.stop(now + dur + 0.08); osc2.stop(now + dur + 0.08); oscSub.stop(now + dur + 0.08);
   } catch (e) {}
 }
 
-// 3. العد التنازلي الصوتي (آخر 10 ثوانٍ): Ten, Nine, Eight... بدون أي طراطيع
+// 3. العد التنازلي الصوتي (آخر 10 ثوانٍ): ينطق Ten, Nine, Eight... بدون أي طراطيع
 function speakCountdownNumber(sec) {
   try {
     const word = COUNTDOWN_WORDS[sec];
     if (!word) return;
 
-    // نبضة إلكترونية نظيفة جداً لضمان الإحساس بالعد حتى لو الجهاز تأخر في النطق
-    if (audioCtx) {
-      const now = audioCtx.currentTime;
-      const o = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      o.type = 'sine';
-      o.frequency.setValueAtTime(sec <= 3 ? 880 : 620, now);
-      g.gain.setValueAtTime(0.14, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-      o.connect(g); g.connect(audioCtx.destination);
-      o.start(now); o.stop(now + 0.09);
-    }
-
     if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
+      try {
+        window.speechSynthesis.resume();
+        window.speechSynthesis.cancel();
+      } catch (e) {}
       const u = new SpeechSynthesisUtterance(word);
-      u.lang = 'en-US';
-      u.rate = 0.95;
+      const voice = cachedEnglishVoice || pickEnglishVoice();
+      if (voice) u.voice = voice;
+      u.lang = voice ? voice.lang : 'en-US';
+      u.rate = 0.96;
       u.pitch = 0.85;
       u.volume = 1.0;
       window.speechSynthesis.speak(u);
@@ -903,12 +921,6 @@ function stopAllTensionAudio() {
   try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
 }
 
-// التسلسل الصوتي الدقيق:
-// - بداية اللعبة (فوق 40 ثانية): تكتكة ساعة + بيس خفيف
-// - آخر 40 ثانية (40 إلى 11): بوق إنذار عميق متكرر كل 2.2 ثانية (video_1.mp4)
-// - آخر 10 ثوانٍ (10 إلى 1): صوت يقول Ten, Nine, Eight... بدون طراطيع (video_2.mp4)
-// - آخر 4 ثوانٍ: تموج مغناطيسي متصاعد فوق العد التنازلي
-// - عند الصفر (00:00): صوت صاعقة كهربائية ورعد حقيقي!
 function updateTensionAudio(remMs, isTiebreak) {
   const nowMs = Date.now(), remSec = remMs / 1000;
   const ceilSec = Math.ceil(remSec);
@@ -926,7 +938,7 @@ function updateTensionAudio(remMs, isTiebreak) {
     lastSpokenSec = -1;
     if (nowMs >= nextHornTime) {
       playWarHorn40s();
-      nextHornTime = nowMs + 2200;
+      nextHornTime = nowMs + 3300;
     }
     if (nowMs >= nextTickTime) {
       playStartClockTick(false);
@@ -1559,7 +1571,7 @@ async function resolveOnlineVaultShowdown(p1, p2) {
 
 async function resolveOnlineMovieShowdown(p1, p2) {
   const c1 = p1.showdownChoice, c2 = p2.showdownChoice, isSec = (roomData.status === 'movie_tie_vote'), u = {}; getSortedPlayers(roomData).forEach(p => { u[p.id] = { ...p }; });
-  if (c1 !== c2) { const w = c1 === 'vote' ? p1 : p2, l = c1 === 'vote' ? p2 : p1; u[l.id].alive = false; u[w.id].totalEarnings = (u[w.id].totalEarnings || 0) + w.charPoints; u[l.id].totalEarnings = (u[l.id].totalEarnings || 0) + Math.floor(l.charPoints / 2); await fbPatch(`rooms/${currentRoomCode}`, { players: u, lastEvent: { id: 'ev_' + Date.now(), targetIds: [l.id] } }); setTimeout(() => finishOnlineRound(`🎬 ضحّى (${l.name}) فأخذ نصف نقاطه، وفاز (${w.name})!`), 1500); return; }
+  if (c1 !== c2) { const w = c1 === 'vote' ? p1 : p2, l = c1 === 'vote' ? p2 : p1; u[l.id].alive = false; u[w.id].totalEarnings = (u[w.id].totalEarnings || 0) + w.charPoints; u[l.id].totalEarnings = (l.totalEarnings || 0) + Math.floor(l.charPoints / 2); await fbPatch(`rooms/${currentRoomCode}`, { players: u, lastEvent: { id: 'ev_' + Date.now(), targetIds: [l.id] } }); setTimeout(() => finishOnlineRound(`🎬 ضحّى (${l.name}) فأخذ نصف نقاطه، وفاز (${w.name})!`), 1500); return; }
   if (!isSec) { u[p1.id].showdownChoice = ''; u[p2.id].showdownChoice = ''; await fbPatch(`rooms/${currentRoomCode}`, { status: 'movie_tie_vote', players: u }); return; }
   u[p1.id].alive = false; u[p2.id].alive = false; await fbPatch(`rooms/${currentRoomCode}`, { players: u, lastEvent: { id: 'ev_' + Date.now(), targetIds: [p1.id, p2.id] } }); setTimeout(() => finishOnlineRound(`⚡ استمر التعادل! صُعق الاثنان ولا يوجد فائز!`), 2700);
 }
