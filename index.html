@@ -185,7 +185,6 @@
 
   .hud-mini-btn { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); color: #fff; padding: 6px 10px; border-radius: 10px; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
   .hud-mini-btn.exit { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
-  .hud-mini-btn.test-sound { border-color: rgba(56, 189, 248, 0.55); color: var(--cyan); }
 
   .stats-grid { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
   .stat-box { background: #121622; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 9px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; text-align: center; }
@@ -417,7 +416,6 @@
     <div class="hud-controls-row">
       <button class="hud-mini-btn exit" onclick="leaveRoomToHome()">خروج</button>
       <button class="hud-mini-btn" onclick="openRules()">📜 القواعد</button>
-      <button class="hud-mini-btn test-sound" onclick="unlockAudio(); playDarkMoviePulse(1.0);">🔊 تجربة 40s</button>
       <div class="hud-pot-pill" id="topBadgePill">💰 الصندوق: <span id="topPotText">150,000</span></div>
       <div id="topTimerChip" class="hud-timer-chip">02:00</div>
     </div>
@@ -547,7 +545,7 @@
       <li><b>💰 الخزنة العظمى:</b> يتوزع مبلغ الصندوق (50k/100k/150k) سراً بأرقام فريدة؛ من يُصعق ينخصم مبلغه. آخر لاعبين يختاران <b>تقاسم</b> أو <b>غدر</b>.</li>
       <li><b>🗡️ القاتل الخفي:</b> لاعب واحد يكون <b>القاتل الخفي</b>. إذا لم يأتِ عليه أي صوت في الدورة <b>يُحسب صوته هو فقط</b> ويُصعق هدفه! إذا أُقصي القاتل تنتهي اللعبة بفوز الباقين، وإذا بقي آخر لاعبين يفوز القاتل دايركت.</li>
       <li><b>🎬 فيلم سيركل الأساسي:</b> في الدائرة تظهر <b>أسامي اللاعبين فقط</b>. اضغط على أي لاعب لتظهر لك <b>صفة الشخصية ومعلومة خيالية عنها وكم نقاطها</b>، ثم صوّت ضده إذا أردت.</li>
-      <li><b>الصوتيات والبرق:</b> ساعة حقيقية تيك توك ← عند 40 ثانية يبدأ لحن التوتر السينمائي الغامض مع `drone` مظلم <b>بسرعة ثابتة</b> ويستمر لين الصفر ← دقات قلب آخر 10 ثوانٍ ← تموج مغناطيسي آخر 4 ثوانٍ ← رعد وبرق يصعق نفس اللاعب المقصود بالضبط!</li>
+      <li><b>الصوتيات والبرق:</b> ساعة حقيقية تيك توك ← عند 40 ثانية تبدأ نغمة التوتر (بنن بنن بنن...) نظيفة وغامضة <b>بسرعة ثابتة</b> ← دقات قلب آخر 10 ثوانٍ ← تموج مغناطيسي آخر 4 ثوانٍ ← رعد وبرق يصعق نفس اللاعب المقصود بالضبط!</li>
     </ol>
     <button class="btn btn-red" style="margin-bottom:0;" onclick="closeRules()">فهمت القواعد</button>
   </div>
@@ -663,10 +661,9 @@ let activeShockTargetIds = [];
 let delayModalUntil = 0;
 let inspectingPlayerId = '';
 
-// ==================== محرك الصوتيات السينمائية الغامضة (مضبوط 100% على iOS Safari) ====================
+// ==================== محرك الصوتيات النظيف والغامض (بنن بنن بنن بدون صوت هليكوبتر) ====================
 let audioCtx = null;
 let chargeNodes = null, chargeRunning = false;
-let droneNodes = null, droneRunning = false;
 let nextTickTime = 0;
 let tickParity = 0;
 let nextBananTime = 0;
@@ -708,101 +705,43 @@ function playClockTick(intensity = 0.5) {
   } catch (e) {}
 }
 
-// طبقة الـ Drone السينمائية المظلمة والغامضة (تعمل طوال آخر 40 ثانية)
-function startDarkDrone() {
-  try {
-    unlockAudio();
-    if (!audioCtx || droneRunning) return;
-    const now = audioCtx.currentTime;
-
-    const osc1 = audioCtx.createOscillator();
-    osc1.type = 'sawtooth';
-    osc1.frequency.setValueAtTime(55, now); // A1 منخفض ومظلم
-
-    const osc2 = audioCtx.createOscillator();
-    osc2.type = 'triangle';
-    osc2.frequency.setValueAtTime(82.4, now); // E2 خامسة غامضة
-
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(160, now);
-
-    const gain = audioCtx.createGain();
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.14, now + 1.2);
-
-    osc1.connect(filter);
-    osc2.connect(filter);
-    filter.connect(gain);
-    gain.connect(audioCtx.destination);
-
-    osc1.start(now);
-    osc2.start(now);
-    droneNodes = { osc1, osc2, filter, gain };
-    droneRunning = true;
-  } catch (e) {}
-}
-
-function stopDarkDrone() {
-  if (droneNodes && audioCtx) {
-    try {
-      const now = audioCtx.currentTime;
-      droneNodes.gain.gain.setTargetAtTime(0.0001, now, 0.08);
-      const nodes = droneNodes;
-      setTimeout(() => {
-        try { nodes.osc1.stop(); nodes.osc2.stop(); nodes.osc1.disconnect(); nodes.osc2.disconnect(); } catch (e) {}
-      }, 250);
-    } catch (e) {}
-    droneNodes = null;
-  }
-  droneRunning = false;
-}
-
-// 2. نبضة الفيلم الغامضة (بانن... بانن...) بعمق وتوتر وبسرعة ثابتة تماماً
-function playDarkMoviePulse(intensity = 1.0) {
+// 2. نبضة التوتر الغامضة (بنن بنن بنن...) نظيفة، بدون هليكوبتر، وتوصل إحساس "يلا ما في وقت!"
+function playBananPulse(intensity = 1.0) {
   try {
     unlockAudio();
     if (!audioCtx) return;
     const now = audioCtx.currentTime;
 
     const hit = (offset, fStart, fEnd, vol, dur) => {
-      // الطبقة الأساسية الغامضة (Triangle + Sawtooth مفلترة)
-      const oscMain = audioCtx.createOscillator();
-      oscMain.type = 'sawtooth';
-      oscMain.frequency.setValueAtTime(fStart, now + offset);
-      oscMain.frequency.exponentialRampToValueAtTime(fEnd, now + offset + dur);
+      const osc = audioCtx.createOscillator();
+      osc.type = 'triangle'; // نظيف وعميق بدون أي خشونة هليكوبتر
+      osc.frequency.setValueAtTime(fStart, now + offset);
+      osc.frequency.exponentialRampToValueAtTime(fEnd, now + offset + dur);
 
-      // طبقة الـ Sub-Bass العميقة
-      const oscSub = audioCtx.createOscillator();
-      oscSub.type = 'sine';
-      oscSub.frequency.setValueAtTime(fStart * 0.5, now + offset);
-      oscSub.frequency.exponentialRampToValueAtTime(fEnd * 0.5, now + offset + dur);
-
-      const filter = audioCtx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(340, now + offset);
-      filter.exponentialRampToValueAtTime(95, now + offset + dur);
+      const sub = audioCtx.createOscillator();
+      sub.type = 'sine';
+      sub.frequency.setValueAtTime(fStart * 0.5, now + offset);
+      sub.frequency.exponentialRampToValueAtTime(fEnd * 0.5, now + offset + dur);
 
       const env = audioCtx.createGain();
       env.gain.setValueAtTime(0.001, now + offset);
-      env.gain.linearRampToValueAtTime(vol, now + offset + 0.035);
+      env.gain.linearRampToValueAtTime(vol, now + offset + 0.022);
       env.gain.exponentialRampToValueAtTime(0.001, now + offset + dur);
 
-      oscMain.connect(filter);
-      oscSub.connect(filter);
-      filter.connect(env);
+      osc.connect(env);
+      sub.connect(env);
       env.connect(audioCtx.destination);
 
-      oscMain.start(now + offset);
-      oscSub.start(now + offset);
-      oscMain.stop(now + offset + dur + 0.05);
-      oscSub.stop(now + offset + dur + 0.05);
+      osc.start(now + offset);
+      sub.start(now + offset);
+      osc.stop(now + offset + dur + 0.04);
+      sub.stop(now + offset + dur + 0.04);
     };
 
-    const v = 0.65 * intensity;
-    // ترددات أغمض وأثقل وأقرب لموسيقى التوتر في الفيلم
-    hit(0, 123, 82, v, 0.34);
-    hit(0.24, 110, 73, v * 0.92, 0.42);
+    const v = 0.55 * intensity;
+    // بنن - بنن غامضة ومستعجلة
+    hit(0, 185, 118, v, 0.20);
+    hit(0.18, 165, 102, v * 0.92, 0.24);
   } catch (e) {}
 }
 
@@ -885,13 +824,12 @@ function stopEmCharge() {
 
 function stopAllTensionAudio() {
   stopEmCharge();
-  stopDarkDrone();
   nextTickTime = 0; nextBananTime = 0; nextHeartTime = 0;
 }
 
 // التسلسل الصوتي الدقيق:
 // - فوق 40 ثانية: صوت الساعة (تيك - توك)
-// - من 40 ثانية لين الصفر (00:00): يشتغل الـ Drone الغامض + لحن (بانن - بانن) على نفس السرعة الثابتة تماماً (950ms) بدون أي تسارع
+// - من 40 ثانية لين الصفر (00:00): نغمة التوتر الغامضة (بنن بنن بنن...) بسرعة ثابتة (680ms)
 // - آخر 10 ثوانٍ: تنضاف دقات القلب + تيك توك سريع
 // - آخر 4 ثوانٍ: ينضاف التموج المغناطيسي المتصاعد
 function updateTensionAudio(remMs, isTiebreak) {
@@ -900,7 +838,6 @@ function updateTensionAudio(remMs, isTiebreak) {
 
   if (!isTiebreak && remSec > 40.0) {
     stopEmCharge();
-    stopDarkDrone();
     nextHeartTime = 0; nextBananTime = 0;
     const pEarly = Math.min(1, Math.max(0, (120 - remSec) / 80));
     const tickMs = Math.max(480, 950 - pEarly * 450);
@@ -909,11 +846,10 @@ function updateTensionAudio(remMs, isTiebreak) {
       nextTickTime = nowMs + tickMs;
     }
   } else {
-    startDarkDrone();
-    // سرعة ثابتة تماماً (950ms) بدون أي تسارع من الثانية 40 لين الصفر
+    // نغمة (بنن بنن بنن) نظيفة وغامضة ومستعجلة بسرعة ثابتة لين الصفر
     if (nowMs >= nextBananTime) {
-      playDarkMoviePulse(1.0);
-      nextBananTime = nowMs + 950;
+      playBananPulse(1.0);
+      nextBananTime = nowMs + 680;
     }
 
     if (remSec <= 10.0 || isTiebreak) {
@@ -1098,35 +1034,38 @@ async function triggerVisualLightning(targetPlayerIds) {
   }
 }
 
-// ======================= حوارات الذكاء الاصطناعي الذكية =======================
+// ======================= حوارات ومعلومات الكمبيوتر التلقائية =======================
 function getBotAmbientLine(bot, target) {
   const mode = roomData?.mode || 'vault';
+  const alive = getSortedPlayers(roomData).filter(p => p.alive);
   if (mode === 'vault') {
+    const myVal = Number(bot.secretVal || 0);
+    const potLeft = Number(roomData.pot || 0);
     const lines = [
-      `أحس إن ${target.name} معه مبلغ كبير ويحاول يخبّي!`,
-      `يا جماعة لا نضيع الصندوق، لازم نصوّت بذكاء.`,
-      `مين مستعد يضمن لي التقاسم لو وصلنا للنهاية؟`,
-      `اللي ساكت هو أكثر واحد معه فلوس، ركزوا!`,
-      `ما أثق في وعود التقاسم... الغدر وارد بأي لحظة.`
+      `معلومه لكم: الصندوق المتبقي الحين ${potLeft.toLocaleString()} ريال... لازم نركز!`,
+      `بصراحة مبلغي حول ${Math.round(myVal / 1000)} ألف تقريباً، واللي ساكت أكيد معه أكثر!`,
+      `أحس إن ${target.name} معه مبلغ كبير ويحاول يخبّي عشان يضرب الغدر بالنهاية!`,
+      `إذا طلعنا اللي معه أعلى رقم بنخسر نص الصندوق، فكروا زين قبل التصويت!`,
+      `الوقت يمشي! ${target.name} وش رايك تضمن لنا التقاسم لو وصلنا لآخر اثنين؟`
     ];
     return lines[Math.floor(Math.random() * lines.length)];
   }
   if (mode === 'killer') {
     const lines = [
-      `لا أحد يترك القاتل الخفي بصفر أصوات ولا بنروح فيها!`,
-      `أشك في ${target.name}، هدوءه مو طبيعي.`,
-      `والله إني بريء، لا تغلطون وتصوّتون ضدي!`,
-      `إذا اتفقنا على شخصين، نضمن ما يمشي صوت القاتل لحاله.`,
-      `يا شباب ركزوا، القاتل جالس يراقب ويحاول يشتتنا.`
+      `تذكير مهم: لو القاتل الخفي ما جاه ولا صوت واحد، بيمشي صوته لحاله ويصعقنا!`,
+      `باقي ${alive.length} لاعبين... لو وصل القاتل لآخر اثنين يفوز دايركت انتبهوا!`,
+      `أشك في ${target.name}، هدوءه ومراقبته مو طبيعية أبداً.`,
+      `لا أحد يرمي صوته عشوائي، خلنا نوزع الشك على أكثر من شخص عشان نحاصر القاتل.`,
+      `يا جماعة الوقت يضيع! لازم نتفق بسرعة قبل الصعق.`
     ];
     return lines[Math.floor(Math.random() * lines.length)];
   }
   const lines = [
-    `بالمنطق، ${target.name} (${target.character}) لازم نفكر في وضعه قبل ما نصوّت.`,
-    `نقاط الشخصيات تفرق كثير لو وصلنا للقرار النهائي!`,
-    `اقرأوا معلومات كل لاعب زين لا تظلمون أحد.`,
-    `أحس وجود ${target.character} أهم لبقاء المجموعة من غيره.`,
-    `الموضوع صعب... مين يستحق يكمل للنهاية؟`
+    `بالمنطق، ${target.name} شخصيته (${target.character}) ونقاطه (${target.charPoints})... وش رايكم فيه؟`,
+    `ترا نقاط الشخصيات تفرق لو وصلنا للمواجهة النهائية، اقرأوا معلومات ${target.name} زين!`,
+    `أنا شخصيتي (${bot.character}) ونقاطي ${bot.charPoints}، وأشوف إن ${target.name} وضعه محير.`,
+    `باقي ${alive.length} في الدائرة، لازم نختار اللي يستاهل يكمل للنهاية.`,
+    `الموضوع صعب... وجود ${target.character} مهم بس الوقت قرب يخلص!`
   ];
   return lines[Math.floor(Math.random() * lines.length)];
 }
@@ -1269,6 +1208,19 @@ async function sendChatMessage() {
 }
 function startBotAmbientChatter() {
   if (botChatterInterval) clearInterval(botChatterInterval);
+  // أول رسالة تلقائية بعد ثانيتين مباشرة بدون ما يشارك اللاعب
+  setTimeout(() => {
+    if (!isBotPractice || !roomData || roomData.status === 'game_over' || roomData.status === 'lobby') return;
+    const alive = getSortedPlayers(roomData).filter(p => p.alive);
+    const bots = alive.filter(p => p.isBot);
+    if (bots.length > 0 && alive.length > 1) {
+      const sp = bots[Math.floor(Math.random() * bots.length)];
+      const others = alive.filter(p => p.id !== sp.id);
+      const target = others[Math.floor(Math.random() * others.length)];
+      addChatMessage(sp.name, getBotAmbientLine(sp, target), 'other', sp.id);
+    }
+  }, 2000);
+
   botChatterInterval = setInterval(() => {
     if (!isBotPractice || !roomData || roomData.status === 'game_over' || roomData.status === 'lobby') return;
     const alive = getSortedPlayers(roomData).filter(p => p.alive);
@@ -1279,7 +1231,7 @@ function startBotAmbientChatter() {
       const target = others[Math.floor(Math.random() * others.length)];
       addChatMessage(sp.name, getBotAmbientLine(sp, target), 'other', sp.id);
     }
-  }, 5500);
+  }, 4800);
 }
 
 // ======================= 1. طور الكمبيوتر =======================
