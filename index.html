@@ -743,48 +743,55 @@ function playClockTick(intensity = 0.5) {
   } catch (e) {}
 }
 
-// 2. لحن (بانن... بانن... بانن...) واضح جداً على سماعة الآيفون ويستمر من 40 إلى 0
+// 2. لحن (بانن... بانن...) سينمائي فخم وواضح جداً على سماعة الآيفون (نفس video_1.mov بجودة video_2.mp4)
 function playBananPulse(intensity = 0.9) {
   try {
     if (!audioCtx || !masterGain || !echoBus) return;
     const now = audioCtx.currentTime;
 
-    // طبقة باس مسموعة + طبقة ميد دافئة (عشان تطلع واضحة في سماعة الجوال!)
-    const sub = audioCtx.createOscillator();
-    sub.type = 'triangle';
-    sub.frequency.setValueAtTime(110, now);
-    sub.frequency.exponentialRampToValueAtTime(82, now + 0.42);
+    const hit = (offset, fStart, fEnd, vol, dur) => {
+      // طبقة براس سينمائية (Sawtooth مفلترة) تعطي فخامة الأفلام وتظهر واضحة على سماعة الجوال
+      const osc1 = audioCtx.createOscillator();
+      osc1.type = 'sawtooth';
+      osc1.frequency.setValueAtTime(fStart, now + offset);
+      osc1.frequency.exponentialRampToValueAtTime(fEnd, now + offset + dur);
 
-    const mid = audioCtx.createOscillator();
-    mid.type = 'sine';
-    mid.frequency.setValueAtTime(220, now);
-    mid.frequency.exponentialRampToValueAtTime(164, now + 0.36);
+      // طبقة دافئة مساندة
+      const osc2 = audioCtx.createOscillator();
+      osc2.type = 'triangle';
+      osc2.frequency.setValueAtTime(fStart * 0.5, now + offset);
+      osc2.frequency.exponentialRampToValueAtTime(fEnd * 0.5, now + offset + dur);
 
-    const midGain = audioCtx.createGain();
-    midGain.gain.setValueAtTime(0.45, now);
+      const g2 = audioCtx.createGain();
+      g2.gain.setValueAtTime(0.75, now + offset);
 
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(520, now);
-    filter.exponentialRampToValueAtTime(190, now + 0.48);
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1150, now + offset);
+      filter.frequency.exponentialRampToValueAtTime(280, now + offset + dur);
 
-    const env = audioCtx.createGain();
-    const vol = 0.58 + intensity * 0.25;
-    env.gain.setValueAtTime(0.001, now);
-    env.gain.linearRampToValueAtTime(vol, now + 0.02);
-    env.gain.exponentialRampToValueAtTime(0.001, now + 0.50);
+      const env = audioCtx.createGain();
+      env.gain.setValueAtTime(0.001, now + offset);
+      env.gain.linearRampToValueAtTime(vol, now + offset + 0.025);
+      env.gain.exponentialRampToValueAtTime(0.001, now + offset + dur);
 
-    sub.connect(filter);
-    mid.connect(midGain);
-    midGain.connect(filter);
-    filter.connect(env);
-    env.connect(masterGain);
-    env.connect(echoBus);
+      osc1.connect(filter);
+      osc2.connect(g2);
+      g2.connect(filter);
+      filter.connect(env);
+      env.connect(masterGain);
+      env.connect(echoBus);
 
-    sub.start(now);
-    mid.start(now);
-    sub.stop(now + 0.52);
-    mid.stop(now + 0.52);
+      osc1.start(now + offset);
+      osc2.start(now + offset);
+      osc1.stop(now + offset + dur + 0.04);
+      osc2.stop(now + offset + dur + 0.04);
+    };
+
+    const baseVol = 0.52 + intensity * 0.25;
+    // "با" الأولى ثم "نن" الثانية
+    hit(0, 146.8, 130.8, baseVol, 0.22);
+    hit(0.16, 130.8, 98.0, baseVol * 0.9, 0.34);
   } catch (e) {}
 }
 
@@ -883,7 +890,7 @@ function stopAllTensionAudio() {
 
 // التسلسل الصوتي الدقيق:
 // - فوق 40 ثانية: صوت الساعة الحقيقية فقط (تيك - توك)
-// - من 40 ثانية لين الصفر (00:00): يشتغل لحن (بانن - بانن) باستمرار وما يوقف!
+// - من 40 ثانية لين الصفر (00:00): يشتغل لحن (بانن - بانن) السينمائي باستمرار وما يوقف!
 // - آخر 10 ثوانٍ: تنضاف دقات القلب السريعة + تيك توك سريع
 // - آخر 4 ثوانٍ: ينضاف التموج المغناطيسي المتصاعد
 function updateTensionAudio(remMs, isTiebreak) {
@@ -900,11 +907,11 @@ function updateTensionAudio(remMs, isTiebreak) {
       nextTickTime = nowMs + tickMs;
     }
   } else {
-    // من 40 ثانية إلى الصفر: لحن بانن بانن شغال باستمرار
+    // من 40 ثانية إلى الصفر: لحن بانن بانن السينمائي شغال باستمرار
     const p40 = Math.min(1, Math.max(0, (40 - remSec) / 40));
-    const bananInterval = Math.max(520, 880 - p40 * 320);
+    const bananInterval = Math.max(560, 900 - p40 * 300);
     if (nowMs >= nextBananTime) {
-      playBananPulse(0.7 + p40 * 0.3);
+      playBananPulse(0.75 + p40 * 0.25);
       nextBananTime = nowMs + bananInterval;
     }
 
@@ -1029,7 +1036,6 @@ function triggerSingleBoltEffect(targetId) {
     canvas.height = h;
     const ctx = canvas.getContext('2d');
 
-    // حساب الزاوية بالضبط بنفس معادلة رسم اللاعبين حول الدائرة (مستحيل يغلط!)
     const total = players.length;
     const angle = (idx / total) * (2 * Math.PI) - Math.PI / 2;
     const cx = w / 2;
@@ -1550,7 +1556,7 @@ async function resolveOnlineVaultShowdown(p1, p2) {
 
 async function resolveOnlineMovieShowdown(p1, p2) {
   const c1 = p1.showdownChoice, c2 = p2.showdownChoice, isSec = (roomData.status === 'movie_tie_vote'), u = {}; getSortedPlayers(roomData).forEach(p => { u[p.id] = { ...p }; });
-  if (c1 !== c2) { const w = c1 === 'vote' ? p1 : p2, l = c1 === 'vote' ? p2 : p1; u[l.id].alive = false; u[w.id].totalEarnings = (u[w.id].totalEarnings || 0) + w.charPoints; u[l.id].totalEarnings = (u[l.id].totalEarnings || 0) + Math.floor(l.charPoints / 2); await fbPatch(`rooms/${currentRoomCode}`, { players: u, lastEvent: { id: 'ev_' + Date.now(), targetIds: [l.id] } }); setTimeout(() => finishOnlineRound(`🎬 ضحّى (${l.name}) فأخذ نصف نقاطه، وفاز (${w.name})!`), 1500); return; }
+  if (c1 !== c2) { const w = c1 === 'vote' ? p1 : p2, l = c1 === 'vote' ? p2 : p1; u[l.id].alive = false; u[w.id].totalEarnings = (u[w.id].totalEarnings || 0) + w.charPoints; u[l.id].totalEarnings = (l.totalEarnings || 0) + Math.floor(l.charPoints / 2); await fbPatch(`rooms/${currentRoomCode}`, { players: u, lastEvent: { id: 'ev_' + Date.now(), targetIds: [l.id] } }); setTimeout(() => finishOnlineRound(`🎬 ضحّى (${l.name}) فأخذ نصف نقاطه، وفاز (${w.name})!`), 1500); return; }
   if (!isSec) { u[p1.id].showdownChoice = ''; u[p2.id].showdownChoice = ''; await fbPatch(`rooms/${currentRoomCode}`, { status: 'movie_tie_vote', players: u }); return; }
   u[p1.id].alive = false; u[p2.id].alive = false; await fbPatch(`rooms/${currentRoomCode}`, { players: u, lastEvent: { id: 'ev_' + Date.now(), targetIds: [p1.id, p2.id] } }); setTimeout(() => finishOnlineRound(`⚡ استمر التعادل! صُعق الاثنان ولا يوجد فائز!`), 2700);
 }
