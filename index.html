@@ -66,14 +66,7 @@
   }
   @keyframes vignettePulse { from { opacity: 0.18; } to { opacity: 0.92; } }
 
-  .home-header {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 14px;
-  }
-
+  .home-header { width: 100%; display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
   .brand-mini { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 1rem; }
 
   .mini-ring-icon {
@@ -82,10 +75,7 @@
     box-shadow: 0 0 10px var(--red-glow);
     display: flex; align-items: center; justify-content: center;
   }
-  .mini-ring-icon::after {
-    content: ""; width: 8px; height: 8px; border-radius: 50%;
-    background: var(--cyan); box-shadow: 0 0 8px var(--cyan);
-  }
+  .mini-ring-icon::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
 
   .pill-btn {
     background: rgba(255, 255, 255, 0.06);
@@ -118,9 +108,7 @@
     background: #1e0b12; border: 1.5px solid var(--red-bright);
     box-shadow: 0 0 8px var(--red-glow); transform: translate(-50%, -50%);
   }
-  .emblem-dot::after {
-    content: ""; position: absolute; inset: 2.5px; border-radius: 50%; background: #ff6b8b;
-  }
+  .emblem-dot::after { content: ""; position: absolute; inset: 2.5px; border-radius: 50%; background: #ff6b8b; }
 
   .emblem-inner-ring {
     width: 80px; height: 80px; border-radius: 50%;
@@ -313,13 +301,8 @@
   .bio-card-box {
     background: rgba(56, 189, 248, 0.08);
     border: 1px solid rgba(56, 189, 248, 0.3);
-    border-radius: 14px;
-    padding: 12px;
-    margin: 12px 0;
-    text-align: right;
-    font-size: 0.88rem;
-    line-height: 1.55;
-    color: #e2e8f0;
+    border-radius: 14px; padding: 12px; margin: 12px 0;
+    text-align: right; font-size: 0.88rem; line-height: 1.55; color: #e2e8f0;
   }
 </style>
 </head>
@@ -562,13 +545,13 @@
       <li><b>💰 الخزنة العظمى:</b> يتوزع مبلغ الصندوق (50k/100k/150k) سراً بأرقام فريدة؛ من يُصعق ينخصم مبلغه. آخر لاعبين يختاران <b>تقاسم</b> أو <b>غدر</b>.</li>
       <li><b>🗡️ القاتل الخفي:</b> لاعب واحد يكون <b>القاتل الخفي</b>. إذا لم يأتِ عليه أي صوت في الدورة <b>يُحسب صوته هو فقط</b> ويُصعق هدفه! إذا أُقصي القاتل تنتهي اللعبة بفوز الباقين، وإذا بقي آخر لاعبين يفوز القاتل دايركت.</li>
       <li><b>🎬 فيلم سيركل الأساسي:</b> في الدائرة تظهر <b>أسامي اللاعبين فقط</b>. اضغط على أي لاعب لتظهر لك <b>صفة الشخصية ومعلومة خيالية عنها وكم نقاطها</b>، ثم صوّت ضده إذا أردت.</li>
-      <li><b>الصوتيات:</b> دقات ساعة تتسارع من بداية الجولة للصفر + موسيقى التوتر والطنين الإيقاعي في آخر 40 ثانية + دقات القلب آخر 10 ثوانٍ + الصاعق عند الصفر!</li>
+      <li><b>الصوتيات السينمائية:</b> دقات ساعة تتسارع من بداية الجولة للصفر + موسيقى توتر سينمائية قوية في الثانية الـ 40 + دقات قلب قوية ومتسارعة آخر 10 ثوانٍ + تموج مغناطيسي آخر 4 ثوانٍ + برق وصعق متتابع واحد وراء الثاني!</li>
     </ol>
     <button class="btn btn-red" style="margin-bottom:0;" onclick="closeRules()">فهمت القواعد</button>
   </div>
 </div>
 
-<!-- نافذة كشف الضحية -->
+<!-- نافذة كشف الضحية / الضحايا (تظهر بعد انتهاء البرق المتتابع) -->
 <div id="victimModal" class="modal-backdrop hidden">
   <div class="modal-box victim-card">
     <div style="font-size:2.4rem;">⚡</div>
@@ -610,7 +593,6 @@
 <script>
 const FIREBASE_DB_URL = "https://circle-d1bad-default-rtdb.firebaseio.com";
 
-// ==================== 30 شخصية لطور فيلم سيركل الأساسي (مع معلومة خيالية لكل شخصية) ====================
 const MOVIE_CHARACTERS = [
   { name: "طفل", points: 10, bio: "عمره 6 سنوات، يحلم أن يصبح رائد فضاء وما زال ينتظر عودة أمه من العمل الليلي." },
   { name: "امرأة حامل", points: 9, bio: "في شهرها الثامن، تحمل توأماً وكانت في طريقها للمستشفى لإجراء فحص روتيني قبل الاختطاف." },
@@ -679,10 +661,10 @@ let activeShockTargetIds = [];
 let delayModalUntil = 0;
 let inspectingPlayerId = '';
 
-// ==================== محرك الصوتيات: الساعة المتسارعة + التوتر (video_1.mp4) + القلب (10ث) ====================
+// ==================== محرك الصوتيات السينمائية (Web Audio API) ====================
 let audioCtx = null;
 let ambientNodes = null, ambientRunning = false;
-let rhythmNodes = null, rhythmRunning = false;
+let cinematic40Nodes = null, cinematic40Running = false;
 let chargeNodes = null, chargeRunning = false;
 let nextTickTime = 0;
 let nextHeartTime = 0;
@@ -700,24 +682,24 @@ function unlockAudio() {
   } catch (e) {}
 }
 
-// دقة ساعة ميكانيكية (Clock Tick) تتسارع كلما مشى الوقت
-function playClockTick(intensity) {
+// 1) دقة ساعة سينمائية (Clock Tick) تتسارع من بداية اللعبة إلى الصفر
+function playClockTick(progress) {
   try {
     if (!audioCtx) return;
     const now = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = 'triangle';
-    osc.frequency.setValueAtTime(1100 + intensity * 700, now);
-    osc.frequency.exponentialRampToValueAtTime(220, now + 0.035);
-    gain.gain.setValueAtTime(0.08 + intensity * 0.14, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+    osc.frequency.setValueAtTime(1150 + progress * 850, now);
+    osc.frequency.exponentialRampToValueAtTime(240, now + 0.032);
+    gain.gain.setValueAtTime(0.08 + progress * 0.16, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.038);
     osc.connect(gain); gain.connect(audioCtx.destination);
-    osc.start(now); osc.stop(now + 0.045);
+    osc.start(now); osc.stop(now + 0.042);
   } catch (e) {}
 }
 
-// دقة قلب (lub-dub) في آخر 10 ثوانٍ
+// 2) دقات القلب القوية والمتسارعة (من الثانية 10 إلى الصفر)
 function playHeartbeat(intensity) {
   try {
     if (!audioCtx) return;
@@ -727,43 +709,36 @@ function playHeartbeat(intensity) {
       const gain = audioCtx.createGain();
       osc.type = 'sine';
       osc.frequency.setValueAtTime(freq, now + offset);
-      osc.frequency.exponentialRampToValueAtTime(28, now + offset + 0.14);
+      osc.frequency.exponentialRampToValueAtTime(26, now + offset + 0.16);
       gain.gain.setValueAtTime(0.001, now + offset);
-      gain.gain.linearRampToValueAtTime(vol, now + offset + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.18);
+      gain.gain.linearRampToValueAtTime(vol, now + offset + 0.014);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.22);
       osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(now + offset); osc.stop(now + offset + 0.2);
+      osc.start(now + offset); osc.stop(now + offset + 0.24);
     };
-    const v = 0.28 + intensity * 0.25;
-    thump(0, 72, v);
-    thump(0.16, 62, v * 0.8);
+    const v = 0.36 + intensity * 0.38;
+    thump(0, 74, v);
+    thump(0.16, 62, v * 0.85);
   } catch (e) {}
 }
 
-// أرضية التوتر العميقة (نفس أجواء بداية المقطع)
+// 3) أرضية التوتر السينمائية العميقة (من 02:00 إلى 00:40)
 function startAmbientBed() {
   try {
-    unlockAudio();
-    if (!audioCtx || ambientRunning) return;
+    unlockAudio(); if (!audioCtx || ambientRunning) return;
     const now = audioCtx.currentTime;
     const osc1 = audioCtx.createOscillator(); osc1.type = 'sawtooth'; osc1.frequency.setValueAtTime(46, now);
     const osc2 = audioCtx.createOscillator(); osc2.type = 'triangle'; osc2.frequency.setValueAtTime(69.2, now);
-    const filter = audioCtx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.setValueAtTime(140, now); filter.Q.setValueAtTime(2.5, now);
-
-    // نبض بطيء للأرضية (LFO)
-    const lfo = audioCtx.createOscillator(); lfo.type = 'sine'; lfo.frequency.setValueAtTime(0.55, now);
-    const lfoGain = audioCtx.createGain(); lfoGain.gain.setValueAtTime(65, now);
+    const filter = audioCtx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.setValueAtTime(135, now); filter.Q.setValueAtTime(2.5, now);
+    const lfo = audioCtx.createOscillator(); lfo.type = 'sine'; lfo.frequency.setValueAtTime(0.45, now);
+    const lfoGain = audioCtx.createGain(); lfoGain.gain.setValueAtTime(55, now);
     const gain = audioCtx.createGain(); gain.gain.setValueAtTime(0.11, now);
-
     lfo.connect(lfoGain); lfoGain.connect(filter.frequency);
-    osc1.connect(filter); osc2.connect(filter);
-    filter.connect(gain); gain.connect(audioCtx.destination);
-
+    osc1.connect(filter); osc2.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
     osc1.start(now); osc2.start(now); lfo.start(now);
     ambientNodes = { osc1, osc2, lfo, filter, gain }; ambientRunning = true;
   } catch (e) {}
 }
-
 function stopAmbientBed() {
   if (ambientNodes) {
     [ambientNodes.osc1, ambientNodes.osc2, ambientNodes.lfo].forEach(o => { try { o.stop(); o.disconnect(); } catch (e) {} });
@@ -772,41 +747,52 @@ function stopAmbientBed() {
   ambientRunning = false;
 }
 
-// الطنين الإيقاعي في آخر 40 ثانية (مطابق لـ video_1.mp4)
-function startRhythmicHum() {
+// 4) موسيقى التوتر السينمائية القوية عند الثانية 40 (نبضات Bass + وتر مشدود نفس أجواء video_1.mp4)
+function startCinematic40Music() {
   try {
-    unlockAudio();
-    if (!audioCtx || rhythmRunning) return;
+    unlockAudio(); if (!audioCtx || cinematic40Running) return;
     const now = audioCtx.currentTime;
-    const osc1 = audioCtx.createOscillator(); osc1.type = 'sawtooth'; osc1.frequency.setValueAtTime(88, now);
-    const osc2 = audioCtx.createOscillator(); osc2.type = 'square'; osc2.frequency.setValueAtTime(132, now);
-    const filter = audioCtx.createBiquadFilter(); filter.type = 'lowpass'; filter.Q.setValueAtTime(4.2, now); filter.frequency.setValueAtTime(260, now);
-    const lfo = audioCtx.createOscillator(); lfo.type = 'sine'; lfo.frequency.setValueAtTime(2.0, now);
-    const lfoFilterGain = audioCtx.createGain(); lfoFilterGain.gain.setValueAtTime(280, now);
-    const lfoAmpGain = audioCtx.createGain(); lfoAmpGain.gain.setValueAtTime(0.14, now);
-    const amp = audioCtx.createGain(); amp.gain.setValueAtTime(0.22, now);
 
-    lfo.connect(lfoFilterGain); lfoFilterGain.connect(filter.frequency);
-    lfo.connect(lfoAmpGain); lfoAmpGain.connect(amp.gain);
-    osc1.connect(filter); osc2.connect(filter);
-    filter.connect(amp); amp.connect(audioCtx.destination);
-    osc1.start(now); osc2.start(now); lfo.start(now);
-    rhythmNodes = { osc1, osc2, lfo, filter, amp }; rhythmRunning = true;
+    // طبقة نبض Sub-Bass ثقيل
+    const subOsc = audioCtx.createOscillator(); subOsc.type = 'sawtooth'; subOsc.frequency.setValueAtTime(48.99, now); // G1
+    const subFilter = audioCtx.createBiquadFilter(); subFilter.type = 'lowpass'; subFilter.frequency.setValueAtTime(210, now); subFilter.Q.setValueAtTime(4.0, now);
+
+    // طبقة وتريات/نحاسيات سينمائية متوترة
+    const tensionOsc1 = audioCtx.createOscillator(); tensionOsc1.type = 'sawtooth'; tensionOsc1.frequency.setValueAtTime(98.0, now); // G2
+    const tensionOsc2 = audioCtx.createOscillator(); tensionOsc2.type = 'sawtooth'; tensionOsc2.frequency.setValueAtTime(103.8, now); // G#2 (نشاز سينمائي مرعب ومشدود)
+    const tensionFilter = audioCtx.createBiquadFilter(); tensionFilter.type = 'bandpass'; tensionFilter.frequency.setValueAtTime(340, now); tensionFilter.Q.setValueAtTime(1.8, now);
+
+    // LFO لنبض التوتر القوي
+    const lfo = audioCtx.createOscillator(); lfo.type = 'sine'; lfo.frequency.setValueAtTime(2.2, now);
+    const lfoSubGain = audioCtx.createGain(); lfoSubGain.gain.setValueAtTime(220, now);
+    const lfoAmp = audioCtx.createGain(); lfoAmp.gain.setValueAtTime(0.14, now);
+
+    const masterGain = audioCtx.createGain(); masterGain.gain.setValueAtTime(0.24, now);
+
+    lfo.connect(lfoSubGain); lfoSubGain.connect(subFilter.frequency);
+    lfo.connect(lfoAmp); lfoAmp.connect(masterGain.gain);
+
+    subOsc.connect(subFilter); subFilter.connect(masterGain);
+    tensionOsc1.connect(tensionFilter); tensionOsc2.connect(tensionFilter); tensionFilter.connect(masterGain);
+    masterGain.connect(audioCtx.destination);
+
+    subOsc.start(now); tensionOsc1.start(now); tensionOsc2.start(now); lfo.start(now);
+    cinematic40Nodes = { subOsc, tensionOsc1, tensionOsc2, lfo, subFilter, tensionFilter, masterGain };
+    cinematic40Running = true;
   } catch (e) {}
 }
-
-function stopRhythmicHum() {
-  if (rhythmNodes) {
-    [rhythmNodes.osc1, rhythmNodes.osc2, rhythmNodes.lfo].forEach(o => { try { o.stop(); o.disconnect(); } catch (e) {} });
-    rhythmNodes = null;
+function stopCinematic40Music() {
+  if (cinematic40Nodes) {
+    [cinematic40Nodes.subOsc, cinematic40Nodes.tensionOsc1, cinematic40Nodes.tensionOsc2, cinematic40Nodes.lfo].forEach(o => { try { o.stop(); o.disconnect(); } catch (e) {} });
+    cinematic40Nodes = null;
   }
-  rhythmRunning = false;
+  cinematic40Running = false;
 }
 
+// 5) صوت التموج المغناطيسي المتصاعد (آخر 4 ثوانٍ)
 function startEmCharge() {
   try {
-    unlockAudio();
-    if (!audioCtx || chargeRunning) return;
+    unlockAudio(); if (!audioCtx || chargeRunning) return;
     const now = audioCtx.currentTime;
     const oscA = audioCtx.createOscillator(); oscA.type = 'sawtooth'; oscA.frequency.setValueAtTime(85, now);
     const oscB = audioCtx.createOscillator(); oscB.type = 'square'; oscB.frequency.setValueAtTime(170, now);
@@ -817,19 +803,16 @@ function startEmCharge() {
     chargeNodes = { oscA, oscB, filter, gain }; chargeRunning = true;
   } catch (e) {}
 }
-
 function updateEmCharge(remMs) {
   if (!chargeRunning || !audioCtx || !chargeNodes) return;
   const now = audioCtx.currentTime;
   if (remMs <= 140) { chargeNodes.gain.gain.setTargetAtTime(0.0001, now, 0.015); return; }
-  const p = Math.min(1, Math.max(0, 1 - (remMs / 4000)));
-  const c = p * p;
+  const p = Math.min(1, Math.max(0, 1 - (remMs / 4000))), c = p * p;
   chargeNodes.oscA.frequency.setTargetAtTime(85 + c * 920, now, 0.04);
   chargeNodes.oscB.frequency.setTargetAtTime(170 + c * 1840, now, 0.04);
   chargeNodes.filter.frequency.setTargetAtTime(180 + c * 3800, now, 0.04);
   chargeNodes.gain.gain.setTargetAtTime(0.08 + c * 0.42, now, 0.04);
 }
-
 function stopEmCharge() {
   if (chargeNodes) {
     [chargeNodes.oscA, chargeNodes.oscB].forEach(o => { try { o.stop(); o.disconnect(); } catch (e) {} });
@@ -839,37 +822,34 @@ function stopEmCharge() {
 }
 
 function stopAllTensionAudio() {
-  stopAmbientBed(); stopRhythmicHum(); stopEmCharge();
+  stopAmbientBed(); stopCinematic40Music(); stopEmCharge();
   nextTickTime = 0; nextHeartTime = 0;
 }
 
 function updateTensionAudio(remMs, isTiebreak) {
-  const nowMs = Date.now();
-  const remSec = remMs / 1000;
+  const nowMs = Date.now(), remSec = remMs / 1000;
   if (remMs <= 0) { stopAllTensionAudio(); return; }
 
-  // 1) دقات الساعة من بداية اللعبة إلى الصفر (تتسارع كل ما يمشي الوقت)
+  // دقات الساعة من بداية اللعبة إلى الصفر (تزيد سرعتها كل ما مشى الوقت)
   const totalSec = isTiebreak ? 20 : 120;
-  const progress = Math.min(1, Math.max(0, 1 - (remSec / totalSec))); // 0 -> 1
-  const tickIntervalMs = remSec <= 10 ? 220 : Math.max(260, 1000 - progress * 720);
+  const progress = Math.min(1, Math.max(0, 1 - (remSec / totalSec)));
+  const tickIntervalMs = remSec <= 10 ? 200 : Math.max(250, 1000 - progress * 740);
   if (nowMs >= nextTickTime) {
     playClockTick(progress);
     nextTickTime = nowMs + tickIntervalMs;
   }
 
-  // 2) دقات القلب آخر 10 ثوانٍ (تتسارع نحو الصفر)
+  // دقات القلب قوية ومتسارعة آخر 10 ثوانٍ
   if (remSec <= 10.0) {
     const heartProgress = Math.min(1, Math.max(0, 1 - (remSec / 10.0)));
-    const heartIntervalMs = Math.max(360, 880 - heartProgress * 500);
+    const heartIntervalMs = Math.max(340, 860 - heartProgress * 500);
     if (nowMs >= nextHeartTime) {
       playHeartbeat(heartProgress);
       nextHeartTime = nowMs + heartIntervalMs;
     }
-  } else {
-    nextHeartTime = 0;
-  }
+  } else nextHeartTime = 0;
 
-  // 3) الطاقة الكهرومغناطيسية آخر 4 ثوانٍ
+  // التموج المغناطيسي آخر 4 ثوانٍ
   if (remSec <= 4.0) {
     startEmCharge();
     updateEmCharge(remMs);
@@ -877,12 +857,12 @@ function updateTensionAudio(remMs, isTiebreak) {
   }
   stopEmCharge();
 
-  // 4) الطنين الإيقاعي من 40 ثانية إلى 4 ثوانٍ / أو أرضية التوتر في البداية
+  // موسيقى التوتر السينمائية القوية عند الثانية 40
   if (isTiebreak || remSec <= 40.0) {
     stopAmbientBed();
-    startRhythmicHum();
+    startCinematic40Music();
   } else {
-    stopRhythmicHum();
+    stopCinematic40Music();
     startAmbientBed();
   }
 }
@@ -905,24 +885,24 @@ function playTieHornSound() {
   } catch (e) {}
 }
 
+// صوت الصعق الكهربائي الضخم
 function playLightningSound() {
-  stopAllTensionAudio();
   try {
     unlockAudio(); if (!audioCtx) return;
-    const now = audioCtx.currentTime, dur = 1.25;
+    const now = audioCtx.currentTime, dur = 1.15;
     const buf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * dur), audioCtx.sampleRate);
     const data = buf.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.28));
+    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.25));
     const noise = audioCtx.createBufferSource(); noise.buffer = buf;
     const filter = audioCtx.createBiquadFilter(); filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(1600, now); filter.frequency.exponentialRampToValueAtTime(70, now + 1.0);
-    const gain = audioCtx.createGain(); gain.gain.setValueAtTime(1.0, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 1.15);
+    filter.frequency.setValueAtTime(1900, now); filter.frequency.exponentialRampToValueAtTime(65, now + 0.9);
+    const gain = audioCtx.createGain(); gain.gain.setValueAtTime(1.0, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
     const boom = audioCtx.createOscillator(), bg = audioCtx.createGain();
-    boom.type = 'sine'; boom.frequency.setValueAtTime(125, now); boom.frequency.exponentialRampToValueAtTime(26, now + 0.65);
-    bg.gain.setValueAtTime(0.85, now); bg.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+    boom.type = 'sine'; boom.frequency.setValueAtTime(135, now); boom.frequency.exponentialRampToValueAtTime(24, now + 0.6);
+    bg.gain.setValueAtTime(0.9, now); bg.gain.exponentialRampToValueAtTime(0.001, now + 0.68);
     noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
     boom.connect(bg); bg.connect(audioCtx.destination);
-    noise.start(now); boom.start(now); boom.stop(now + 0.75);
+    noise.start(now); boom.start(now); boom.stop(now + 0.72);
   } catch (e) {}
 }
 
@@ -941,80 +921,100 @@ function generateSingleBoltPath(x1, y1, x2, y2) {
   return pts;
 }
 
-function triggerVisualLightning(targetPlayerIds) {
-  const ids = Array.isArray(targetPlayerIds) ? targetPlayerIds.filter(Boolean) : [targetPlayerIds].filter(Boolean);
-  if (ids.length === 0) return;
-  playLightningSound();
-  activeShockTargetIds = ids;
-  delayModalUntil = Date.now() + 1100;
-  document.getElementById('redVignette').classList.remove('active', 'critical');
-  document.getElementById('arenaPanel').classList.remove('red-flash');
-  try {
+// برق متتابع: يضرب الأول، بعده الثاني، وبعدين تطلع أسامي اللي ماتوا!
+function triggerSingleBoltEffect(targetId) {
+  return new Promise(resolve => {
+    playLightningSound();
+    activeShockTargetIds = [targetId];
     const flash = document.getElementById('flashOverlay');
-    flash.style.opacity = '0.82'; setTimeout(() => { flash.style.opacity = '0'; }, 160);
-    ids.forEach(id => { const tn = document.getElementById('node_' + id); if (tn) tn.classList.add('electrocuted'); });
-    const canvas = document.getElementById('lightningCanvas'), ctx = canvas.getContext('2d'), aRect = document.getElementById('arenaWrap').getBoundingClientRect();
+    flash.style.opacity = '0.82';
+    setTimeout(() => { flash.style.opacity = '0'; }, 150);
+
+    const tn = document.getElementById('node_' + targetId);
+    if (tn) tn.classList.add('electrocuted');
+
+    const canvas = document.getElementById('lightningCanvas');
+    const ctx = canvas.getContext('2d');
+    const arenaEl = document.getElementById('arenaWrap');
+    if (!arenaEl) { setTimeout(resolve, 650); return; }
+    const aRect = arenaEl.getBoundingClientRect();
+
     let frames = 0;
     const bi = setInterval(() => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (frames > 9) { clearInterval(bi); activeShockTargetIds = []; ids.forEach(id => { const tn = document.getElementById('node_' + id); if (tn) tn.classList.remove('electrocuted'); }); return; }
-      ids.forEach(id => {
-        const tn = document.getElementById('node_' + id); if (!tn) return;
+      if (frames > 9) {
+        clearInterval(bi);
+        if (tn) tn.classList.remove('electrocuted');
+        activeShockTargetIds = [];
+        resolve();
+        return;
+      }
+      if (tn) {
         const r = tn.getBoundingClientRect();
-        const pts = generateSingleBoltPath(canvas.width / 2, canvas.height / 2, ((r.left + r.width / 2 - aRect.left) / aRect.width) * canvas.width, ((r.top + r.height / 2 - aRect.top) / aRect.height) * canvas.height);
-        const trace = () => { ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y); ctx.stroke(); };
+        const pts = generateSingleBoltPath(
+          canvas.width / 2, canvas.height / 2,
+          ((r.left + r.width / 2 - aRect.left) / aRect.width) * canvas.width,
+          ((r.top + r.height / 2 - aRect.top) / aRect.height) * canvas.height
+        );
+        const trace = () => {
+          ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+          ctx.stroke();
+        };
         ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-        ctx.strokeStyle = 'rgba(255,23,68,0.7)'; ctx.shadowColor = '#ff1744'; ctx.shadowBlur = 22; ctx.lineWidth = 8; trace();
-        ctx.strokeStyle = '#ffffff'; ctx.shadowColor = '#ffffff'; ctx.shadowBlur = 6; ctx.lineWidth = 2.6; trace(); ctx.restore();
-      });
+        ctx.strokeStyle = 'rgba(255,23,68,0.75)'; ctx.shadowColor = '#ff1744'; ctx.shadowBlur = 24; ctx.lineWidth = 8.5; trace();
+        ctx.strokeStyle = '#ffffff'; ctx.shadowColor = '#ffffff'; ctx.shadowBlur = 7; ctx.lineWidth = 2.8; trace();
+        ctx.restore();
+      }
       frames++;
     }, 55);
-  } catch (e) {}
+  });
 }
 
-// ======================= نافذة كشف بطاقة الشخصية (فيلم سيركل الأساسي) =======================
+async function triggerVisualLightning(targetPlayerIds) {
+  const ids = Array.isArray(targetPlayerIds) ? targetPlayerIds.filter(Boolean) : [targetPlayerIds].filter(Boolean);
+  if (ids.length === 0) return;
+
+  stopAllTensionAudio();
+  document.getElementById('redVignette').classList.remove('active', 'critical');
+  document.getElementById('arenaPanel').classList.remove('red-flash');
+
+  // تأخير نافذة الأسماء حتى ينتهي ضرب البرق لكل لاعب على حدة
+  delayModalUntil = Date.now() + (ids.length * 1050) + 350;
+
+  for (let i = 0; i < ids.length; i++) {
+    await triggerSingleBoltEffect(ids[i]);
+    // وقفة قصيرة بين الأول والثاني
+    if (i < ids.length - 1) await new Promise(r => setTimeout(r, 380));
+  }
+}
+
+// ======================= نافذة كشف بطاقة الشخصية =======================
 function openCharInfoModal(playerId) {
   if (!roomData || !roomData.players[playerId]) return;
-  const p = roomData.players[playerId];
-  const me = roomData.players[myId];
+  const p = roomData.players[playerId], me = roomData.players[myId];
   inspectingPlayerId = playerId;
-
   document.getElementById('charInfoPlayerName').textContent = p.name;
   document.getElementById('charInfoRoleTitle').textContent = p.character || 'شخصية غير معروفة';
   document.getElementById('charInfoPoints').textContent = p.charPoints || 0;
   document.getElementById('charInfoBio').textContent = p.charBio || 'لا توجد معلومة إضافية.';
-
-  const voteBtn = document.getElementById('charInfoVoteBtn');
   const canVote = (roomData.status === 'voting' || roomData.status === 'tiebreak') && me?.alive && !me.voteTarget && p.alive && p.id !== myId;
-  voteBtn.classList.toggle('hidden', !canVote);
-
+  document.getElementById('charInfoVoteBtn').classList.toggle('hidden', !canVote);
   document.getElementById('charInfoModal').classList.remove('hidden');
 }
-
-function closeCharInfoModal() {
-  inspectingPlayerId = '';
-  document.getElementById('charInfoModal').classList.add('hidden');
-}
-
-function confirmVoteFromCharModal() {
-  if (inspectingPlayerId) {
-    castVote(inspectingPlayerId);
-    closeCharInfoModal();
-  }
-}
+function closeCharInfoModal() { inspectingPlayerId = ''; document.getElementById('charInfoModal').classList.add('hidden'); }
+function confirmVoteFromCharModal() { if (inspectingPlayerId) { castVote(inspectingPlayerId); closeCharInfoModal(); } }
 
 // ======================= التنقل والإعدادات =======================
 function showScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); }
 function openRules() { unlockAudio(); document.getElementById('rulesModal').classList.remove('hidden'); }
 function closeRules() { document.getElementById('rulesModal').classList.add('hidden'); }
 function toggleSecretMask() { secretMasked = !secretMasked; renderAll(); }
-
 function validateName() {
   unlockAudio(); const val = document.getElementById('playerNameInput').value.trim();
   if (!val) { alert('الرجاء كتابة اسمك أولاً!'); return false; }
   myName = val; try { localStorage.setItem('circle_name', myName); } catch (e) {} return true;
 }
-
 function goToBotSetup() { if (validateName()) showScreen('botSetupScreen'); }
 function goToCreateRoom() { if (validateName()) showScreen('createRoomScreen'); }
 function goToJoinRoom() { if (validateName()) showScreen('joinRoomScreen'); }
@@ -1043,23 +1043,18 @@ function distributeUniqueValues(count, total = 150000) {
   }
   let fb = [], sum = 0; for (let i = 0; i < count - 1; i++) { const v = (i + 3) * 500; fb.push(v); sum += v; } fb.push(total - sum); return fb.sort(() => Math.random() - 0.5);
 }
-
 function assignMovieCharacters(count) { return [...MOVIE_CHARACTERS].sort(() => Math.random() - 0.5).slice(0, count); }
 function getModeTitle(mode) { return mode === 'killer' ? 'القاتل الخفي' : (mode === 'movie' ? 'فيلم سيركل الأساسي' : 'الخزنة العظمى'); }
 
 // ======================= الدردشة =======================
 function addChatMessage(senderName, text, type = 'other', senderId = '') {
-  if (!roomData) return;
-  if (!roomData.chat) roomData.chat = [];
+  if (!roomData) return; if (!roomData.chat) roomData.chat = [];
   roomData.chat.push({ id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), senderId, senderName, text, type });
-  if (roomData.chat.length > 50) roomData.chat.shift();
-  renderChat();
+  if (roomData.chat.length > 50) roomData.chat.shift(); renderChat();
 }
 function renderChat() {
-  if (!roomData) return;
-  const list = roomData.chat || [];
-  if (list.length === lastRenderedChatCount) return;
-  lastRenderedChatCount = list.length;
+  if (!roomData) return; const list = roomData.chat || [];
+  if (list.length === lastRenderedChatCount) return; lastRenderedChatCount = list.length;
   const box = document.getElementById('chatMessages');
   box.innerHTML = list.map(m => m.type === 'system' ? `<div class="chat-msg system">${m.text}</div>` : `<div class="chat-msg ${m.senderId === myId ? 'mine' : ''}"><span class="chat-sender">${m.senderName}:</span>${m.text}</div>`).join('');
   box.scrollTop = box.scrollHeight;
@@ -1070,7 +1065,7 @@ async function sendChatMessage() {
   if (isBotPractice) {
     addChatMessage(myName, text, 'mine', myId);
     const bots = getSortedPlayers(roomData).filter(p => p.alive && p.isBot);
-    if (bots.length > 0) setTimeout(() => { if (roomData) addChatMessage(bots[0].name, `سمعتك يا ${myName}، خلنا نركز قبل الصفر!`, 'other', bots[0].id); }, 900);
+    if (bots.length > 0) setTimeout(() => { if (roomData) addChatMessage(bots[0].name, `سمعتك يا ${myName}، خلنا نركز قبل ما يخلص الوقت!`, 'other', bots[0].id); }, 900);
   } else {
     const c = roomData.chat || []; c.push({ id: 'm_' + Date.now(), senderId: myId, senderName: myName, text, type: 'player' });
     if (c.length > 50) c.shift(); roomData.chat = c; renderChat();
@@ -1082,10 +1077,7 @@ function startBotAmbientChatter() {
   botChatterInterval = setInterval(() => {
     if (!isBotPractice || !roomData || roomData.status === 'game_over' || roomData.status === 'lobby') return;
     const bots = getSortedPlayers(roomData).filter(p => p.alive && p.isBot);
-    if (bots.length > 0) {
-      const sp = bots[Math.floor(Math.random() * bots.length)];
-      addChatMessage(sp.name, `يا شباب اضغطوا على اللاعبين واقرأوا معلوماتهم زين!`, 'other', sp.id);
-    }
+    if (bots.length > 0) { const sp = bots[Math.floor(Math.random() * bots.length)]; addChatMessage(sp.name, `يا شباب الوقت يمشي بسرعة! ركزوا في التصويت.`, 'other', sp.id); }
   }, 6000);
 }
 
@@ -1093,39 +1085,15 @@ function startBotAmbientChatter() {
 function startSoloBotPractice() {
   if (!validateName()) return; unlockAudio();
   isBotPractice = true; isHost = true; currentRoomCode = 'BOT'; lastRenderedChatCount = 0;
-
   const botNames = ['فهد', 'سارة', 'ماجد', 'ملاك', 'سلطان', 'ريم', 'لمى', 'هند', 'جود', 'دانة', 'شهد', 'أروى', 'راكان', 'رهف'];
   const totalCount = 15, values = distributeUniqueValues(totalCount, selectedPot), chars = assignMovieCharacters(totalCount);
   const killerIdx = Math.floor(Math.random() * totalCount);
-
   const playersObj = {};
-  playersObj[myId] = {
-    id: myId, name: myName, joinedAt: 1, alive: true, secretVal: values[0],
-    role: (selectedMode === 'killer' && killerIdx === 0) ? 'killer' : 'citizen',
-    character: chars[0].name, charPoints: chars[0].points, charBio: chars[0].bio,
-    voteTarget: '', showdownChoice: '', totalEarnings: 0
-  };
-  botNames.forEach((bName, i) => {
-    playersObj['bot_' + (i + 1)] = {
-      id: 'bot_' + (i + 1), name: bName, isBot: true, joinedAt: i + 2, alive: true, secretVal: values[i + 1],
-      role: (selectedMode === 'killer' && killerIdx === i + 1) ? 'killer' : 'citizen',
-      character: chars[i + 1].name, charPoints: chars[i + 1].points, charBio: chars[i + 1].bio,
-      voteTarget: '', showdownChoice: '', totalEarnings: 0
-    };
-  });
-
-  roomData = {
-    code: 'BOT', hostId: myId, mode: selectedMode, status: 'voting',
-    totalRounds: selectedMode === 'movie' ? selectedTotalRounds : 1, currentRound: 1,
-    initialPot: selectedPot, pot: selectedPot, phaseEndTime: Date.now() + 120000,
-    tiedIds: [], lastEvent: null, chat: [], players: playersObj
-  };
-
+  playersObj[myId] = { id: myId, name: myName, joinedAt: 1, alive: true, secretVal: values[0], role: (selectedMode === 'killer' && killerIdx === 0) ? 'killer' : 'citizen', character: chars[0].name, charPoints: chars[0].points, charBio: chars[0].bio, voteTarget: '', showdownChoice: '', totalEarnings: 0 };
+  botNames.forEach((bName, i) => { playersObj['bot_' + (i + 1)] = { id: 'bot_' + (i + 1), name: bName, isBot: true, joinedAt: i + 2, alive: true, secretVal: values[i + 1], role: (selectedMode === 'killer' && killerIdx === i + 1) ? 'killer' : 'citizen', character: chars[i + 1].name, charPoints: chars[i + 1].points, charBio: chars[i + 1].bio, voteTarget: '', showdownChoice: '', totalEarnings: 0 }; });
+  roomData = { code: 'BOT', hostId: myId, mode: selectedMode, status: 'voting', totalRounds: selectedMode === 'movie' ? selectedTotalRounds : 1, currentRound: 1, initialPot: selectedPot, pot: selectedPot, phaseEndTime: Date.now() + 120000, tiedIds: [], lastEvent: null, chat: [], players: playersObj };
   showScreen('gameScreen'); renderAll();
-  if (selectedMode === 'vault') addChatMessage('النظام', `💰 الخزنة العظمى: مبلغك السري هو ${values[0].toLocaleString()} ريال.`, 'system');
-  else if (selectedMode === 'killer') addChatMessage('النظام', `🗡️ القاتل الخفي: ${playersObj[myId].role === 'killer' ? 'أنت القاتل الخفي! إذا لم يصوّت عليك أحد يُحسب صوتك فقط.' : 'أنت بريء! ابحثوا عن القاتل.'}`, 'system');
-  else addChatMessage('النظام', `🎬 فيلم سيركل: اضغط على أي لاعب في الدائرة لرؤية صفة شخصيته ومعلومة خيالية عنها وكم نقاطها!`, 'system');
-
+  addChatMessage('النظام', `بدأت الجولة! ركز على الوقت وصوّت بذكاء.`, 'system');
   scheduleBotVotes(); startBotAmbientChatter();
   if (pollInterval) clearInterval(pollInterval); pollInterval = setInterval(botLoopTick, 350);
   if (uiTickInterval) clearInterval(uiTickInterval); uiTickInterval = setInterval(localTimerTick, 55);
@@ -1140,11 +1108,7 @@ function scheduleBotVotes() {
       const options = candidates.filter(c => c.id !== p.id);
       if (options.length > 0) {
         const pick = options[Math.floor(Math.random() * options.length)];
-        setTimeout(() => {
-          if (roomData && (roomData.status === 'voting' || roomData.status === 'tiebreak') && roomData.players[p.id]?.alive && !roomData.players[p.id].voteTarget) {
-            roomData.players[p.id].voteTarget = pick.id; renderAll();
-          }
-        }, isTie ? (4000 + Math.random() * 8000) : (15000 + Math.random() * 45000));
+        setTimeout(() => { if (roomData && (roomData.status === 'voting' || roomData.status === 'tiebreak') && roomData.players[p.id]?.alive && !roomData.players[p.id].voteTarget) { roomData.players[p.id].voteTarget = pick.id; renderAll(); } }, isTie ? (4000 + Math.random() * 8000) : (15000 + Math.random() * 45000));
       }
     }
   });
@@ -1178,15 +1142,11 @@ function botLoopTick() {
 
 function resolveBotVoting(alivePlayers) {
   if (roomData.mode === 'killer') {
-    const killer = alivePlayers.find(p => p.role === 'killer');
-    const votesAgainstKiller = killer ? alivePlayers.filter(v => v.voteTarget === killer.id).length : 0;
-    if (killer && votesAgainstKiller === 0 && killer.voteTarget && roomData.players[killer.voteTarget]?.alive) {
-      applyVictimEvent([roomData.players[killer.voteTarget]], `🗡️ لم يصوّت أحد على القاتل الخفي! انحسب صوته هو فقط.`, false); return;
-    }
+    const killer = alivePlayers.find(p => p.role === 'killer'), votesAgainstKiller = killer ? alivePlayers.filter(v => v.voteTarget === killer.id).length : 0;
+    if (killer && votesAgainstKiller === 0 && killer.voteTarget && roomData.players[killer.voteTarget]?.alive) { applyVictimEvent([roomData.players[killer.voteTarget]], `🗡️ لم يصوّت أحد على القاتل الخفي! انحسب صوته فقط.`, false); return; }
   }
   const candidates = (roomData.status === 'tiebreak' && roomData.tiedIds.length > 0) ? alivePlayers.filter(p => roomData.tiedIds.includes(p.id)) : alivePlayers;
-  const counts = {}; candidates.forEach(c => { counts[c.id] = 0; });
-  alivePlayers.forEach(v => { if (v.voteTarget && counts.hasOwnProperty(v.voteTarget)) counts[v.voteTarget]++; });
+  const counts = {}; candidates.forEach(c => { counts[c.id] = 0; }); alivePlayers.forEach(v => { if (v.voteTarget && counts.hasOwnProperty(v.voteTarget)) counts[v.voteTarget]++; });
   let maxVotes = -1; Object.values(counts).forEach(v => { if (v > maxVotes) maxVotes = v; });
   const top = candidates.filter(c => counts[c.id] === maxVotes);
   if (top.length > 1 && roomData.status === 'voting') {
@@ -1203,17 +1163,22 @@ function applyVictimEvent(victims, customMsg, killerCaught) {
   getSortedPlayers(roomData).forEach(p => { p.voteTarget = ''; });
   const victimIds = victims.map(v => v.id), victimNamesStr = victims.map(v => roomData.mode === 'movie' ? `${v.name} (${v.character})` : v.name).join(' و ');
   const detailText = roomData.mode === 'vault' ? `-${totalDeducted.toLocaleString()} ريال` : (roomData.mode === 'killer' ? (killerCaught ? 'كان هو القاتل الخفي!' : 'كان لاعباً بريئاً!') : `نقاط الشخصية: ${victims.map(v => v.charPoints).join('، ')}`);
-  roomData.status = 'victim_reveal'; roomData.phaseEndTime = Date.now() + 4200;
+  const waitMs = (victimIds.length * 1050) + 3800;
+  roomData.status = 'victim_reveal'; roomData.phaseEndTime = Date.now() + waitMs;
   roomData.lastEvent = { id: 'ev_' + Date.now(), targetIds: victimIds, targetId: victimIds[0], victimName: victimNamesStr, victimCount: victims.length, detailText, remainingText: roomData.mode === 'vault' ? `المتبقي في الصندوق: ${roomData.pot.toLocaleString()} ريال` : (customMsg || ''), killerCaught };
-  triggerVisualLightning(victimIds);
-  setTimeout(() => { if (!roomData) return; victims.forEach(v => { if (roomData.players[v.id]) roomData.players[v.id].alive = false; }); addChatMessage('النظام', customMsg || `⚡ صُعق (${victimNamesStr})!`, 'system'); renderAll(); }, 1150);
+  triggerVisualLightning(victimIds).then(() => {
+    if (!roomData) return;
+    victims.forEach(v => { if (roomData.players[v.id]) roomData.players[v.id].alive = false; });
+    addChatMessage('النظام', customMsg || `⚡ صُعق (${victimNamesStr})!`, 'system');
+    renderAll();
+  });
 }
 
 function resolveBotVaultShowdown(p1, p2) {
   const c1 = p1.showdownChoice, c2 = p2.showdownChoice, pot = roomData.pot; roomData.status = 'resolving_showdown'; stopAllTensionAudio();
   if (c1 === 'share' && c2 === 'share') { const h = Math.floor(pot / 2); p1.totalEarnings += h; p2.totalEarnings += h; roomData.status = 'game_over'; roomData.roundSummary = `🤝 تقاسم الفائزان المبلغ (${h.toLocaleString()} لكل لاعب)!`; renderAll(); return; }
-  if (c1 !== c2) { const st = c1 === 'steal' ? p1 : p2, bt = c1 === 'share' ? p1 : p2; st.totalEarnings += pot; triggerVisualLightning([bt.id]); setTimeout(() => { bt.alive = false; roomData.status = 'game_over'; roomData.roundSummary = `🗡️ غدر (${st.name}) بـ (${bt.name}) وأخذ (${pot.toLocaleString()})!`; renderAll(); }, 1300); return; }
-  triggerVisualLightning([p1.id, p2.id]); setTimeout(() => { p1.alive = false; p2.alive = false; roomData.status = 'game_over'; roomData.roundSummary = `⚡ كلاهما غدر! صُعق الاثنان وضاع الصندوق!`; renderAll(); }, 1300);
+  if (c1 !== c2) { const st = c1 === 'steal' ? p1 : p2, bt = c1 === 'share' ? p1 : p2; st.totalEarnings += pot; triggerVisualLightning([bt.id]).then(() => { bt.alive = false; roomData.status = 'game_over'; roomData.roundSummary = `🗡️ غدر (${st.name}) بـ (${bt.name}) وأخذ (${pot.toLocaleString()})!`; renderAll(); }); return; }
+  triggerVisualLightning([p1.id, p2.id]).then(() => { p1.alive = false; p2.alive = false; roomData.status = 'game_over'; roomData.roundSummary = `⚡ كلاهما غدر! صُعق الاثنان وضاع الصندوق!`; renderAll(); });
 }
 
 function resolveBotMovieShowdown(p1, p2) {
@@ -1221,12 +1186,10 @@ function resolveBotMovieShowdown(p1, p2) {
   if (c1 !== c2) {
     const w = c1 === 'vote' ? p1 : p2, l = c1 === 'vote' ? p2 : p1;
     w.totalEarnings = (w.totalEarnings || 0) + w.charPoints; l.totalEarnings = (l.totalEarnings || 0) + Math.floor(l.charPoints / 2);
-    triggerVisualLightning([l.id]);
-    setTimeout(() => { l.alive = false; roomData.status = roomData.currentRound >= roomData.totalRounds ? 'game_over' : 'round_end'; roomData.roundSummary = `🎬 ضحّى (${l.name}) فأخذ نصف نقاطه (${Math.floor(l.charPoints / 2)})، وفاز (${w.name}) بـ (${w.charPoints})!`; renderAll(); }, 1300); return;
+    triggerVisualLightning([l.id]).then(() => { l.alive = false; roomData.status = roomData.currentRound >= roomData.totalRounds ? 'game_over' : 'round_end'; roomData.roundSummary = `🎬 ضحّى (${l.name}) فأخذ نصف نقاطه، وفاز (${w.name})!`; renderAll(); }); return;
   }
   if (!isSecond) { playTieHornSound(); roomData.status = 'movie_tie_vote'; p1.showdownChoice = ''; p2.showdownChoice = ''; if (p1.isBot) p1.showdownChoice = Math.random() < 0.5 ? 'sacrifice' : 'vote'; if (p2.isBot) p2.showdownChoice = Math.random() < 0.5 ? 'sacrifice' : 'vote'; addChatMessage('النظام', `⚖️ تعادل في القرار النهائي! حسم تصويت مرة ثانية!`, 'system'); renderAll(); return; }
-  triggerVisualLightning([p1.id, p2.id]);
-  setTimeout(() => { p1.alive = false; p2.alive = false; roomData.status = roomData.currentRound >= roomData.totalRounds ? 'game_over' : 'round_end'; roomData.roundSummary = `⚡ استمر التعادل! صُعق الاثنان ولا يوجد فائز!`; renderAll(); }, 1300);
+  triggerVisualLightning([p1.id, p2.id]).then(() => { p1.alive = false; p2.alive = false; roomData.status = roomData.currentRound >= roomData.totalRounds ? 'game_over' : 'round_end'; roomData.roundSummary = `⚡ استمر التعادل! صُعق الاثنان ولا يوجد فائز!`; renderAll(); });
 }
 
 // ======================= 2. الاتصال الأونلاين (Firebase) =======================
@@ -1296,9 +1259,7 @@ async function startNewOnlineRound(roundNum, players) {
   const mode = roomData.mode || 'vault', roundPot = roomData.initialPot || 150000;
   const values = distributeUniqueValues(players.length, roundPot), chars = assignMovieCharacters(players.length), killerIdx = Math.floor(Math.random() * players.length);
   const updated = {};
-  players.forEach((p, idx) => {
-    updated[p.id] = { ...p, alive: true, secretVal: values[idx], role: (mode === 'killer' && idx === killerIdx) ? 'killer' : 'citizen', character: chars[idx].name, charPoints: chars[idx].points, charBio: chars[idx].bio, voteTarget: '', showdownChoice: '' };
-  });
+  players.forEach((p, idx) => { updated[p.id] = { ...p, alive: true, secretVal: values[idx], role: (mode === 'killer' && idx === killerIdx) ? 'killer' : 'citizen', character: chars[idx].name, charPoints: chars[idx].points, charBio: chars[idx].bio, voteTarget: '', showdownChoice: '' }; });
   await fbPatch(`rooms/${currentRoomCode}`, { status: 'voting', currentRound: roundNum, pot: roundPot, phaseEndTime: Date.now() + 120000, tiedIds: [], lastEvent: null, players: updated });
 }
 
@@ -1360,21 +1321,22 @@ async function pushOnlineVictim(victims, customMsg, killerCaught) {
   const totalDeducted = victims.reduce((sum, v) => sum + (v.secretVal || 0), 0), newPot = roomData.mode === 'vault' ? Math.max(0, roomData.pot - totalDeducted) : roomData.pot;
   const detailText = roomData.mode === 'vault' ? `-${totalDeducted.toLocaleString()} ريال` : (roomData.mode === 'killer' ? (killerCaught ? 'كان هو القاتل الخفي!' : 'كان لاعباً بريئاً!') : `نقاط الشخصية: ${victims.map(v => v.charPoints).join('، ')}`);
   const updated = {}; getSortedPlayers(roomData).forEach(p => { updated[p.id] = { ...p, alive: victimIds.includes(p.id) ? false : p.alive, voteTarget: '' }; });
-  await fbPatch(`rooms/${currentRoomCode}`, { status: 'victim_reveal', pot: newPot, phaseEndTime: Date.now() + 4200, lastEvent: { id: 'ev_' + Date.now(), targetIds: victimIds, targetId: victimIds[0], victimName: victimNamesStr, victimCount: victims.length, detailText, remainingText: roomData.mode === 'vault' ? `المتبقي: ${newPot.toLocaleString()} ريال` : (customMsg || ''), killerCaught }, players: updated });
+  const waitMs = (victimIds.length * 1050) + 3800;
+  await fbPatch(`rooms/${currentRoomCode}`, { status: 'victim_reveal', pot: newPot, phaseEndTime: Date.now() + waitMs, lastEvent: { id: 'ev_' + Date.now(), targetIds: victimIds, targetId: victimIds[0], victimName: victimNamesStr, victimCount: victims.length, detailText, remainingText: roomData.mode === 'vault' ? `المتبقي: ${newPot.toLocaleString()} ريال` : (customMsg || ''), killerCaught }, players: updated });
 }
 
 async function resolveOnlineVaultShowdown(p1, p2) {
   const c1 = p1.showdownChoice, c2 = p2.showdownChoice, pot = roomData.pot, u = {}; getSortedPlayers(roomData).forEach(p => { u[p.id] = { ...p }; });
   if (c1 === 'share' && c2 === 'share') { const h = Math.floor(pot / 2); u[p1.id].totalEarnings += h; u[p2.id].totalEarnings += h; await fbPatch(`rooms/${currentRoomCode}`, { players: u }); await finishOnlineRound(`🤝 تقاسم الفائزان المبلغ (${h.toLocaleString()} لكل لاعب)`); return; }
-  if (c1 !== c2) { const st = c1 === 'steal' ? p1 : p2, bt = c1 === 'share' ? p1 : p2; u[bt.id].alive = false; u[st.id].totalEarnings += pot; await fbPatch(`rooms/${currentRoomCode}`, { players: u, lastEvent: { id: 'ev_' + Date.now(), targetIds: [bt.id] } }); setTimeout(() => finishOnlineRound(`🗡️ غدر (${st.name}) بـ (${bt.name})!`), 1300); return; }
-  u[p1.id].alive = false; u[p2.id].alive = false; await fbPatch(`rooms/${currentRoomCode}`, { players: u, lastEvent: { id: 'ev_' + Date.now(), targetIds: [p1.id, p2.id] } }); setTimeout(() => finishOnlineRound(`⚡ كلاهما غدر! صُعق الاثنان!`), 1300);
+  if (c1 !== c2) { const st = c1 === 'steal' ? p1 : p2, bt = c1 === 'share' ? p1 : p2; u[bt.id].alive = false; u[st.id].totalEarnings += pot; await fbPatch(`rooms/${currentRoomCode}`, { players: u, lastEvent: { id: 'ev_' + Date.now(), targetIds: [bt.id] } }); setTimeout(() => finishOnlineRound(`🗡️ غدر (${st.name}) بـ (${bt.name})!`), 1500); return; }
+  u[p1.id].alive = false; u[p2.id].alive = false; await fbPatch(`rooms/${currentRoomCode}`, { players: u, lastEvent: { id: 'ev_' + Date.now(), targetIds: [p1.id, p2.id] } }); setTimeout(() => finishOnlineRound(`⚡ كلاهما غدر! صُعق الاثنان!`), 2700);
 }
 
 async function resolveOnlineMovieShowdown(p1, p2) {
   const c1 = p1.showdownChoice, c2 = p2.showdownChoice, isSec = (roomData.status === 'movie_tie_vote'), u = {}; getSortedPlayers(roomData).forEach(p => { u[p.id] = { ...p }; });
-  if (c1 !== c2) { const w = c1 === 'vote' ? p1 : p2, l = c1 === 'vote' ? p2 : p1; u[l.id].alive = false; u[w.id].totalEarnings = (u[w.id].totalEarnings || 0) + w.charPoints; u[l.id].totalEarnings = (u[l.id].totalEarnings || 0) + Math.floor(l.charPoints / 2); await fbPatch(`rooms/${currentRoomCode}`, { players: u, lastEvent: { id: 'ev_' + Date.now(), targetIds: [l.id] } }); setTimeout(() => finishOnlineRound(`🎬 ضحّى (${l.name}) فأخذ نصف نقاطه، وفاز (${w.name})!`), 1300); return; }
+  if (c1 !== c2) { const w = c1 === 'vote' ? p1 : p2, l = c1 === 'vote' ? p2 : p1; u[l.id].alive = false; u[w.id].totalEarnings = (u[w.id].totalEarnings || 0) + w.charPoints; u[l.id].totalEarnings = (u[l.id].totalEarnings || 0) + Math.floor(l.charPoints / 2); await fbPatch(`rooms/${currentRoomCode}`, { players: u, lastEvent: { id: 'ev_' + Date.now(), targetIds: [l.id] } }); setTimeout(() => finishOnlineRound(`🎬 ضحّى (${l.name}) فأخذ نصف نقاطه، وفاز (${w.name})!`), 1500); return; }
   if (!isSec) { u[p1.id].showdownChoice = ''; u[p2.id].showdownChoice = ''; await fbPatch(`rooms/${currentRoomCode}`, { status: 'movie_tie_vote', players: u }); return; }
-  u[p1.id].alive = false; u[p2.id].alive = false; await fbPatch(`rooms/${currentRoomCode}`, { players: u, lastEvent: { id: 'ev_' + Date.now(), targetIds: [p1.id, p2.id] } }); setTimeout(() => finishOnlineRound(`⚡ استمر التعادل! صُعق الاثنان ولا يوجد فائز!`), 1300);
+  u[p1.id].alive = false; u[p2.id].alive = false; await fbPatch(`rooms/${currentRoomCode}`, { players: u, lastEvent: { id: 'ev_' + Date.now(), targetIds: [p1.id, p2.id] } }); setTimeout(() => finishOnlineRound(`⚡ استمر التعادل! صُعق الاثنان ولا يوجد فائز!`), 2700);
 }
 
 async function finishOnlineRound(summary) { await fbPatch(`rooms/${currentRoomCode}`, { status: roomData.currentRound >= roomData.totalRounds ? 'game_over' : 'round_end', roundSummary: summary }); }
@@ -1457,10 +1419,9 @@ function renderAll() {
     lockStrip.textContent = !me?.alive ? '💀 تم صعقك!' : (me.voteTarget ? 'تم قفل تصويتك السري 🔒' : 'لم تقم بالتصويت بعد...');
     instrPill.textContent = mode === 'movie' ? 'اضغط على اسم أي لاعب لعرض صفة شخصيته ومعلومتها ونقاطها!' : 'اضغط مباشرة على دائرة أي لاعب حي للتصويت السري';
   } else if (roomData.status === 'tiebreak') {
-    lockStrip.textContent = `⚖️ تعادل! حسم 20 ثانية`; instrPill.textContent = 'إذا استمر التعادل يُقصى جميع المتعادلين معاً!';
+    lockStrip.textContent = `⚖️ تعادل! حسم 20 ثانية`; instrPill.textContent = 'إذا استمر التعادل يُقصى المتعادلان واحد وراء الثاني!';
   }
 
-  // رسم الدائرة: في طور فيلم سيركل يطلع فقط أسامي اللاعبين!
   const container = document.getElementById('playersContainer'); container.innerHTML = '';
   const total = players.length, radiusPercent = 40.5, isTiebreak = (roomData.status === 'tiebreak' && roomData.tiedIds?.length > 0);
   players.forEach((p, idx) => {
@@ -1474,7 +1435,6 @@ function renderAll() {
     if (isTiebreak) node.style.opacity = isTied ? '1' : '0.2';
     node.style.left = (50 + radiusPercent * Math.cos(angle)) + '%'; node.style.top = (50 + radiusPercent * Math.sin(angle)) + '%';
     node.innerHTML = `${isTied ? '<div class="tie-arrow-head"></div>' : ''}<div class="player-disc">${idx + 1}</div><div class="player-name">${p.name}</div>`;
-
     if (roomData.status !== 'lobby') {
       node.onclick = () => {
         if (mode === 'movie') openCharInfoModal(p.id);
