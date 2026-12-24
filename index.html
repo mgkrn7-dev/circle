@@ -185,6 +185,7 @@
 
   .hud-mini-btn { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); color: #fff; padding: 6px 10px; border-radius: 10px; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
   .hud-mini-btn.exit { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+  .hud-mini-btn.test-sound { border-color: rgba(56, 189, 248, 0.55); color: var(--cyan); }
 
   .stats-grid { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
   .stat-box { background: #121622; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 9px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; text-align: center; }
@@ -416,6 +417,7 @@
     <div class="hud-controls-row">
       <button class="hud-mini-btn exit" onclick="leaveRoomToHome()">خروج</button>
       <button class="hud-mini-btn" onclick="openRules()">📜 القواعد</button>
+      <button class="hud-mini-btn test-sound" onclick="unlockAudio(); playBananPulse(1.0);">🔊 تجربة 40s</button>
       <div class="hud-pot-pill" id="topBadgePill">💰 الصندوق: <span id="topPotText">150,000</span></div>
       <div id="topTimerChip" class="hud-timer-chip">02:00</div>
     </div>
@@ -545,7 +547,7 @@
       <li><b>💰 الخزنة العظمى:</b> يتوزع مبلغ الصندوق (50k/100k/150k) سراً بأرقام فريدة؛ من يُصعق ينخصم مبلغه. آخر لاعبين يختاران <b>تقاسم</b> أو <b>غدر</b>.</li>
       <li><b>🗡️ القاتل الخفي:</b> لاعب واحد يكون <b>القاتل الخفي</b>. إذا لم يأتِ عليه أي صوت في الدورة <b>يُحسب صوته هو فقط</b> ويُصعق هدفه! إذا أُقصي القاتل تنتهي اللعبة بفوز الباقين، وإذا بقي آخر لاعبين يفوز القاتل دايركت.</li>
       <li><b>🎬 فيلم سيركل الأساسي:</b> في الدائرة تظهر <b>أسامي اللاعبين فقط</b>. اضغط على أي لاعب لتظهر لك <b>صفة الشخصية ومعلومة خيالية عنها وكم نقاطها</b>، ثم صوّت ضده إذا أردت.</li>
-      <li><b>الصوتيات والبرق:</b> ساعة حقيقية تيك توك ← عند 40 ثانية يبدأ لحن (بانن بانن) السينمائي الهادئ ويستمر لين الصفر ← دقات قلب آخر 10 ثوانٍ ← تموج مغناطيسي آخر 4 ثوانٍ ← رعد وبرق يصعق نفس اللاعب المقصود بالضبط!</li>
+      <li><b>الصوتيات والبرق:</b> ساعة حقيقية تيك توك ← عند 40 ثانية يبدأ لحن (بانن بانن) السينمائي <b>بسرعة ثابتة</b> ويستمر لين الصفر ← دقات قلب آخر 10 ثوانٍ ← تموج مغناطيسي آخر 4 ثوانٍ ← رعد وبرق يصعق نفس اللاعب المقصود بالضبط!</li>
     </ol>
     <button class="btn btn-red" style="margin-bottom:0;" onclick="closeRules()">فهمت القواعد</button>
   </div>
@@ -687,7 +689,6 @@ function unlockAudio() {
         masterGain = audioCtx.createGain();
         masterGain.gain.setValueAtTime(1.0, audioCtx.currentTime);
 
-        // صدى سينمائي خفيف (Delay Echo Feedback)
         echoBus = audioCtx.createDelay();
         echoBus.delayTime.setValueAtTime(0.24, audioCtx.currentTime);
         const echoFilter = audioCtx.createBiquadFilter();
@@ -743,14 +744,13 @@ function playClockTick(intensity = 0.5) {
   } catch (e) {}
 }
 
-// 2. نبضة (بانن... بانن...) سينمائية دافئة وواضحة جداً على سماعة الآيفون بدون إزعاج
-function playBananPulse(intensity = 0.85) {
+// 2. نبضة (بانن... بانن...) سينمائية دافئة وواضحة جداً على سماعة الآيفون بدون إزعاج وبسرعة ثابتة
+function playBananPulse(intensity = 0.9) {
   try {
     if (!audioCtx || !masterGain || !echoBus) return;
     const now = audioCtx.currentTime;
 
     const hit = (offset, fStart, fEnd, vol, dur) => {
-      // ترددات واضحة ومسموعة على سماعة الجوال (Sine + Triangle دافئة)
       const oscMain = audioCtx.createOscillator();
       oscMain.type = 'sine';
       oscMain.frequency.setValueAtTime(fStart, now + offset);
@@ -787,8 +787,7 @@ function playBananPulse(intensity = 0.85) {
       oscBody.stop(now + offset + dur + 0.05);
     };
 
-    const baseVol = 0.58 + intensity * 0.24;
-    // "با" ثم "نن" بنفس الإيقاع السينمائي الهادئ
+    const baseVol = 0.62 * intensity;
     hit(0, 142, 96, baseVol, 0.28);
     hit(0.22, 126, 82, baseVol * 0.9, 0.36);
   } catch (e) {}
@@ -889,7 +888,7 @@ function stopAllTensionAudio() {
 
 // التسلسل الصوتي الدقيق:
 // - فوق 40 ثانية: صوت الساعة الحقيقية فقط (تيك - توك)
-// - من 40 ثانية لين الصفر (00:00): يشتغل لحن (بانن - بانن) السينمائي الهادئ باستمرار
+// - من 40 ثانية لين الصفر (00:00): يشتغل لحن (بانن - بانن) على نفس السرعة الثابتة بدون أي تسارع (950ms)
 // - آخر 10 ثوانٍ: تنضاف دقات القلب السريعة + تيك توك سريع
 // - آخر 4 ثوانٍ: ينضاف التموج المغناطيسي المتصاعد
 function updateTensionAudio(remMs, isTiebreak) {
@@ -906,12 +905,10 @@ function updateTensionAudio(remMs, isTiebreak) {
       nextTickTime = nowMs + tickMs;
     }
   } else {
-    // من 40 ثانية إلى الصفر: نبضة سينمائية عميقة وهادئة شغالة باستمرار
-    const p40 = Math.min(1, Math.max(0, (40 - remSec) / 40));
-    const bananInterval = Math.max(680, 1060 - p40 * 320);
+    // سرعة ثابتة تماماً (950ms) بدون أي تسارع من الثانية 40 لين الصفر
     if (nowMs >= nextBananTime) {
-      playBananPulse(0.65 + p40 * 0.35);
-      nextBananTime = nowMs + bananInterval;
+      playBananPulse(0.95);
+      nextBananTime = nowMs + 950;
     }
 
     if (remSec <= 10.0 || isTiebreak) {
