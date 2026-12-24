@@ -545,7 +545,7 @@
       <li><b>💰 الخزنة العظمى:</b> يتوزع مبلغ الصندوق (50k/100k/150k) سراً بأرقام فريدة؛ من يُصعق ينخصم مبلغه. آخر لاعبين يختاران <b>تقاسم</b> أو <b>غدر</b>.</li>
       <li><b>🗡️ القاتل الخفي:</b> لاعب واحد يكون <b>القاتل الخفي</b>. إذا لم يأتِ عليه أي صوت في الدورة <b>يُحسب صوته هو فقط</b> ويُصعق هدفه! إذا أُقصي القاتل تنتهي اللعبة بفوز الباقين، وإذا بقي آخر لاعبين يفوز القاتل دايركت.</li>
       <li><b>🎬 فيلم سيركل الأساسي:</b> في الدائرة تظهر <b>أسامي اللاعبين فقط</b>. اضغط على أي لاعب لتظهر لك <b>صفة الشخصية ومعلومة خيالية عنها وكم نقاطها</b>، ثم صوّت ضده إذا أردت.</li>
-      <li><b>الصوتيات والبرق:</b> ساعة حقيقية تيك توك ← عند 40 ثانية يبدأ <b>دق طبول حرب ضخمة داخل قلعة بصدى حقيقي</b> ← دقات قلب آخر 10 ثوانٍ ← تموج مغناطيسي آخر 4 ثوانٍ ← رعد وبرق يصعق نفس اللاعب المقصود بالضبط!</li>
+      <li><b>الصوتيات والبرق:</b> بداية اللعبة تكتكة ساعة + بيس ← آخر 40 ثانية <b>بوق حرب ملحمي مرعب</b> ← آخر 10 ثوانٍ <b>عد تنازلي حاد بدون طراطيع</b> ← آخر 4 ثوانٍ <b>تموج مغناطيسي متصاعد</b> ← عند الصفر <b>صاعقة كهربائية ورعد</b>!</li>
     </ol>
     <button class="btn btn-red" style="margin-bottom:0;" onclick="closeRules()">فهمت القواعد</button>
   </div>
@@ -661,28 +661,27 @@ let activeShockTargetIds = [];
 let delayModalUntil = 0;
 let inspectingPlayerId = '';
 
-// ==================== محرك الصوتيات (طبول حرب داخل قلعة بصدى حقيقي Convolver Reverb) ====================
+// ==================== محرك الصوتيات المطابق للمقاطع الثلاثة ====================
 let audioCtx = null;
 let castleReverbNode = null;
 let chargeNodes = null, chargeRunning = false;
 let nextTickTime = 0;
 let tickParity = 0;
-let nextDrumTime = 0;
-let nextHeartTime = 0;
+let nextHornTime = 0;
+let nextCountdownTime = 0;
 let lastProcessedEventId = '';
 let lastStatusSeen = '';
 let hostLock = false;
 
-function buildCastleReverb(ctx) {
-  const duration = 2.1; // طول صدى القلعة الحجرية
-  const decay = 3.2;
+function buildHallReverb(ctx) {
+  const duration = 2.4;
+  const decay = 3.0;
   const sampleRate = ctx.sampleRate;
   const length = sampleRate * duration;
   const impulse = ctx.createBuffer(2, length, sampleRate);
   for (let ch = 0; ch < 2; ch++) {
     const channelData = impulse.getChannelData(ch);
     for (let i = 0; i < length; i++) {
-      // نبضة ضوضاء مخففة بالتدريج تحاكي ارتداد الصوت داخل قاعة قلعة حجرية
       channelData[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, decay);
     }
   }
@@ -697,7 +696,7 @@ function unlockAudio() {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (AC) {
         audioCtx = new AC();
-        castleReverbNode = buildCastleReverb(audioCtx);
+        castleReverbNode = buildHallReverb(audioCtx);
         castleReverbNode.connect(audioCtx.destination);
       }
     }
@@ -707,130 +706,129 @@ function unlockAudio() {
   } catch (e) {}
 }
 
-// 1. صوت ساعة حقيقية (تيك - توك)
-function playClockTick(intensity = 0.5) {
+// 1. بداية اللعبة (مطابق لـ video_2.mp4): تكتكة ساعة حادة + بيس مكتوم خفيف
+function playStartClockTick(withBass = false) {
   try {
     if (!audioCtx) return;
     const now = audioCtx.currentTime;
     const isTick = (tickParity++ % 2 === 0);
 
+    // تكتكة الساعة الحادة
     const osc = audioCtx.createOscillator();
     const g = audioCtx.createGain();
-    osc.type = 'square';
-    osc.frequency.setValueAtTime(isTick ? 1600 : 1200, now);
-    g.gain.setValueAtTime(0.05 + intensity * 0.05, now);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.018);
-
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(isTick ? 1950 : 1480, now);
+    g.gain.setValueAtTime(0.08, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
     osc.connect(g);
     g.connect(audioCtx.destination);
     osc.start(now);
-    osc.stop(now + 0.022);
+    osc.stop(now + 0.025);
+
+    // ضربة بيس عميقة وخفيفة مع بداية كل نبضة ثانية
+    if (withBass) {
+      const sub = audioCtx.createOscillator();
+      const subG = audioCtx.createGain();
+      sub.type = 'sine';
+      sub.frequency.setValueAtTime(95, now);
+      sub.frequency.exponentialRampToValueAtTime(42, now + 0.16);
+      subG.gain.setValueAtTime(0.28, now);
+      subG.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      sub.connect(subG);
+      subG.connect(audioCtx.destination);
+      sub.start(now);
+      sub.stop(now + 0.24);
+    }
   } catch (e) {}
 }
 
-// 2. طبول حرب سينمائية داخل قلعة بصدى حقيقي ناعم (مطابق للمقطع)
-function playWarDrumPulse(intensity = 1.0) {
+// 2. آخر 40 ثانية (مطابق لـ video_1.mp4): بوق الحرب / الإنذار الملحمي العميق بصدى واسع
+function playWarHorn40s() {
   try {
     unlockAudio();
     if (!audioCtx) return;
     const now = audioCtx.currentTime;
+    const dur = 2.6;
 
-    // 1) طبقة الـ Boom العميقة للطبل الضخم
-    const subOsc = audioCtx.createOscillator();
-    subOsc.type = 'sine';
-    subOsc.frequency.setValueAtTime(88, now);
-    subOsc.frequency.exponentialRampToValueAtTime(30, now + 0.62);
+    // طبقتان متناغمتان لصنع صوت البوق المرعب
+    const osc1 = audioCtx.createOscillator();
+    const osc2 = audioCtx.createOscillator();
+    osc1.type = 'sawtooth';
+    osc2.type = 'triangle';
 
-    const subGain = audioCtx.createGain();
-    subGain.gain.setValueAtTime(0.001, now);
-    subGain.gain.linearRampToValueAtTime(0.95 * intensity, now + 0.018);
-    subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.92);
+    // هبوط خفيف جداً يعطي إحساس البوق الضخم في المقطع الأول
+    osc1.frequency.setValueAtTime(92, now);
+    osc1.frequency.linearRampToValueAtTime(86, now + dur);
 
-    // 2) طبقة جسم الطبل الثقيل (Triangle مفلترة)
-    const bodyOsc = audioCtx.createOscillator();
-    bodyOsc.type = 'triangle';
-    bodyOsc.frequency.setValueAtTime(140, now);
-    bodyOsc.frequency.exponentialRampToValueAtTime(48, now + 0.35);
+    osc2.frequency.setValueAtTime(46, now);
+    osc2.frequency.linearRampToValueAtTime(43, now + dur);
 
-    const bodyFilter = audioCtx.createBiquadFilter();
-    bodyFilter.type = 'lowpass';
-    bodyFilter.frequency.setValueAtTime(220, now);
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(420, now);
+    filter.frequency.exponentialRampToValueAtTime(190, now + dur);
 
-    const bodyGain = audioCtx.createGain();
-    bodyGain.gain.setValueAtTime(0.001, now);
-    bodyGain.gain.linearRampToValueAtTime(0.45 * intensity, now + 0.012);
-    bodyGain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.45, now + 0.25);
+    gain.gain.setValueAtTime(0.42, now + 1.4);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
-    // 3) طبقة ضربة الجلد المكتومة داخل القلعة
-    const noiseDur = 0.14;
-    const noiseBuf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * noiseDur), audioCtx.sampleRate);
-    const data = noiseBuf.getChannelData(0);
-    for (let i = 0; i < data.length; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.038));
-    }
-    const noise = audioCtx.createBufferSource();
-    noise.buffer = noiseBuf;
+    osc1.connect(filter);
+    osc2.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
 
-    const noiseFilter = audioCtx.createBiquadFilter();
-    noiseFilter.type = 'lowpass';
-    noiseFilter.frequency.setValueAtTime(340, now);
-
-    const noiseGain = audioCtx.createGain();
-    noiseGain.gain.setValueAtTime(0.42 * intensity, now);
-    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + noiseDur);
-
-    // التوصيل المباشر (Dry)
-    subOsc.connect(subGain);
-    subGain.connect(audioCtx.destination);
-
-    bodyOsc.connect(bodyFilter);
-    bodyFilter.connect(bodyGain);
-    bodyGain.connect(audioCtx.destination);
-
-    noise.connect(noiseFilter);
-    noiseFilter.connect(noiseGain);
-    noiseGain.connect(audioCtx.destination);
-
-    // إرسال جزء خفيف لصوت صدى القلعة الحقيقي (Wet Reverb)
+    // صدى قاعة واسعة
     if (castleReverbNode) {
-      const wetGain = audioCtx.createGain();
-      wetGain.gain.setValueAtTime(0.32 * intensity, now);
-      bodyGain.connect(wetGain);
-      noiseGain.connect(wetGain);
-      wetGain.connect(castleReverbNode);
+      const wet = audioCtx.createGain();
+      wet.gain.setValueAtTime(0.45, now);
+      gain.connect(wet);
+      wet.connect(castleReverbNode);
     }
 
-    subOsc.start(now);
-    bodyOsc.start(now);
-    noise.start(now);
-    subOsc.stop(now + 0.95);
-    bodyOsc.stop(now + 0.58);
-    noise.stop(now + noiseDur + 0.02);
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + dur + 0.05);
+    osc2.stop(now + dur + 0.05);
   } catch (e) {}
 }
 
-// 3. دقات قلب (آخر 10 ثوانٍ)
-function playHeartbeat(intensity) {
+// 3. آخر 10 ثوانٍ (مطابق لـ video_3.mp4 لكن بدون صوت الطراطيع)
+function playLast10sPulse(intensity) {
   try {
     if (!audioCtx) return;
     const now = audioCtx.currentTime;
-    const thump = (offset, startFreq, endFreq, vol) => {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(startFreq, now + offset);
-      osc.frequency.exponentialRampToValueAtTime(endFreq, now + offset + 0.14);
-      gain.gain.setValueAtTime(0.001, now + offset);
-      gain.gain.linearRampToValueAtTime(vol, now + offset + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.22);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now + offset);
-      osc.stop(now + offset + 0.24);
-    };
-    const v = 0.42 + intensity * 0.22;
-    thump(0, 130, 52, v);
-    thump(0.16, 110, 44, v * 0.85);
+
+    // نغمة عد تنازلي إلكترونية حادة ونظيفة بدون أي ضوضاء طراطيع
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'triangle';
+    const baseFreq = 520 + intensity * 260;
+    osc.frequency.setValueAtTime(baseFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.65, now + 0.14);
+
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.3 + intensity * 0.18, now + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+    // نقرة الساعة النظيفة المصاحبة للعد
+    const click = audioCtx.createOscillator();
+    const cG = audioCtx.createGain();
+    click.type = 'sine';
+    click.frequency.setValueAtTime(1600, now);
+    cG.gain.setValueAtTime(0.12 + intensity * 0.08, now);
+    cG.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+
+    osc.connect(g);
+    g.connect(audioCtx.destination);
+    click.connect(cG);
+    cG.connect(audioCtx.destination);
+
+    osc.start(now);
+    click.start(now);
+    osc.stop(now + 0.2);
+    click.stop(now + 0.04);
   } catch (e) {}
 }
 
@@ -888,54 +886,52 @@ function stopEmCharge() {
 
 function stopAllTensionAudio() {
   stopEmCharge();
-  nextTickTime = 0; nextDrumTime = 0; nextHeartTime = 0;
+  nextTickTime = 0; nextHornTime = 0; nextCountdownTime = 0;
 }
 
-// التسلسل الصوتي الدقيق:
-// - فوق 40 ثانية: صوت الساعة (تيك - توك)
-// - من 40 ثانية لين الصفر (00:00): دق طبول حرب ضخمة داخل قلعة كل 1100ms بصدى حقيقي
-// - آخر 10 ثوانٍ: تنضاف دقات القلب + تيك توك سريع
-// - آخر 4 ثوانٍ: ينضاف التموج المغناطيسي المتصاعد
+// التسلسل الصوتي الدقيق حسب طلبك:
+// - بداية اللعبة (فوق 40 ثانية): تكتكة ساعة + بيس خفيف (المقطع الثاني)
+// - آخر 40 ثانية (40 إلى 10): بوق الحرب الملحمي العميق (المقطع الأول)
+// - آخر 10 ثوانٍ (10 إلى 0): عد تنازلي نظيف بدون طراطيع (المقطع الثالث)
+// - آخر 4 ثوانٍ: تموج مغناطيسي متصاعد فوق العد التنازلي
+// - عند الصفر (00:00): صوت صاعقة كهربائية ورعد حقيقي!
 function updateTensionAudio(remMs, isTiebreak) {
   const nowMs = Date.now(), remSec = remMs / 1000;
   if (remMs <= 0) { stopAllTensionAudio(); return; }
 
   if (!isTiebreak && remSec > 40.0) {
     stopEmCharge();
-    nextHeartTime = 0; nextDrumTime = 0;
-    const pEarly = Math.min(1, Math.max(0, (120 - remSec) / 80));
-    const tickMs = Math.max(480, 950 - pEarly * 450);
+    nextHornTime = 0; nextCountdownTime = 0;
     if (nowMs >= nextTickTime) {
-      playClockTick(pEarly * 0.5);
-      nextTickTime = nowMs + tickMs;
+      playStartClockTick(tickParity % 2 === 0);
+      nextTickTime = nowMs + 500;
+    }
+  } else if (!isTiebreak && remSec > 10.0) {
+    stopEmCharge();
+    nextCountdownTime = 0;
+    // بوق الحرب الملحمي كل 3.2 ثانية
+    if (nowMs >= nextHornTime) {
+      playWarHorn40s();
+      nextHornTime = nowMs + 3200;
+    }
+    // تكتكة خفيفة مستمرة
+    if (nowMs >= nextTickTime) {
+      playStartClockTick(false);
+      nextTickTime = nowMs + 500;
     }
   } else {
-    // دق طبول حرب ضخمة داخل قلعة بصدى حقيقي كل 1100ms
-    if (nowMs >= nextDrumTime) {
-      playWarDrumPulse(1.0);
-      nextDrumTime = nowMs + 1100;
+    nextHornTime = 0;
+    nextTickTime = 0;
+    const p10 = Math.min(1, Math.max(0, 1 - (Math.min(remSec, 10) / 10.0)));
+    const pulseMs = Math.max(380, 950 - p10 * 520);
+    if (nowMs >= nextCountdownTime) {
+      playLast10sPulse(p10);
+      nextCountdownTime = nowMs + pulseMs;
     }
-
-    if (remSec <= 10.0 || isTiebreak) {
-      const p10 = Math.min(1, Math.max(0, 1 - (Math.min(remSec, 10) / 10.0)));
-      const tickIntervalMs = Math.max(240, 580 - p10 * 320);
-      if (nowMs >= nextTickTime) {
-        playClockTick(0.45 + p10 * 0.55);
-        nextTickTime = nowMs + tickIntervalMs;
-      }
-      const heartIntervalMs = Math.max(360, 820 - p10 * 440);
-      if (nowMs >= nextHeartTime) {
-        playHeartbeat(p10);
-        nextHeartTime = nowMs + heartIntervalMs;
-      }
-      if (remSec <= 4.0) {
-        startEmCharge();
-        updateEmCharge(remMs);
-      } else {
-        stopEmCharge();
-      }
+    if (remSec <= 4.0) {
+      startEmCharge();
+      updateEmCharge(remMs);
     } else {
-      nextTickTime = 0; nextHeartTime = 0;
       stopEmCharge();
     }
   }
@@ -943,38 +939,42 @@ function updateTensionAudio(remMs, isTiebreak) {
 
 function playTieHornSound() {
   stopAllTensionAudio();
-  try {
-    unlockAudio(); if (!audioCtx) return;
-    const now = audioCtx.currentTime, dur = 1.0;
-    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(160, now); osc.frequency.exponentialRampToValueAtTime(110, now + dur);
-    gain.gain.setValueAtTime(0.001, now); gain.gain.linearRampToValueAtTime(0.32, now + 0.03); gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-    osc.connect(gain); gain.connect(audioCtx.destination);
-    osc.start(now); osc.stop(now + dur + 0.05);
-  } catch (e) {}
+  playWarHorn40s();
 }
 
-// 5. صوت البرق الحقيقي
+// 5. صوت الصاعقة الكهربائية والرعد الحقيقي عند الصفر
 function playLightningSound() {
   try {
     unlockAudio(); if (!audioCtx) return;
     const now = audioCtx.currentTime;
 
-    const rDur = 1.1;
+    const rDur = 1.15;
     const rBuf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * rDur), audioCtx.sampleRate);
     const rData = rBuf.getChannelData(0);
     for (let i = 0; i < rData.length; i++) {
-      rData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.35));
+      rData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.34));
     }
     const rumble = audioCtx.createBufferSource(); rumble.buffer = rBuf;
-    const rGain = audioCtx.createGain(); rGain.gain.setValueAtTime(0.65, now); rGain.gain.exponentialRampToValueAtTime(0.001, now + rDur);
-    rumble.connect(rGain); rGain.connect(audioCtx.destination); rumble.start(now);
+    const rFilter = audioCtx.createBiquadFilter(); rFilter.type = 'lowpass'; rFilter.frequency.setValueAtTime(1100, now);
+    const rGain = audioCtx.createGain(); rGain.gain.setValueAtTime(0.75, now); rGain.gain.exponentialRampToValueAtTime(0.001, now + rDur);
+    rumble.connect(rFilter); rFilter.connect(rGain); rGain.connect(audioCtx.destination); rumble.start(now);
 
+    // صعقة كهربائية حادة
+    const zap = audioCtx.createOscillator();
+    const zGain = audioCtx.createGain();
+    zap.type = 'sawtooth';
+    zap.frequency.setValueAtTime(920, now);
+    zap.frequency.exponentialRampToValueAtTime(65, now + 0.22);
+    zGain.gain.setValueAtTime(0.45, now);
+    zGain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+    zap.connect(zGain); zGain.connect(audioCtx.destination);
+    zap.start(now); zap.stop(now + 0.27);
+
+    // ضربة الرعد العميقة
     const boom = audioCtx.createOscillator(), bGain = audioCtx.createGain();
-    boom.type = 'sine'; boom.frequency.setValueAtTime(140, now); boom.frequency.exponentialRampToValueAtTime(32, now + 0.55);
-    bGain.gain.setValueAtTime(0.7, now); bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
-    boom.connect(bGain); bGain.connect(audioCtx.destination); boom.start(now); boom.stop(now + 0.62);
+    boom.type = 'sine'; boom.frequency.setValueAtTime(140, now); boom.frequency.exponentialRampToValueAtTime(30, now + 0.58);
+    bGain.gain.setValueAtTime(0.8, now); bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.62);
+    boom.connect(bGain); bGain.connect(audioCtx.destination); boom.start(now); boom.stop(now + 0.64);
   } catch (e) {}
 }
 
