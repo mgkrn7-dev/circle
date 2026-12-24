@@ -545,7 +545,7 @@
       <li><b>💰 الخزنة العظمى:</b> يتوزع مبلغ الصندوق (50k/100k/150k) سراً بأرقام فريدة؛ من يُصعق ينخصم مبلغه. آخر لاعبين يختاران <b>تقاسم</b> أو <b>غدر</b>.</li>
       <li><b>🗡️ القاتل الخفي:</b> لاعب واحد يكون <b>القاتل الخفي</b>. إذا لم يأتِ عليه أي صوت في الدورة <b>يُحسب صوته هو فقط</b> ويُصعق هدفه! إذا أُقصي القاتل تنتهي اللعبة بفوز الباقين، وإذا بقي آخر لاعبين يفوز القاتل دايركت.</li>
       <li><b>🎬 فيلم سيركل الأساسي:</b> في الدائرة تظهر <b>أسامي اللاعبين فقط</b>. اضغط على أي لاعب لتظهر لك <b>صفة الشخصية ومعلومة خيالية عنها وكم نقاطها</b>، ثم صوّت ضده إذا أردت.</li>
-      <li><b>الصوتيات والبرق:</b> ساعة تيك توك من البداية ← إيقاع بانن بانن عند 40 ثانية ← دقات قلب ووقت سريع آخر 10 ثوانٍ ← تموج مغناطيسي متصاعد آخر 4 ثوانٍ ← برق حقيقي متفرّع يتوقف عند حافة اللاعب بالضبط بدون ما يقطع اسمه!</li>
+      <li><b>الصوتيات والبرق:</b> ساعة حقيقية تيك توك من البداية ← لحن باس بانن بانن عند 40 ثانية ← دقات قلب ووقت سريع آخر 10 ثوانٍ ← تموج مغناطيسي متصاعد آخر 4 ثوانٍ ← برق حقيقي متفرّع يصعق اللاعب من عند رقمه بالضبط!</li>
     </ol>
     <button class="btn btn-red" style="margin-bottom:0;" onclick="closeRules()">فهمت القواعد</button>
   </div>
@@ -683,7 +683,7 @@ function unlockAudio() {
         comp.threshold.setValueAtTime(-16, audioCtx.currentTime);
         comp.ratio.setValueAtTime(6, audioCtx.currentTime);
         masterGain = audioCtx.createGain();
-        masterGain.gain.setValueAtTime(0.9, audioCtx.currentTime);
+        masterGain.gain.setValueAtTime(0.92, audioCtx.currentTime);
         masterGain.connect(comp);
         comp.connect(audioCtx.destination);
       }
@@ -692,66 +692,85 @@ function unlockAudio() {
   } catch (e) {}
 }
 
-// دقة ساعة (تيك - توك)
-function playClockTick(intensity) {
+// 1. صوت ساعة حقيقية (ميكانيكية: نقرة حادة نظيفة تيك - توك)
+function playClockTick(intensity = 0.5) {
   try {
     if (!audioCtx || !masterGain) return;
     const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const filter = audioCtx.createBiquadFilter();
-    const gain = audioCtx.createGain();
     const isTick = (tickParity++ % 2 === 0);
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime((isTick ? 920 : 680) + intensity * 120, now);
-    osc.frequency.exponentialRampToValueAtTime(isTick ? 280 : 210, now + 0.025);
+
+    // نقرة ضجيج قصيرة جداً تشبه ترس الساعة الحقيقية
+    const bufLen = Math.floor(audioCtx.sampleRate * 0.018);
+    const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.22));
+    }
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buf;
+
+    const filter = audioCtx.createBiquadFilter();
     filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(isTick ? 1100 : 800, now);
-    filter.Q.setValueAtTime(2.0, now);
-    const vol = 0.08 + intensity * 0.09;
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(vol, now + 0.003);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.036);
-    osc.connect(filter); filter.connect(gain); gain.connect(masterGain);
-    osc.start(now); osc.stop(now + 0.04);
+    filter.frequency.setValueAtTime(isTick ? 2400 : 1850, now);
+    filter.Q.setValueAtTime(3.2, now);
+
+    const g = audioCtx.createGain();
+    const vol = 0.14 + intensity * 0.14;
+    g.gain.setValueAtTime(vol, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
+
+    noise.connect(filter);
+    filter.connect(g);
+    g.connect(masterGain);
+    noise.start(now);
+    noise.stop(now + 0.025);
   } catch (e) {}
 }
 
-// إيقاع (بانن - بانن) عميق ومطابق لـ video_1.mov و video_2.mp4
+// 2. لحن باس عميق وناعم واحد يتكرر (بانن... بانن... بانن...) نفس المقاطع بدون أي إزعاج
 function playBananPulse(intensity = 0.9) {
   try {
     if (!audioCtx || !masterGain) return;
     const now = audioCtx.currentTime;
-    const osc1 = audioCtx.createOscillator();
-    const osc2 = audioCtx.createOscillator();
+
+    const osc = audioCtx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(72, now);
+    osc.frequency.exponentialRampToValueAtTime(52, now + 0.42);
+
+    const oscHarm = audioCtx.createOscillator();
+    oscHarm.type = 'triangle';
+    oscHarm.frequency.setValueAtTime(144, now);
+    oscHarm.frequency.exponentialRampToValueAtTime(104, now + 0.36);
+
+    const harmGain = audioCtx.createGain();
+    harmGain.gain.setValueAtTime(0.18, now);
+
     const filter = audioCtx.createBiquadFilter();
-    const gain = audioCtx.createGain();
-
-    osc1.type = 'sawtooth';
-    osc1.frequency.setValueAtTime(73.4, now); // D2 عميق
-    osc1.frequency.exponentialRampToValueAtTime(48.9, now + 0.34);
-
-    osc2.type = 'triangle';
-    osc2.frequency.setValueAtTime(146.8, now); // D3
-    osc2.frequency.exponentialRampToValueAtTime(98.0, now + 0.30);
-
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(420, now);
-    filter.frequency.exponentialRampToValueAtTime(110, now + 0.35);
-    filter.Q.setValueAtTime(2.2, now);
+    filter.frequency.setValueAtTime(220, now);
+    filter.exponentialRampToValueAtTime(85, now + 0.45);
 
-    const v = 0.28 + intensity * 0.14;
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(v, now + 0.025);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+    const env = audioCtx.createGain();
+    const vol = 0.42 + intensity * 0.25;
+    env.gain.setValueAtTime(0.001, now);
+    env.gain.linearRampToValueAtTime(vol, now + 0.03);
+    env.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
 
-    osc1.connect(filter); osc2.connect(filter);
-    filter.connect(gain); gain.connect(masterGain);
-    osc1.start(now); osc2.start(now);
-    osc1.stop(now + 0.40); osc2.stop(now + 0.40);
+    osc.connect(filter);
+    oscHarm.connect(harmGain);
+    harmGain.connect(filter);
+    filter.connect(env);
+    env.connect(masterGain);
+
+    osc.start(now);
+    oscHarm.start(now);
+    osc.stop(now + 0.50);
+    oscHarm.stop(now + 0.50);
   } catch (e) {}
 }
 
-// دقات قلب عميقة وواضحة (آخر 10 ثوانٍ)
+// 3. دقات قلب عميقة وواضحة (آخر 10 ثوانٍ)
 function playHeartbeat(intensity) {
   try {
     if (!audioCtx || !masterGain) return;
@@ -768,38 +787,38 @@ function playHeartbeat(intensity) {
       osc.connect(gain); gain.connect(masterGain);
       osc.start(now + offset); osc.stop(now + offset + 0.24);
     };
-    const v = 0.62 + intensity * 0.32;
-    thump(0, 120, 42, v);
-    thump(0.16, 98, 36, v * 0.85);
+    const v = 0.65 + intensity * 0.30;
+    thump(0, 118, 42, v);
+    thump(0.16, 96, 36, v * 0.85);
   } catch (e) {}
 }
 
-// صوت التموج المغناطيسي المتصاعد زي video_3.mov (آخر 4 ثوانٍ)
+// 4. صوت التموج المغناطيسي المتصاعد (آخر 4 ثوانٍ زي video_3.mov)
 function startEmCharge() {
   try {
     unlockAudio(); if (!audioCtx || !masterGain || chargeRunning) return;
     const now = audioCtx.currentTime;
 
     const oscMain = audioCtx.createOscillator();
-    oscMain.type = 'sawtooth';
-    oscMain.frequency.setValueAtTime(95, now);
+    oscMain.type = 'sine';
+    oscMain.frequency.setValueAtTime(110, now);
 
     const oscHarm = audioCtx.createOscillator();
     oscHarm.type = 'triangle';
-    oscHarm.frequency.setValueAtTime(190, now);
+    oscHarm.frequency.setValueAtTime(220, now);
 
     const mod = audioCtx.createOscillator();
     mod.type = 'sine';
-    mod.frequency.setValueAtTime(16, now);
+    mod.frequency.setValueAtTime(12, now);
     const modGain = audioCtx.createGain();
-    modGain.gain.setValueAtTime(22, now);
+    modGain.gain.setValueAtTime(18, now);
     mod.connect(modGain);
     modGain.connect(oscMain.frequency);
 
     const filter = audioCtx.createBiquadFilter();
     filter.type = 'bandpass';
-    filter.Q.setValueAtTime(3.6, now);
-    filter.frequency.setValueAtTime(300, now);
+    filter.Q.setValueAtTime(3.2, now);
+    filter.frequency.setValueAtTime(320, now);
 
     const gain = audioCtx.createGain();
     gain.gain.setValueAtTime(0.04, now);
@@ -822,11 +841,11 @@ function updateEmCharge(remMs) {
   }
   const p = Math.min(1, Math.max(0, 1 - (remMs / 4000)));
   const c = p * p;
-  chargeNodes.oscA.frequency.setTargetAtTime(95 + c * 620, now, 0.03);
-  chargeNodes.oscB.frequency.setTargetAtTime(190 + c * 1240, now, 0.03);
-  chargeNodes.mod.frequency.setTargetAtTime(16 + c * 38, now, 0.03);
-  chargeNodes.filter.frequency.setTargetAtTime(300 + c * 2200, now, 0.03);
-  chargeNodes.gain.gain.setTargetAtTime(0.08 + c * 0.22, now, 0.03);
+  chargeNodes.oscA.frequency.setTargetAtTime(110 + c * 740, now, 0.03);
+  chargeNodes.oscB.frequency.setTargetAtTime(220 + c * 1480, now, 0.03);
+  chargeNodes.mod.frequency.setTargetAtTime(12 + c * 32, now, 0.03);
+  chargeNodes.filter.frequency.setTargetAtTime(320 + c * 2600, now, 0.03);
+  chargeNodes.gain.gain.setTargetAtTime(0.08 + c * 0.24, now, 0.03);
 }
 
 function stopEmCharge() {
@@ -845,9 +864,9 @@ function stopAllTensionAudio() {
 }
 
 // التسلسل الصوتي الدقيق:
-// 1) فوق 40 ثانية: صوت الوقت (تيك توك) فقط ويزيد سرعته تدريجياً
-// 2) من 40 إلى 10 ثوانٍ: يختفي صوت الوقت تماماً ويشتغل إيقاع (بانن - بانن)
-// 3) من 10 إلى 0 ثوانٍ: إيقاع (بانن) + دقات قلب + صوت وقت سريع
+// 1) فوق 40 ثانية: صوت ساعة حقيقية (تيك توك) فقط ويزيد سرعته تدريجياً
+// 2) من 40 إلى 10 ثوانٍ: يختفي صوت الساعة تماماً ويشتغل لحن الباس (بانن - بانن - بانن)
+// 3) من 10 إلى 0 ثوانٍ: دقات قلب + صوت ساعة سريع
 // 4) آخر 4 ثوانٍ: صوت التموج المغناطيسي المتصاعد زي video_3.mov
 function updateTensionAudio(remMs, isTiebreak) {
   const nowMs = Date.now(), remSec = remMs / 1000;
@@ -859,31 +878,27 @@ function updateTensionAudio(remMs, isTiebreak) {
     const pEarly = Math.min(1, Math.max(0, (120 - remSec) / 80));
     const tickMs = Math.max(480, 950 - pEarly * 450);
     if (nowMs >= nextTickTime) {
-      playClockTick(pEarly * 0.45);
+      playClockTick(pEarly * 0.5);
       nextTickTime = nowMs + tickMs;
     }
   } else if (remSec > 10.0 && !isTiebreak) {
     nextTickTime = 0; nextHeartTime = 0;
     stopEmCharge();
     const p40 = Math.min(1, Math.max(0, (40 - remSec) / 30));
-    const bananInterval = Math.max(580, 820 - p40 * 180);
+    const bananInterval = Math.max(720, 950 - p40 * 160);
     if (nowMs >= nextBananTime) {
-      playBananPulse(0.65 + p40 * 0.35);
+      playBananPulse(0.75 + p40 * 0.25);
       nextBananTime = nowMs + bananInterval;
     }
   } else {
+    nextBananTime = 0;
     const p10 = Math.min(1, Math.max(0, 1 - (Math.min(remSec, 10) / 10.0)));
-    const bananInterval = Math.max(480, 650 - p10 * 140);
-    if (nowMs >= nextBananTime) {
-      playBananPulse(remSec <= 4.0 ? 0.5 : 0.95);
-      nextBananTime = nowMs + bananInterval;
-    }
-    const tickIntervalMs = Math.max(220, 600 - p10 * 360);
+    const tickIntervalMs = Math.max(240, 580 - p10 * 320);
     if (nowMs >= nextTickTime) {
       playClockTick(0.45 + p10 * 0.55);
       nextTickTime = nowMs + tickIntervalMs;
     }
-    const heartIntervalMs = Math.max(350, 860 - p10 * 490);
+    const heartIntervalMs = Math.max(360, 820 - p10 * 440);
     if (nowMs >= nextHeartTime) {
       playHeartbeat(p10);
       nextHeartTime = nowMs + heartIntervalMs;
@@ -933,7 +948,7 @@ function playLightningSound() {
   } catch (e) {}
 }
 
-// برق حقيقي متفرّع يتوقف عند حافة اللاعب/اسمه بدون ما يقطع النص أو يتعداه
+// برق حقيقي متفرّع يصعق من حافة الدائرة الوسطية إلى حافة دائرة رقم اللاعب بالضبط
 function generateBoltPath(x1, y1, x2, y2, displacement = 22) {
   let pts = [{ x: x1, y: y1 }, { x: x2, y: y2 }];
   let disp = displacement;
@@ -964,7 +979,7 @@ function triggerSingleBoltEffect(targetId) {
   return new Promise(resolve => {
     activeShockTargetIds = [targetId];
     const tn = document.getElementById('node_' + targetId);
-    const nameEl = tn ? tn.querySelector('.player-name') : null;
+    const disc = tn ? tn.querySelector('.player-disc') : null;
     if (tn) tn.classList.add('electrocuted');
 
     const canvas = document.getElementById('lightningCanvas');
@@ -996,21 +1011,20 @@ function triggerSingleBoltEffect(targetId) {
         resolve();
         return;
       }
-      if (tn) {
-        const nr = (nameEl || tn).getBoundingClientRect();
-        const tx = nr.left + nr.width / 2 - cRect.left;
-        const ty = nr.top + nr.height / 2 - cRect.top;
+      if (disc) {
+        const dr = disc.getBoundingClientRect();
+        const tx = dr.left + dr.width / 2 - cRect.left;
+        const ty = dr.top + dr.height / 2 - cRect.top;
+        const targetRadius = (dr.width / 2) + 2;
 
-        // إيقاف البرق عند حافة مربع الاسم (أو دائرة اللاعب) بالضبط بدون اختراق النص
         const dx = tx - cx, dy = ty - cy;
         const dist = Math.hypot(dx, dy) || 1;
         const ux = dx / dist, uy = dy / dist;
 
-        const stopPad = Math.max(18, Math.min(28, nr.height + 6));
         const startX = cx + ux * centerRadius;
         const startY = cy + uy * centerRadius;
-        const endX = tx - ux * stopPad;
-        const endY = ty - uy * stopPad;
+        const endX = tx - ux * targetRadius;
+        const endY = ty - uy * targetRadius;
 
         const mainPts = generateBoltPath(startX, startY, endX, endY, 18);
 
@@ -1511,7 +1525,7 @@ async function resolveOnlineVaultShowdown(p1, p2) {
 
 async function resolveOnlineMovieShowdown(p1, p2) {
   const c1 = p1.showdownChoice, c2 = p2.showdownChoice, isSec = (roomData.status === 'movie_tie_vote'), u = {}; getSortedPlayers(roomData).forEach(p => { u[p.id] = { ...p }; });
-  if (c1 !== c2) { const w = c1 === 'vote' ? p1 : p2, l = c1 === 'vote' ? p2 : p1; u[l.id].alive = false; u[w.id].totalEarnings = (u[w.id].totalEarnings || 0) + w.charPoints; u[l.id].totalEarnings = (l.totalEarnings || 0) + Math.floor(l.charPoints / 2); await fbPatch(`rooms/${currentRoomCode}`, { players: u, lastEvent: { id: 'ev_' + Date.now(), targetIds: [l.id] } }); setTimeout(() => finishOnlineRound(`🎬 ضحّى (${l.name}) فأخذ نصف نقاطه، وفاز (${w.name})!`), 1500); return; }
+  if (c1 !== c2) { const w = c1 === 'vote' ? p1 : p2, l = c1 === 'vote' ? p2 : p1; u[l.id].alive = false; u[w.id].totalEarnings = (u[w.id].totalEarnings || 0) + w.charPoints; u[l.id].totalEarnings = (u[l.id].totalEarnings || 0) + Math.floor(l.charPoints / 2); await fbPatch(`rooms/${currentRoomCode}`, { players: u, lastEvent: { id: 'ev_' + Date.now(), targetIds: [l.id] } }); setTimeout(() => finishOnlineRound(`🎬 ضحّى (${l.name}) فأخذ نصف نقاطه، وفاز (${w.name})!`), 1500); return; }
   if (!isSec) { u[p1.id].showdownChoice = ''; u[p2.id].showdownChoice = ''; await fbPatch(`rooms/${currentRoomCode}`, { status: 'movie_tie_vote', players: u }); return; }
   u[p1.id].alive = false; u[p2.id].alive = false; await fbPatch(`rooms/${currentRoomCode}`, { players: u, lastEvent: { id: 'ev_' + Date.now(), targetIds: [p1.id, p2.id] } }); setTimeout(() => finishOnlineRound(`⚡ استمر التعادل! صُعق الاثنان ولا يوجد فائز!`), 2700);
 }
