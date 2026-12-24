@@ -417,7 +417,7 @@
     <div class="hud-controls-row">
       <button class="hud-mini-btn exit" onclick="leaveRoomToHome()">خروج</button>
       <button class="hud-mini-btn" onclick="openRules()">📜 القواعد</button>
-      <button class="hud-mini-btn test-sound" onclick="unlockAudio(); playBananPulse(1.0);">🔊 تجربة 40s</button>
+      <button class="hud-mini-btn test-sound" onclick="unlockAudio(); playDarkMoviePulse(1.0);">🔊 تجربة 40s</button>
       <div class="hud-pot-pill" id="topBadgePill">💰 الصندوق: <span id="topPotText">150,000</span></div>
       <div id="topTimerChip" class="hud-timer-chip">02:00</div>
     </div>
@@ -547,7 +547,7 @@
       <li><b>💰 الخزنة العظمى:</b> يتوزع مبلغ الصندوق (50k/100k/150k) سراً بأرقام فريدة؛ من يُصعق ينخصم مبلغه. آخر لاعبين يختاران <b>تقاسم</b> أو <b>غدر</b>.</li>
       <li><b>🗡️ القاتل الخفي:</b> لاعب واحد يكون <b>القاتل الخفي</b>. إذا لم يأتِ عليه أي صوت في الدورة <b>يُحسب صوته هو فقط</b> ويُصعق هدفه! إذا أُقصي القاتل تنتهي اللعبة بفوز الباقين، وإذا بقي آخر لاعبين يفوز القاتل دايركت.</li>
       <li><b>🎬 فيلم سيركل الأساسي:</b> في الدائرة تظهر <b>أسامي اللاعبين فقط</b>. اضغط على أي لاعب لتظهر لك <b>صفة الشخصية ومعلومة خيالية عنها وكم نقاطها</b>، ثم صوّت ضده إذا أردت.</li>
-      <li><b>الصوتيات والبرق:</b> ساعة حقيقية تيك توك ← عند 40 ثانية يبدأ لحن (بانن بانن) السينمائي <b>بسرعة ثابتة</b> ويستمر لين الصفر ← دقات قلب آخر 10 ثوانٍ ← تموج مغناطيسي آخر 4 ثوانٍ ← رعد وبرق يصعق نفس اللاعب المقصود بالضبط!</li>
+      <li><b>الصوتيات والبرق:</b> ساعة حقيقية تيك توك ← عند 40 ثانية يبدأ لحن التوتر السينمائي الغامض مع `drone` مظلم <b>بسرعة ثابتة</b> ويستمر لين الصفر ← دقات قلب آخر 10 ثوانٍ ← تموج مغناطيسي آخر 4 ثوانٍ ← رعد وبرق يصعق نفس اللاعب المقصود بالضبط!</li>
     </ol>
     <button class="btn btn-red" style="margin-bottom:0;" onclick="closeRules()">فهمت القواعد</button>
   </div>
@@ -663,9 +663,10 @@ let activeShockTargetIds = [];
 let delayModalUntil = 0;
 let inspectingPlayerId = '';
 
-// ==================== محرك الصوتيات المباشر والمضمون 100% على iOS Safari ====================
+// ==================== محرك الصوتيات السينمائية الغامضة (مضبوط 100% على iOS Safari) ====================
 let audioCtx = null;
 let chargeNodes = null, chargeRunning = false;
+let droneNodes = null, droneRunning = false;
 let nextTickTime = 0;
 let tickParity = 0;
 let nextBananTime = 0;
@@ -697,53 +698,111 @@ function playClockTick(intensity = 0.5) {
     const g = audioCtx.createGain();
     osc.type = 'square';
     osc.frequency.setValueAtTime(isTick ? 1600 : 1200, now);
-    g.gain.setValueAtTime(0.06 + intensity * 0.06, now);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
+    g.gain.setValueAtTime(0.05 + intensity * 0.05, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.018);
 
     osc.connect(g);
     g.connect(audioCtx.destination);
     osc.start(now);
-    osc.stop(now + 0.025);
+    osc.stop(now + 0.022);
   } catch (e) {}
 }
 
-// 2. نبضة (بانن... بانن...) مباشرة وواضحة جداً على سماعة الآيفون وبسرعة ثابتة تماماً
-function playBananPulse(intensity = 1.0) {
+// طبقة الـ Drone السينمائية المظلمة والغامضة (تعمل طوال آخر 40 ثانية)
+function startDarkDrone() {
+  try {
+    unlockAudio();
+    if (!audioCtx || droneRunning) return;
+    const now = audioCtx.currentTime;
+
+    const osc1 = audioCtx.createOscillator();
+    osc1.type = 'sawtooth';
+    osc1.frequency.setValueAtTime(55, now); // A1 منخفض ومظلم
+
+    const osc2 = audioCtx.createOscillator();
+    osc2.type = 'triangle';
+    osc2.frequency.setValueAtTime(82.4, now); // E2 خامسة غامضة
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(160, now);
+
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.14, now + 1.2);
+
+    osc1.connect(filter);
+    osc2.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc1.start(now);
+    osc2.start(now);
+    droneNodes = { osc1, osc2, filter, gain };
+    droneRunning = true;
+  } catch (e) {}
+}
+
+function stopDarkDrone() {
+  if (droneNodes && audioCtx) {
+    try {
+      const now = audioCtx.currentTime;
+      droneNodes.gain.gain.setTargetAtTime(0.0001, now, 0.08);
+      const nodes = droneNodes;
+      setTimeout(() => {
+        try { nodes.osc1.stop(); nodes.osc2.stop(); nodes.osc1.disconnect(); nodes.osc2.disconnect(); } catch (e) {}
+      }, 250);
+    } catch (e) {}
+    droneNodes = null;
+  }
+  droneRunning = false;
+}
+
+// 2. نبضة الفيلم الغامضة (بانن... بانن...) بعمق وتوتر وبسرعة ثابتة تماماً
+function playDarkMoviePulse(intensity = 1.0) {
   try {
     unlockAudio();
     if (!audioCtx) return;
     const now = audioCtx.currentTime;
 
     const hit = (offset, fStart, fEnd, vol, dur) => {
+      // الطبقة الأساسية الغامضة (Triangle + Sawtooth مفلترة)
       const oscMain = audioCtx.createOscillator();
-      oscMain.type = 'triangle';
+      oscMain.type = 'sawtooth';
       oscMain.frequency.setValueAtTime(fStart, now + offset);
       oscMain.frequency.exponentialRampToValueAtTime(fEnd, now + offset + dur);
 
+      // طبقة الـ Sub-Bass العميقة
       const oscSub = audioCtx.createOscillator();
       oscSub.type = 'sine';
       oscSub.frequency.setValueAtTime(fStart * 0.5, now + offset);
       oscSub.frequency.exponentialRampToValueAtTime(fEnd * 0.5, now + offset + dur);
 
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(340, now + offset);
+      filter.exponentialRampToValueAtTime(95, now + offset + dur);
+
       const env = audioCtx.createGain();
       env.gain.setValueAtTime(0.001, now + offset);
-      env.gain.linearRampToValueAtTime(vol, now + offset + 0.02);
+      env.gain.linearRampToValueAtTime(vol, now + offset + 0.035);
       env.gain.exponentialRampToValueAtTime(0.001, now + offset + dur);
 
-      oscMain.connect(env);
-      oscSub.connect(env);
+      oscMain.connect(filter);
+      oscSub.connect(filter);
+      filter.connect(env);
       env.connect(audioCtx.destination);
 
       oscMain.start(now + offset);
       oscSub.start(now + offset);
-      oscMain.stop(now + offset + dur + 0.04);
-      oscSub.stop(now + offset + dur + 0.04);
+      oscMain.stop(now + offset + dur + 0.05);
+      oscSub.stop(now + offset + dur + 0.05);
     };
 
-    const v = 0.55 * intensity;
-    // ترددات واضحة جداً ومسموعة بقوة على أي سماعة جوال
-    hit(0, 196, 130, v, 0.28);
-    hit(0.22, 165, 110, v * 0.9, 0.34);
+    const v = 0.65 * intensity;
+    // ترددات أغمض وأثقل وأقرب لموسيقى التوتر في الفيلم
+    hit(0, 123, 82, v, 0.34);
+    hit(0.24, 110, 73, v * 0.92, 0.42);
   } catch (e) {}
 }
 
@@ -767,8 +826,8 @@ function playHeartbeat(intensity) {
       osc.stop(now + offset + 0.24);
     };
     const v = 0.45 + intensity * 0.25;
-    thump(0, 150, 60, v);
-    thump(0.16, 125, 52, v * 0.85);
+    thump(0, 130, 52, v);
+    thump(0.16, 110, 44, v * 0.85);
   } catch (e) {}
 }
 
@@ -826,12 +885,13 @@ function stopEmCharge() {
 
 function stopAllTensionAudio() {
   stopEmCharge();
+  stopDarkDrone();
   nextTickTime = 0; nextBananTime = 0; nextHeartTime = 0;
 }
 
 // التسلسل الصوتي الدقيق:
 // - فوق 40 ثانية: صوت الساعة (تيك - توك)
-// - من 40 ثانية لين الصفر (00:00): يشتغل لحن (بانن - بانن) على نفس السرعة الثابتة تماماً (950ms) بدون أي تسارع
+// - من 40 ثانية لين الصفر (00:00): يشتغل الـ Drone الغامض + لحن (بانن - بانن) على نفس السرعة الثابتة تماماً (950ms) بدون أي تسارع
 // - آخر 10 ثوانٍ: تنضاف دقات القلب + تيك توك سريع
 // - آخر 4 ثوانٍ: ينضاف التموج المغناطيسي المتصاعد
 function updateTensionAudio(remMs, isTiebreak) {
@@ -840,6 +900,7 @@ function updateTensionAudio(remMs, isTiebreak) {
 
   if (!isTiebreak && remSec > 40.0) {
     stopEmCharge();
+    stopDarkDrone();
     nextHeartTime = 0; nextBananTime = 0;
     const pEarly = Math.min(1, Math.max(0, (120 - remSec) / 80));
     const tickMs = Math.max(480, 950 - pEarly * 450);
@@ -848,9 +909,10 @@ function updateTensionAudio(remMs, isTiebreak) {
       nextTickTime = nowMs + tickMs;
     }
   } else {
+    startDarkDrone();
     // سرعة ثابتة تماماً (950ms) بدون أي تسارع من الثانية 40 لين الصفر
     if (nowMs >= nextBananTime) {
-      playBananPulse(1.0);
+      playDarkMoviePulse(1.0);
       nextBananTime = nowMs + 950;
     }
 
