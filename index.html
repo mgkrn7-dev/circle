@@ -545,7 +545,7 @@
       <li><b>💰 الخزنة العظمى:</b> يتوزع مبلغ الصندوق (50k/100k/150k) سراً بأرقام فريدة؛ من يُصعق ينخصم مبلغه. آخر لاعبين يختاران <b>تقاسم</b> أو <b>غدر</b>.</li>
       <li><b>🗡️ القاتل الخفي:</b> لاعب واحد يكون <b>القاتل الخفي</b>. إذا لم يأتِ عليه أي صوت في الدورة <b>يُحسب صوته هو فقط</b> ويُصعق هدفه! إذا أُقصي القاتل تنتهي اللعبة بفوز الباقين، وإذا بقي آخر لاعبين يفوز القاتل دايركت.</li>
       <li><b>🎬 فيلم سيركل الأساسي:</b> في الدائرة تظهر <b>أسامي اللاعبين فقط</b>. اضغط على أي لاعب لتظهر لك <b>صفة الشخصية ومعلومة خيالية عنها وكم نقاطها</b>، ثم صوّت ضده إذا أردت.</li>
-      <li><b>الصوتيات والبرق:</b> ساعة حقيقية تيك توك ← عند 40 ثانية يبدأ <b>دق طبول حرب عميق وسريع مع صدى خفيف جداً</b> ← دقات قلب آخر 10 ثوانٍ ← تموج مغناطيسي آخر 4 ثوانٍ ← رعد وبرق يصعق نفس اللاعب المقصود بالضبط!</li>
+      <li><b>الصوتيات والبرق:</b> ساعة حقيقية تيك توك ← عند 40 ثانية يبدأ <b>دق طبول حرب حقيقي (تايكو) عميق وسريع مع صدى خفيف جداً</b> ← دقات قلب آخر 10 ثوانٍ ← تموج مغناطيسي آخر 4 ثوانٍ ← رعد وبرق يصعق نفس اللاعب المقصود بالضبط!</li>
     </ol>
     <button class="btn btn-red" style="margin-bottom:0;" onclick="closeRules()">فهمت القواعد</button>
   </div>
@@ -661,7 +661,7 @@ let activeShockTargetIds = [];
 let delayModalUntil = 0;
 let inspectingPlayerId = '';
 
-// ==================== محرك الصوتيات (طبول حرب عميقة وسريعة بصدى خفيف جداً) ====================
+// ==================== محرك الصوتيات (طبول حرب حقيقية - تايكو بصدى خفيف جداً) ====================
 let audioCtx = null;
 let chargeNodes = null, chargeRunning = false;
 let nextTickTime = 0;
@@ -705,86 +705,87 @@ function playClockTick(intensity = 0.5) {
   } catch (e) {}
 }
 
-// 2. دق طبول حرب عميق وسريع مع صدى خفيف جداً (بدون موسيقى خلفية)
+// 2. دق طبول حرب حقيقي (تايكو) عميق وسريع مع صدى خفيف جداً (بدون صوت نبض القلب وبدون موسيقى خلفية)
 function playWarDrumPulse(intensity = 1.0) {
   try {
     unlockAudio();
     if (!audioCtx) return;
     const now = audioCtx.currentTime;
 
-    // طبقة الباص التحت أرضي (عمق قوي للطبل)
+    // 1) طبقة الأساس (العمق السريع والقاسي لطبل الحرب)
     const subOsc = audioCtx.createOscillator();
     subOsc.type = 'sine';
-    subOsc.frequency.setValueAtTime(92, now);
-    subOsc.frequency.exponentialRampToValueAtTime(28, now + 0.32);
+    subOsc.frequency.setValueAtTime(118, now);
+    subOsc.frequency.exponentialRampToValueAtTime(42, now + 0.14);
 
     const subGain = audioCtx.createGain();
     subGain.gain.setValueAtTime(0.001, now);
-    subGain.gain.linearRampToValueAtTime(0.95 * intensity, now + 0.012);
-    subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+    subGain.gain.linearRampToValueAtTime(0.85 * intensity, now + 0.006);
+    subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
 
-    // طبقة جسم الطبل الثقيل
-    const bodyOsc = audioCtx.createOscillator();
-    bodyOsc.type = 'triangle';
-    bodyOsc.frequency.setValueAtTime(140, now);
-    bodyOsc.frequency.exponentialRampToValueAtTime(48, now + 0.22);
+    // 2) طبقة خشونة جسم الطبل (Sawtooth مفلترة)
+    const gritOsc = audioCtx.createOscillator();
+    gritOsc.type = 'sawtooth';
+    gritOsc.frequency.setValueAtTime(165, now);
+    gritOsc.frequency.exponentialRampToValueAtTime(55, now + 0.12);
 
-    const bodyFilter = audioCtx.createBiquadFilter();
-    bodyFilter.type = 'lowpass';
-    bodyFilter.frequency.setValueAtTime(220, now);
+    const gritFilter = audioCtx.createBiquadFilter();
+    gritFilter.type = 'lowpass';
+    gritFilter.frequency.setValueAtTime(240, now);
 
-    const bodyGain = audioCtx.createGain();
-    bodyGain.gain.setValueAtTime(0.001, now);
-    bodyGain.gain.linearRampToValueAtTime(0.55 * intensity, now + 0.008);
-    bodyGain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+    const gritGain = audioCtx.createGain();
+    gritGain.gain.setValueAtTime(0.001, now);
+    gritGain.gain.linearRampToValueAtTime(0.35 * intensity, now + 0.005);
+    gritGain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
 
-    // ضربة جلد الطبل
-    const noiseDur = 0.09;
+    // 3) طبقة صفعة وضربة جلد الطبل (مفتوحة التردد لوضوح الضربة)
+    const noiseDur = 0.075;
     const noiseBuf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * noiseDur), audioCtx.sampleRate);
     const data = noiseBuf.getChannelData(0);
     for (let i = 0; i < data.length; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.025));
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.018));
     }
     const noise = audioCtx.createBufferSource();
     noise.buffer = noiseBuf;
 
     const noiseFilter = audioCtx.createBiquadFilter();
-    noiseFilter.type = 'lowpass';
-    noiseFilter.frequency.setValueAtTime(180, now);
+    noiseFilter.type = 'bandpass';
+    noiseFilter.frequency.setValueAtTime(850, now);
+    noiseFilter.Q.setValueAtTime(1.1, now);
 
     const noiseGain = audioCtx.createGain();
-    noiseGain.gain.setValueAtTime(0.42 * intensity, now);
+    noiseGain.gain.setValueAtTime(0.55 * intensity, now);
     noiseGain.gain.exponentialRampToValueAtTime(0.001, now + noiseDur);
 
-    // صدى خفيف جداً فقط على ضربة الطبل
+    // 4) صدى خفيف جداً وبعيد عشان ما يسوي ضربة ثانية مثل نبض القلب
     const lightEcho = audioCtx.createDelay();
-    lightEcho.delayTime.setValueAtTime(0.26, now);
+    lightEcho.delayTime.setValueAtTime(0.34, now);
     const lightEchoGain = audioCtx.createGain();
-    lightEchoGain.gain.setValueAtTime(0.12 * intensity, now);
+    lightEchoGain.gain.setValueAtTime(0.07 * intensity, now);
 
     // التوصيل المباشر
     subOsc.connect(subGain);
     subGain.connect(audioCtx.destination);
 
-    bodyOsc.connect(bodyFilter);
-    bodyFilter.connect(bodyGain);
-    bodyGain.connect(audioCtx.destination);
+    gritOsc.connect(gritFilter);
+    gritFilter.connect(gritGain);
+    gritGain.connect(audioCtx.destination);
 
     noise.connect(noiseFilter);
     noiseFilter.connect(noiseGain);
     noiseGain.connect(audioCtx.destination);
 
     // توصيل الصدى الخفيف
-    subGain.connect(lightEcho);
-    bodyGain.connect(lightEcho);
+    gritGain.connect(lightEcho);
+    noiseGain.connect(lightEcho);
     lightEcho.connect(lightEchoGain);
     lightEchoGain.connect(audioCtx.destination);
 
     subOsc.start(now);
-    bodyOsc.start(now);
+    gritOsc.start(now);
     noise.start(now);
-    subOsc.stop(now + 0.45);
-    bodyOsc.stop(now + 0.3);
+    subOsc.stop(now + 0.36);
+    gritOsc.stop(now + 0.22);
     noise.stop(now + noiseDur + 0.01);
   } catch (e) {}
 }
@@ -873,7 +874,7 @@ function stopAllTensionAudio() {
 
 // التسلسل الصوتي الدقيق:
 // - فوق 40 ثانية: صوت الساعة (تيك - توك)
-// - من 40 ثانية لين الصفر (00:00): دق طبول حرب عميق وسريع كل 680ms مع صدى خفيف جداً
+// - من 40 ثانية لين الصفر (00:00): دق طبول حرب حقيقي (تايكو) عميق وسريع كل 680ms مع صدى خفيف جداً
 // - آخر 10 ثوانٍ: تنضاف دقات القلب + تيك توك سريع
 // - آخر 4 ثوانٍ: ينضاف التموج المغناطيسي المتصاعد
 function updateTensionAudio(remMs, isTiebreak) {
@@ -890,7 +891,7 @@ function updateTensionAudio(remMs, isTiebreak) {
       nextTickTime = nowMs + tickMs;
     }
   } else {
-    // دق طبول عميق وسريع بصدى خفيف جداً كل 680ms
+    // دق طبول حرب حقيقي (تايكو) عميق وسريع بصدى خفيف جداً كل 680ms
     if (nowMs >= nextDrumTime) {
       playWarDrumPulse(1.0);
       nextDrumTime = nowMs + 680;
