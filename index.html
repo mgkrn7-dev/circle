@@ -545,7 +545,7 @@
       <li><b>💰 الخزنة العظمى:</b> يتوزع مبلغ الصندوق (50k/100k/150k) سراً بأرقام فريدة؛ من يُصعق ينخصم مبلغه. آخر لاعبين يختاران <b>تقاسم</b> أو <b>غدر</b>.</li>
       <li><b>🗡️ القاتل الخفي:</b> لاعب واحد يكون <b>القاتل الخفي</b>. إذا لم يأتِ عليه أي صوت في الدورة <b>يُحسب صوته هو فقط</b> ويُصعق هدفه! إذا أُقصي القاتل تنتهي اللعبة بفوز الباقين، وإذا بقي آخر لاعبين يفوز القاتل دايركت.</li>
       <li><b>🎬 فيلم سيركل الأساسي:</b> في الدائرة تظهر <b>أسامي اللاعبين فقط</b>. اضغط على أي لاعب لتظهر لك <b>صفة الشخصية ومعلومة خيالية عنها وكم نقاطها</b>، ثم صوّت ضده إذا أردت.</li>
-      <li><b>الصوتيات والبرق:</b> ساعة حقيقية تيك توك ← عند 40 ثانية تبدأ نغمة التوتر (بنن بنن بنن...) نظيفة وغامضة <b>بسرعة ثابتة</b> ← دقات قلب آخر 10 ثوانٍ ← تموج مغناطيسي آخر 4 ثوانٍ ← رعد وبرق يصعق نفس اللاعب المقصود بالضبط!</li>
+      <li><b>الصوتيات والبرق:</b> ساعة حقيقية تيك توك ← عند 40 ثانية يبدأ إنذار سينمائي عميق وواضح (بنااان... بنااان...) بسرعة ثابتة مثل المقطع ← دقات قلب آخر 10 ثوانٍ ← تموج مغناطيسي آخر 4 ثوانٍ ← رعد وبرق يصعق نفس اللاعب المقصود بالضبط!</li>
     </ol>
     <button class="btn btn-red" style="margin-bottom:0;" onclick="closeRules()">فهمت القواعد</button>
   </div>
@@ -661,7 +661,7 @@ let activeShockTargetIds = [];
 let delayModalUntil = 0;
 let inspectingPlayerId = '';
 
-// ==================== محرك الصوتيات النظيف والغامض (بنن بنن بنن بدون صوت هليكوبتر) ====================
+// ==================== محرك الصوتيات السينمائي (بنااان... بنااان... مطابق للمقطع) ====================
 let audioCtx = null;
 let chargeNodes = null, chargeRunning = false;
 let nextTickTime = 0;
@@ -705,43 +705,62 @@ function playClockTick(intensity = 0.5) {
   } catch (e) {}
 }
 
-// 2. نبضة التوتر الغامضة (بنن بنن بنن...) نظيفة، بدون هليكوبتر، وتوصل إحساس "يلا ما في وقت!"
+// 2. إنذار "بنااان..." سينمائي واضح وعميق مطابق لإيقاع المقطع (بدون سرعة ولا تلاصق)
 function playBananPulse(intensity = 1.0) {
   try {
     unlockAudio();
     if (!audioCtx) return;
     const now = audioCtx.currentTime;
 
-    const hit = (offset, fStart, fEnd, vol, dur) => {
-      const osc = audioCtx.createOscillator();
-      osc.type = 'triangle'; // نظيف وعميق بدون أي خشونة هليكوبتر
-      osc.frequency.setValueAtTime(fStart, now + offset);
-      osc.frequency.exponentialRampToValueAtTime(fEnd, now + offset + dur);
+    // فلتر دافئ وسينمائي ينعم الصوت ويشيل أي حدة مزعجة
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(750, now);
+    filter.frequency.exponentialRampToValueAtTime(220, now + 0.72);
+    filter.Q.setValueAtTime(1.5, now);
 
-      const sub = audioCtx.createOscillator();
-      sub.type = 'sine';
-      sub.frequency.setValueAtTime(fStart * 0.5, now + offset);
-      sub.frequency.exponentialRampToValueAtTime(fEnd * 0.5, now + offset + dur);
+    const masterGain = audioCtx.createGain();
+    masterGain.gain.setValueAtTime(0.001, now);
+    // "بـ" (هجوم ناعم وواضح)
+    masterGain.gain.linearRampToValueAtTime(0.55 * intensity, now + 0.05);
+    // "ناااان" (امتداد سينمائي هادئ ثم تلاشي نظيف قبل النبضة اللي بعدها)
+    masterGain.gain.setValueAtTime(0.46 * intensity, now + 0.22);
+    masterGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.78);
 
-      const env = audioCtx.createGain();
-      env.gain.setValueAtTime(0.001, now + offset);
-      env.gain.linearRampToValueAtTime(vol, now + offset + 0.022);
-      env.gain.exponentialRampToValueAtTime(0.001, now + offset + dur);
+    // طبقة الباص العميق (إحساس الإنذار السينمائي)
+    const subOsc = audioCtx.createOscillator();
+    subOsc.type = 'sine';
+    subOsc.frequency.setValueAtTime(125, now);
+    subOsc.frequency.exponentialRampToValueAtTime(92, now + 0.16);
+    subOsc.frequency.exponentialRampToValueAtTime(84, now + 0.72);
 
-      osc.connect(env);
-      sub.connect(env);
-      env.connect(audioCtx.destination);
+    // طبقة النغمة المتوسطة (تعطي وضوح حرف النون "بنااان")
+    const midOsc = audioCtx.createOscillator();
+    midOsc.type = 'triangle';
+    midOsc.frequency.setValueAtTime(250, now);
+    midOsc.frequency.exponentialRampToValueAtTime(184, now + 0.16);
+    midOsc.frequency.exponentialRampToValueAtTime(168, now + 0.72);
 
-      osc.start(now + offset);
-      sub.start(now + offset);
-      osc.stop(now + offset + dur + 0.04);
-      sub.stop(now + offset + dur + 0.04);
-    };
+    // صدى سينمائي خفيف جداً يعطي فخامة وعمق
+    const delay = audioCtx.createDelay();
+    delay.delayTime.setValueAtTime(0.24, now);
+    const delayGain = audioCtx.createGain();
+    delayGain.gain.setValueAtTime(0.18, now);
 
-    const v = 0.55 * intensity;
-    // بنن - بنن غامضة ومستعجلة
-    hit(0, 185, 118, v, 0.20);
-    hit(0.18, 165, 102, v * 0.92, 0.24);
+    subOsc.connect(filter);
+    midOsc.connect(filter);
+    filter.connect(masterGain);
+
+    // المسار المباشر + مسار الصدى
+    masterGain.connect(audioCtx.destination);
+    masterGain.connect(delay);
+    delay.connect(delayGain);
+    delayGain.connect(audioCtx.destination);
+
+    subOsc.start(now);
+    midOsc.start(now);
+    subOsc.stop(now + 0.85);
+    midOsc.stop(now + 0.85);
   } catch (e) {}
 }
 
@@ -764,7 +783,7 @@ function playHeartbeat(intensity) {
       osc.start(now + offset);
       osc.stop(now + offset + 0.24);
     };
-    const v = 0.45 + intensity * 0.25;
+    const v = 0.42 + intensity * 0.22;
     thump(0, 130, 52, v);
     thump(0.16, 110, 44, v * 0.85);
   } catch (e) {}
@@ -829,7 +848,7 @@ function stopAllTensionAudio() {
 
 // التسلسل الصوتي الدقيق:
 // - فوق 40 ثانية: صوت الساعة (تيك - توك)
-// - من 40 ثانية لين الصفر (00:00): نغمة التوتر الغامضة (بنن بنن بنن...) بسرعة ثابتة (680ms)
+// - من 40 ثانية لين الصفر (00:00): إنذار "بنااان..." سينمائي بطيء وواضح (1120ms بين كل نبضة والثانية مثل المقطع بالضبط)
 // - آخر 10 ثوانٍ: تنضاف دقات القلب + تيك توك سريع
 // - آخر 4 ثوانٍ: ينضاف التموج المغناطيسي المتصاعد
 function updateTensionAudio(remMs, isTiebreak) {
@@ -846,10 +865,10 @@ function updateTensionAudio(remMs, isTiebreak) {
       nextTickTime = nowMs + tickMs;
     }
   } else {
-    // نغمة (بنن بنن بنن) نظيفة وغامضة ومستعجلة بسرعة ثابتة لين الصفر
+    // إنذار "بنااان..." كل 1.12 ثانية (مطابق للمقطع تماماً بدون أي تلاصق أو سرعة)
     if (nowMs >= nextBananTime) {
       playBananPulse(1.0);
-      nextBananTime = nowMs + 680;
+      nextBananTime = nowMs + 1120;
     }
 
     if (remSec <= 10.0 || isTiebreak) {
@@ -1208,7 +1227,6 @@ async function sendChatMessage() {
 }
 function startBotAmbientChatter() {
   if (botChatterInterval) clearInterval(botChatterInterval);
-  // أول رسالة تلقائية بعد ثانيتين مباشرة بدون ما يشارك اللاعب
   setTimeout(() => {
     if (!isBotPractice || !roomData || roomData.status === 'game_over' || roomData.status === 'lobby') return;
     const alive = getSortedPlayers(roomData).filter(p => p.alive);
