@@ -589,16 +589,24 @@ let lastRenderedChatCount = 0;
 let activeShockTargetIds = [];
 let delayModalUntil = 0;
 
-// ==================== محرك الصوتيات المطور (ملف video_1.mov.MOV) ====================
-const tensionAudio = new Audio('video_1.mov.MOV');
-tensionAudio.loop = true;         // تكرار مستمر من 40 إلى 0
-tensionAudio.preload = 'auto';    // تحميل مسبق
-tensionAudio.volume = 1.0;        // أعلى صوت
-tensionAudio.playbackRate = 1.0;  // سرعة ثابتة طبيعية بدون تسارع
+// ==================== محرك الصوتيات المطور (تكرار ناعم بدون كت + صوت التموج) ====================
+const tensionFallbackAudio = new Audio('video_1.mov.MOV');
+tensionFallbackAudio.loop = true;
+tensionFallbackAudio.preload = 'auto';
+tensionFallbackAudio.volume = 1.0;
 
 let audioCtx = null;
 let speechUnlocked = false;
 let tensionAudioUnlocked = false;
+let tensionBuffer = null;
+let tensionBufferLoading = false;
+let tensionLoopRunning = false;
+let tensionMasterGain = null;
+let tensionSchedulerTimer = null;
+let tensionNextStartTime = 0;
+let activeTensionSources = [];
+
+let chargeNodes = null, chargeRunning = false;
 let cachedEnglishVoice = null;
 let nextTickTime = 0;
 let tickParity = 0;
@@ -633,6 +641,102 @@ if ('speechSynthesis' in window) {
   }
 }
 
+// تحميل ملف video_1.mov.MOV داخل Web Audio API لتكراره بسلاسة (Crossfade بدون أي كت)
+async function loadTensionBuffer() {
+  if (tensionBuffer || tensionBufferLoading || !audioCtx) return;
+  tensionBufferLoading = true;
+  try {
+    const res = await fetch('video_1.mov.MOV');
+    const arr = await res.arrayBuffer();
+    tensionBuffer = await audioCtx.decodeAudioData(arr);
+  } catch (e) {
+    tensionBuffer = null;
+  } finally {
+    tensionBufferLoading = false;
+  }
+}
+
+function scheduleSmoothLoopChunk() {
+  if (!tensionLoopRunning || !audioCtx || !tensionBuffer || !tensionMasterGain) return;
+  const dur = tensionBuffer.duration;
+  const fadeDur = Math.min(0.32, dur * 0.25); // مدة التداخل الناعم لإخفاء أي كت
+  const stepDur = Math.max(0.25, dur - fadeDur);
+  const now = audioCtx.currentTime;
+
+  while (tensionNextStartTime < now + 0.6) {
+    const startAt = Math.max(now, tensionNextStartTime);
+    const src = audioCtx.createBufferSource();
+    src.buffer = tensionBuffer;
+    src.playbackRate.value = 1.0;
+
+    const env = audioCtx.createGain();
+    env.gain.setValueAtTime(0.0001, startAt);
+    env.gain.linearRampToValueAtTime(1.0, startAt + fadeDur);
+    env.gain.setValueAtTime(1.0, startAt + Math.max(fadeDur, dur - fadeDur));
+    env.gain.linearRampToValueAtTime(0.0001, startAt + dur);
+
+    src.connect(env);
+    env.connect(tensionMasterGain);
+
+    src.start(startAt);
+    src.stop(startAt + dur + 0.02);
+
+    activeTensionSources.push(src);
+    src.onended = () => {
+      activeTensionSources = activeTensionSources.filter(s => s !== src);
+    };
+
+    tensionNextStartTime = startAt + stepDur;
+  }
+}
+
+function startSmoothTensionLoop(targetVol = 1.0) {
+  if (tensionBuffer && audioCtx) {
+    if (!tensionLoopRunning) {
+      if (!tensionMasterGain) {
+        tensionMasterGain = audioCtx.createGain();
+        tensionMasterGain.connect(audioCtx.destination);
+      }
+      tensionMasterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+      tensionMasterGain.gain.setValueAtTime(Math.max(0.0001, targetVol), audioCtx.currentTime);
+
+      tensionLoopRunning = true;
+      tensionNextStartTime = audioCtx.currentTime;
+      scheduleSmoothLoopChunk();
+      tensionSchedulerTimer = setInterval(scheduleSmoothLoopChunk, 120);
+    } else if (tensionMasterGain) {
+      tensionMasterGain.gain.setTargetAtTime(targetVol, audioCtx.currentTime, 0.12);
+    }
+    if (!tensionFallbackAudio.paused) {
+      tensionFallbackAudio.pause();
+      tensionFallbackAudio.currentTime = 0;
+    }
+  } else {
+    // خطة احتياطية لو ما اكتمل فك التشفير بعد
+    tensionFallbackAudio.volume = targetVol;
+    if (tensionFallbackAudio.paused) {
+      tensionFallbackAudio.playbackRate = 1.0;
+      tensionFallbackAudio.play().catch(() => {});
+    }
+  }
+}
+
+function stopSmoothTensionLoop() {
+  tensionLoopRunning = false;
+  if (tensionSchedulerTimer) {
+    clearInterval(tensionSchedulerTimer);
+    tensionSchedulerTimer = null;
+  }
+  activeTensionSources.forEach(src => {
+    try { src.stop(); src.disconnect(); } catch (e) {}
+  });
+  activeTensionSources = [];
+  if (!tensionFallbackAudio.paused) {
+    tensionFallbackAudio.pause();
+    tensionFallbackAudio.currentTime = 0;
+  }
+}
+
 function unlockAudio() {
   try {
     if (!audioCtx) {
@@ -642,10 +746,11 @@ function unlockAudio() {
     if (audioCtx && audioCtx.state === 'suspended') {
       audioCtx.resume().catch(() => {});
     }
+    loadTensionBuffer();
     if (!tensionAudioUnlocked) {
-      tensionAudio.play().then(() => {
-        tensionAudio.pause();
-        tensionAudio.currentTime = 0;
+      tensionFallbackAudio.play().then(() => {
+        tensionFallbackAudio.pause();
+        tensionFallbackAudio.currentTime = 0;
         tensionAudioUnlocked = true;
       }).catch(() => {});
     }
@@ -748,24 +853,96 @@ function speakCountdownNumber(sec) {
   } catch (e) {}
 }
 
-function stopAllTensionAudio() {
-  if (!tensionAudio.paused) {
-    tensionAudio.pause();
+// 4. صوت التموج المغناطيسي المتصاعد (آخر 4 ثوانٍ)
+function startEmCharge() {
+  try {
+    unlockAudio(); if (!audioCtx || chargeRunning) return;
+    const now = audioCtx.currentTime;
+
+    const oscSub = audioCtx.createOscillator();
+    oscSub.type = 'sawtooth';
+    oscSub.frequency.setValueAtTime(55, now);
+
+    const oscMid = audioCtx.createOscillator();
+    oscMid.type = 'triangle';
+    oscMid.frequency.setValueAtTime(165, now);
+
+    const lfo = audioCtx.createOscillator();
+    lfo.type = 'sine';
+    lfo.frequency.setValueAtTime(6, now);
+
+    const lfoGain = audioCtx.createGain();
+    lfoGain.gain.setValueAtTime(45, now);
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(280, now);
+    filter.Q.setValueAtTime(4.5, now);
+
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.08, now);
+
+    lfo.connect(lfoGain);
+    lfoGain.connect(filter.frequency);
+
+    oscSub.connect(filter);
+    oscMid.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    oscSub.start(now);
+    oscMid.start(now);
+    lfo.start(now);
+
+    chargeNodes = { oscSub, oscMid, lfo, filter, gain };
+    chargeRunning = true;
+  } catch (e) {}
+}
+
+function updateEmCharge(remMs) {
+  if (!chargeRunning || !audioCtx || !chargeNodes) return;
+  const now = audioCtx.currentTime;
+  if (remMs <= 100) {
+    chargeNodes.gain.gain.setTargetAtTime(0.0001, now, 0.015);
+    return;
   }
-  tensionAudio.currentTime = 0;
+  const p = Math.min(1, Math.max(0, 1 - (remMs / 4000)));
+  const c = p * p;
+
+  chargeNodes.oscSub.frequency.setTargetAtTime(55 + c * 220, now, 0.03);
+  chargeNodes.oscMid.frequency.setTargetAtTime(165 + c * 760, now, 0.03);
+  chargeNodes.lfo.frequency.setTargetAtTime(6 + c * 26, now, 0.03);
+  chargeNodes.filter.frequency.setTargetAtTime(280 + c * 3200, now, 0.03);
+  chargeNodes.gain.gain.setTargetAtTime(0.14 + c * 0.34, now, 0.03);
+}
+
+function stopEmCharge() {
+  if (chargeNodes) {
+    [chargeNodes.oscSub, chargeNodes.oscMid, chargeNodes.lfo].forEach(o => {
+      try { if (o) { o.stop(); o.disconnect(); } } catch (e) {}
+    });
+    chargeNodes = null;
+  }
+  chargeRunning = false;
+}
+
+function stopAllTensionAudio() {
+  stopSmoothTensionLoop();
+  stopEmCharge();
   nextTickTime = 0;
   nextHeartbeatTime = 0;
   lastSpokenSec = -1;
   try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
 }
 
-// الموزع الرئيسي للصوت (تم حذف صوت إنذار الفوضى والتطهير واستبداله بملف video_1.mov.MOV المتكرر)
+// الموزع الرئيسي للصوت
 function updateTensionAudio(remMs, isTiebreak) {
   const nowMs = Date.now(), remSec = remMs / 1000, ceilSec = Math.ceil(remSec);
   if (remMs <= 0) { stopAllTensionAudio(); return; }
 
   const isAudioWindow = isTiebreak || remSec <= 40.0;
   const isFinal10 = remSec <= 10.0;
+  const isFinal4 = remSec <= 4.0;
 
   // 1) دقات الساعة الميكانيكية (تك تك تك) في البداية
   const tickInterval = Math.max(200, remSec > 60 ? 900 : (remSec > 40 ? 650 : (remSec > 20 ? 450 : (remSec > 10 ? 330 : 220))));
@@ -786,17 +963,12 @@ function updateTensionAudio(remMs, isTiebreak) {
     nextHeartbeatTime = 0;
   }
 
-  // 3) ملف الصوت المخصص (video_1.mov.MOV) يتكرر بسرعة ثابتة من الثانية 40 حتى الصفر
+  // 3) ملف الصوت المخصص (video_1.mov.MOV) يتكرر بسلاسة تامة (Crossfade بدون كت) من 40 إلى 0
   if (isAudioWindow && remSec > 0) {
-    if (tensionAudio.paused) {
-      tensionAudio.playbackRate = 1.0;
-      tensionAudio.play().catch(() => {});
-    }
+    const loopVol = isFinal4 ? 0.35 : (isFinal10 ? 0.85 : 1.0);
+    startSmoothTensionLoop(loopVol);
   } else {
-    if (!tensionAudio.paused) {
-      tensionAudio.pause();
-      tensionAudio.currentTime = 0;
-    }
+    stopSmoothTensionLoop();
   }
 
   // 4) العد التنازلي الصوتي في آخر 10 ثوانٍ
@@ -808,15 +980,22 @@ function updateTensionAudio(remMs, isTiebreak) {
   } else {
     lastSpokenSec = -1;
   }
+
+  // 5) صوت التموج المغناطيسي المتصاعد في آخر 4 ثوانٍ
+  if (isFinal4) {
+    startEmCharge();
+    updateEmCharge(remMs);
+  } else {
+    stopEmCharge();
+  }
 }
 
 function playTieHornSound() {
   stopAllTensionAudio();
-  tensionAudio.playbackRate = 1.0;
-  tensionAudio.play().catch(() => {});
+  startSmoothTensionLoop(1.0);
 }
 
-// 4. صوت صعقة البرق + ضربة الباس العميقة
+// 5. صوت صعقة البرق + ضربة الباس العميقة
 function playLightningSound() {
   try {
     unlockAudio(); if (!audioCtx) return;
