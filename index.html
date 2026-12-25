@@ -589,8 +589,8 @@ let lastRenderedChatCount = 0;
 let activeShockTargetIds = [];
 let delayModalUntil = 0;
 
-// ==================== محرك الصوتيات المطور (فلتر إزالة الـ سطرق + متصل 100% + جرس AGT للتعادل) ====================
-const TENSION_FILE = 'video_1.mov';
+// ==================== محرك الصوتيات المطور (مطابق لاسم video_1.mov.MOV + فلتر إزالة الـ سطرق + جرس AGT) ====================
+const TENSION_FILE = 'video_1.mov.MOV';
 const fbAudio = new Audio(TENSION_FILE);
 fbAudio.preload = 'auto';
 fbAudio.volume = 1.0;
@@ -977,7 +977,7 @@ function updateTensionAudio(remMs, isTiebreak) {
     nextHeartbeatTime = 0;
   }
 
-  // 3) ملف الصوت المخصص (video_1.mov) متصل وبدون صوت الـ سطرق
+  // 3) ملف الصوت المخصص (video_1.mov.MOV) متصل وبدون صوت الـ سطرق
   if (isAudioWindow && remSec > 0) {
     const loopVol = isFinal4 ? 0.35 : (isFinal10 ? 0.85 : 1.0);
     startSmoothTensionLoop(loopVol);
