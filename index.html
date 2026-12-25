@@ -592,7 +592,7 @@ tieAudio.preload = 'auto';
 tieAudio.volume = 1.0;
 tieAudio.playsInline = true;
 
-// ملف صوت آخر 5 ثوانٍ (نفس الاسم في GitHub بالضبط)
+// ملف صوت احتياطي
 const SHOCK_FILE = 'shock_sound.mov.mov';
 const shockAudio = new Audio(SHOCK_FILE);
 shockAudio.preload = 'auto';
@@ -604,7 +604,6 @@ let tensionAudioUnlocked = false;
 let synthTensionInterval = null;
 let nextTickTime = 0;
 let tickParity = false;
-let final5sPlayed = false;
 let lastProcessedEventId = '';
 let lastStatusSeen = '';
 let hostLock = false;
@@ -707,7 +706,6 @@ function playStartClockTick() {
     const isTick = !tickParity;
     tickParity = !tickParity;
 
-    // 1) نقرة خشبية/معدنية قصيرة (Escapement Click)
     const bufSize = Math.floor(audioCtx.sampleRate * 0.018);
     const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
     const data = buf.getChannelData(0);
@@ -731,7 +729,6 @@ function playStartClockTick() {
     nGain.connect(audioCtx.destination);
     noise.start(now);
 
-    // 2) رنين خفيف لجسم الساعة
     const body = audioCtx.createOscillator();
     const bGain = audioCtx.createGain();
     body.type = 'triangle';
@@ -749,23 +746,19 @@ function playStartClockTick() {
 function stopAllTensionAudio() {
   stopSmoothTensionLoop();
   nextTickTime = 0;
-  final5sPlayed = false;
   try { shockAudio.pause(); shockAudio.currentTime = 0; } catch (e) {}
 }
 
 // توزيع الصوت:
 // 1) بداية اللعبة (أكثر من 40 ثانية): دقات ساعة حقيقية (تيك - توك)
-// 2) من 40 ثانية إلى 5 ثوانٍ (أو وقت التعادل): موسيقى التوتر
-// 3) لما يبقى 5 ثوانٍ بالضبط: يشغّل ملف الخمس ثوانٍ (shock_sound.mov.mov)
+// 2) من 40 ثانية إلى الصفر (00:00) أو وقت التعادل من 20 ثانية إلى الصفر: موسيقى التوتر مستمرة طول الوقت
 function updateTensionAudio(remMs, isTiebreak) {
   const nowMs = Date.now(), remSec = remMs / 1000;
   if (remMs <= 0) { stopAllTensionAudio(); return; }
 
   const isAudioWindow = isTiebreak || remSec <= 40.0;
-  const isFinal5 = remSec <= 5.0;
 
   if (!isAudioWindow) {
-    final5sPlayed = false;
     stopSmoothTensionLoop();
     if (nowMs >= nextTickTime) {
       playStartClockTick();
@@ -775,21 +768,7 @@ function updateTensionAudio(remMs, isTiebreak) {
   }
 
   nextTickTime = 0;
-
-  if (isFinal5) {
-    stopSmoothTensionLoop();
-    if (!final5sPlayed) {
-      final5sPlayed = true;
-      try {
-        shockAudio.currentTime = 0;
-        const p = shockAudio.play();
-        if (p !== undefined) p.catch(() => {});
-      } catch (e) {}
-    }
-  } else {
-    final5sPlayed = false;
-    startSmoothTensionLoop(1.0);
-  }
+  startSmoothTensionLoop(1.0);
 }
 
 // صوت التعادل (يشغّل ملف tie_sound.mov.mov)
@@ -865,7 +844,7 @@ function playSynthTieBuzzer() {
   } catch (e) {}
 }
 
-// صوت صعق كهربائي حاد وخاطف (شرارة + فرقعة + باس) وقت البرق فقط
+// ==================== صوت البرق والصعق الكهربائي المعدّل (صافي، عالي، وبدون تقطيع) ====================
 function playLightningSound() {
   try {
     unlockAudio();
@@ -873,91 +852,132 @@ function playLightningSound() {
     if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     const now = audioCtx.currentTime;
 
-    // 1) ضربة باس خاطفة وقوية
-    const sub = audioCtx.createOscillator();
-    const subGain = audioCtx.createGain();
-    sub.type = 'sine';
-    sub.frequency.setValueAtTime(190, now);
-    sub.frequency.exponentialRampToValueAtTime(32, now + 0.35);
-    subGain.gain.setValueAtTime(1.0, now);
-    subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
-    sub.connect(subGain);
-    subGain.connect(audioCtx.destination);
-    sub.start(now);
-    sub.stop(now + 0.45);
+    const master = audioCtx.createGain();
+    master.gain.setValueAtTime(1.0, now);
+    master.connect(audioCtx.destination);
 
-    // 2) شرارة كهربائية متذبذبة وحادة
-    const zapDur = 0.55;
-    const zOsc = audioCtx.createOscillator();
-    const zShaper = audioCtx.createWaveShaper();
-    const zFilter = audioCtx.createBiquadFilter();
-    const zGain = audioCtx.createGain();
+    const makeDistortion = (amount = 8) => {
+      const ws = audioCtx.createWaveShaper();
+      const curve = new Float32Array(256);
+      for (let i = 0; i < 256; i++) {
+        const x = (i * 2) / 256 - 1;
+        curve[i] = Math.tanh(x * amount);
+      }
+      ws.curve = curve;
+      return ws;
+    };
 
-    const lfo = audioCtx.createOscillator();
-    const lfoGain = audioCtx.createGain();
-    lfo.type = 'square';
-    lfo.frequency.setValueAtTime(95, now);
-    lfo.frequency.exponentialRampToValueAtTime(28, now + zapDur);
-    lfoGain.gain.setValueAtTime(1400, now);
-    lfoGain.gain.exponentialRampToValueAtTime(200, now + zapDur);
-
-    zOsc.type = 'sawtooth';
-    zOsc.frequency.setValueAtTime(1200, now);
-    zOsc.frequency.exponentialRampToValueAtTime(140, now + zapDur);
-
-    lfo.connect(lfoGain);
-    lfoGain.connect(zOsc.frequency);
-
-    const curve = new Float32Array(256);
-    for (let i = 0; i < 256; i++) {
-      const x = (i * 2) / 256 - 1;
-      curve[i] = Math.tanh(x * 6);
-    }
-    zShaper.curve = curve;
-
-    zFilter.type = 'bandpass';
-    zFilter.frequency.setValueAtTime(2600, now);
-    zFilter.frequency.exponentialRampToValueAtTime(600, now + zapDur);
-    zFilter.Q.setValueAtTime(1.8, now);
-
-    zGain.gain.setValueAtTime(0.001, now);
-    zGain.gain.linearRampToValueAtTime(0.85, now + 0.01);
-    zGain.gain.exponentialRampToValueAtTime(0.001, now + zapDur);
-
-    zOsc.connect(zShaper);
-    zShaper.connect(zFilter);
-    zFilter.connect(zGain);
-    zGain.connect(audioCtx.destination);
-
-    lfo.start(now);
-    zOsc.start(now);
-    lfo.stop(now + zapDur + 0.02);
-    zOsc.stop(now + zapDur + 0.02);
-
-    // 3) فرقعة هوائية سريعة
-    const crackDur = 0.45;
-    const buf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * crackDur), audioCtx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < data.length; i++) {
-      const t = i / data.length;
-      const burst = (Math.random() > 0.72) ? 1.0 : 0.15;
-      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, 2.2) * burst;
+    // 1) فرقعة الصاعقة الحادة (Snap / Crack) واضحة جداً في سماعة الآيفون
+    const crackDur = 0.55;
+    const cBuf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * crackDur), audioCtx.sampleRate);
+    const cData = cBuf.getChannelData(0);
+    for (let i = 0; i < cData.length; i++) {
+      const t = i / cData.length;
+      const pulse = (i < cData.length * 0.14) ? 1.0 : ((Math.random() > 0.65) ? 0.9 : 0.18);
+      cData[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, 1.8) * pulse;
     }
     const crack = audioCtx.createBufferSource();
-    crack.buffer = buf;
+    crack.buffer = cBuf;
 
     const cFilter = audioCtx.createBiquadFilter();
-    cFilter.type = 'highpass';
-    cFilter.frequency.setValueAtTime(1800, now);
+    cFilter.type = 'bandpass';
+    cFilter.frequency.setValueAtTime(3200, now);
+    cFilter.frequency.exponentialRampToValueAtTime(900, now + crackDur);
+    cFilter.Q.setValueAtTime(0.8, now);
 
+    const cDist = makeDistortion(6);
     const cGain = audioCtx.createGain();
-    cGain.gain.setValueAtTime(0.95, now);
+    cGain.gain.setValueAtTime(1.0, now);
     cGain.gain.exponentialRampToValueAtTime(0.001, now + crackDur);
 
     crack.connect(cFilter);
-    cFilter.connect(cGain);
-    cGain.connect(audioCtx.destination);
+    cFilter.connect(cDist);
+    cDist.connect(cGain);
+    cGain.connect(master);
     crack.start(now);
+
+    // 2) شرارتان كهربائيتان متتاليتان (Double Electric Arc Zap)
+    const playZap = (startTime, dur, startFreq) => {
+      const osc = audioCtx.createOscillator();
+      const lfo = audioCtx.createOscillator();
+      const lfoGain = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+      const dist = makeDistortion(9);
+      const g = audioCtx.createGain();
+
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(startFreq, startTime);
+      osc.frequency.exponentialRampToValueAtTime(160, startTime + dur);
+
+      lfo.type = 'square';
+      lfo.frequency.setValueAtTime(110, startTime);
+      lfo.frequency.exponentialRampToValueAtTime(35, startTime + dur);
+      lfoGain.gain.setValueAtTime(1600, startTime);
+      lfoGain.gain.exponentialRampToValueAtTime(220, startTime + dur);
+
+      lfo.connect(lfoGain);
+      lfoGain.connect(osc.frequency);
+
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(2400, startTime);
+      filter.frequency.exponentialRampToValueAtTime(650, startTime + dur);
+      filter.Q.setValueAtTime(1.6, startTime);
+
+      g.gain.setValueAtTime(0.001, startTime);
+      g.gain.linearRampToValueAtTime(0.95, startTime + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.001, startTime + dur);
+
+      osc.connect(dist);
+      dist.connect(filter);
+      filter.connect(g);
+      g.connect(master);
+
+      lfo.start(startTime);
+      osc.start(startTime);
+      lfo.stop(startTime + dur + 0.02);
+      osc.stop(startTime + dur + 0.02);
+    };
+
+    playZap(now, 0.36, 1500);
+    playZap(now + 0.14, 0.42, 1150);
+
+    // 3) ضربة رعد عميقة وقوية (Thunder Punch)
+    const boom = audioCtx.createOscillator();
+    const boomGain = audioCtx.createGain();
+    boom.type = 'sine';
+    boom.frequency.setValueAtTime(175, now);
+    boom.frequency.exponentialRampToValueAtTime(34, now + 0.55);
+    boomGain.gain.setValueAtTime(1.0, now);
+    boomGain.gain.exponentialRampToValueAtTime(0.001, now + 0.62);
+    boom.connect(boomGain);
+    boomGain.connect(master);
+    boom.start(now);
+    boom.stop(now + 0.65);
+
+    // 4) دوي رعد خفيف يختم الصعقة
+    const rDur = 0.9;
+    const rBuf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * rDur), audioCtx.sampleRate);
+    const rData = rBuf.getChannelData(0);
+    let lastOut = 0;
+    for (let i = 0; i < rData.length; i++) {
+      const white = Math.random() * 2 - 1;
+      lastOut = (lastOut + (0.04 * white)) / 1.04;
+      const t = i / rData.length;
+      rData[i] = lastOut * 4.5 * Math.pow(1 - t, 1.6);
+    }
+    const rumble = audioCtx.createBufferSource();
+    rumble.buffer = rBuf;
+    const rFilter = audioCtx.createBiquadFilter();
+    rFilter.type = 'lowpass';
+    rFilter.frequency.setValueAtTime(380, now);
+    rFilter.frequency.exponentialRampToValueAtTime(110, now + rDur);
+    const rGain = audioCtx.createGain();
+    rGain.gain.setValueAtTime(0.95, now);
+    rGain.gain.exponentialRampToValueAtTime(0.001, now + rDur);
+    rumble.connect(rFilter);
+    rFilter.connect(rGain);
+    rGain.connect(master);
+    rumble.start(now + 0.04);
   } catch (e) {}
 }
 
