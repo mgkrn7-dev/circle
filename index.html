@@ -272,12 +272,6 @@
 
   .player-name { margin-top: 3px; font-size: 0.7rem; font-weight: 700; color: #e2e8f0; max-width: 68px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
 
-  .voters-footer-pill {
-    width: 96%; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 12px; padding: 8px 12px; margin-top: 6px;
-    display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; font-weight: 700;
-  }
-
   .chat-card { width: 100%; background: #121622; border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 20px; padding: 12px; display: flex; flex-direction: column; }
   .chat-header { display: flex; align-items: center; justify-content: space-between; font-size: 0.86rem; font-weight: 800; color: #e2e8f0; padding-bottom: 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.07); margin-bottom: 8px; }
   .chat-messages { height: 165px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding-left: 4px; margin-bottom: 10px; scroll-behavior: smooth; }
@@ -460,11 +454,6 @@
       <div id="playersContainer"></div>
       <canvas id="lightningCanvas"></canvas>
     </div>
-
-    <div class="voters-footer-pill">
-      <span style="color:var(--muted);">عداد المصوتين الأحياء:</span>
-      <span id="votersCountText" style="color:var(--gold);">صوّت 0 من 15 لاعباً حياً</span>
-    </div>
   </div>
 
   <div class="chat-card" id="chatCard">
@@ -588,17 +577,17 @@ let lastRenderedChatCount = 0;
 let activeShockTargetIds = [];
 let delayModalUntil = 0;
 
-// ==================== محرك الصوتيات الصافي (بدون أي قززز أو تقطيع) ====================
-const TENSION_FILE = 'video_1.mov.MOV';
+// ==================== محرك الصوتيات الصافي ====================
+const TENSION_FILE = 'video_1.mov.MP4';
 const fbAudio = new Audio(TENSION_FILE);
 fbAudio.preload = 'auto';
 fbAudio.volume = 1.0;
 fbAudio.loop = true;
 fbAudio.playsInline = true;
 
-// ملف صوت التعادل (من video_2.mov)
-const TIE_BUZZER_FILE = 'video_2.mov';
-const tieAudio = new Audio(TIE_BUZZER_FILE);
+// ملف صوت التعادل الجديد (نفس الاسم اللي في GitHub بالضبط)
+const TIE_FILE = 'tie_sound.mov.mov';
+const tieAudio = new Audio(TIE_FILE);
 tieAudio.preload = 'auto';
 tieAudio.volume = 1.0;
 tieAudio.playsInline = true;
@@ -641,7 +630,7 @@ if ('speechSynthesis' in window) {
   }
 }
 
-// باس سينمائي هادئ وعميق (تانن ... تانن) احتياطي فقط لو ما اشتغل الملف
+// باس سينمائي هادئ وعميق احتياطي فقط لو ما اشتغل ملف الموسيقى
 function playSynthBassPulse(vol = 0.55) {
   try {
     if (!audioCtx || audioCtx.state !== 'running') return;
@@ -812,7 +801,7 @@ function stopAllTensionAudio() {
   try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
 }
 
-// الموزع الرئيسي للصوت — صافي 100% بدون أي صوت "قززز" أو تقطيع
+// الموزع الرئيسي للصوت — صافي 100% بدون أي تشويش أو تقطيع
 function updateTensionAudio(remMs, isTiebreak) {
   const nowMs = Date.now(), remSec = remMs / 1000, ceilSec = Math.ceil(remSec);
   if (remMs <= 0) { stopAllTensionAudio(); return; }
@@ -841,7 +830,7 @@ function updateTensionAudio(remMs, isTiebreak) {
     nextHeartbeatTime = 0;
   }
 
-  // 3) الموسيقى (video_1.mov.MOV) صافية ومستمرة بدون أي تشويش
+  // 3) الموسيقى صافية ومستمرة بدون أي تشويش
   if (isAudioWindow && remSec > 0) {
     startSmoothTensionLoop(isFinal10 ? 0.9 : 1.0);
   } else {
@@ -859,11 +848,11 @@ function updateTensionAudio(remMs, isTiebreak) {
   }
 }
 
-// صوت التعادل (يشغّل ملف video_2.mov من لحظة البازر الثانية 1.2، أو البازر البرمجي المطابق كاحتياط)
+// ==================== صوت التعادل (يشغّل ملف tie_sound.mov.mov) ====================
 function playTieHornSound() {
   stopAllTensionAudio();
   try {
-    tieAudio.currentTime = 1.2;
+    tieAudio.currentTime = 0;
     const p = tieAudio.play();
     if (p !== undefined) {
       p.catch(() => { playSynthTieBuzzer(); });
@@ -876,7 +865,7 @@ function playTieHornSound() {
     if (roomData && roomData.status === 'tiebreak') {
       startSmoothTensionLoop(1.0);
     }
-  }, 1800);
+  }, 1500);
 }
 
 function playSynthTieBuzzer() {
@@ -1488,7 +1477,6 @@ function renderAll() {
 
   document.getElementById('centerRoundLbl').textContent = roomData.status === 'tiebreak' ? 'حسم التعادل' : `الجولة ${roomData.currentRound}`;
   document.getElementById('gridAliveText').textContent = `${alivePlayers.length} / ${players.length}`;
-  document.getElementById('votersCountText').textContent = `صوّت ${votedAliveCount} من ${alivePlayers.length} لاعباً حياً`;
 
   const ffBtn = document.getElementById('fastForwardBtn');
   const remSecNow = (roomData.phaseEndTime - Date.now()) / 1000;
