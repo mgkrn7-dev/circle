@@ -544,7 +544,7 @@
   </div>
 </div>
 
-<!-- نافذة قواعد الأطوار (شرح اللعبة فقط) -->
+<!-- نافذة قواعد الأطوار -->
 <div id="rulesModal" class="modal-backdrop hidden">
   <div class="modal-box">
     <h3 style="margin-top:0; color:var(--cyan);">📜 قواعد أطوار CIRCLE | الدائرة</h3>
@@ -668,7 +668,7 @@ let activeShockTargetIds = [];
 let delayModalUntil = 0;
 let inspectingPlayerId = '';
 
-// ==================== محرك الصوتيات المطور (مطابق للمقاطع 1 و 2 و 3) ====================
+// ==================== محرك الصوتيات المطور ====================
 let audioCtx = null;
 let speechUnlocked = false;
 let cachedEnglishVoice = null;
@@ -677,7 +677,6 @@ let nextTickTime = 0;
 let tickParity = 0;
 let nextPurgeHornTime = 0;
 let nextHeartbeatTime = 0;
-let nextSharpAlarmTime = 0;
 let lastSpokenSec = -1;
 let lastProcessedEventId = '';
 let lastStatusSeen = '';
@@ -728,85 +727,114 @@ function unlockAudio() {
   } catch (e) {}
 }
 
-// 1. دقات الوقت: عادية بالبداية، وتتسارع مع الوقت، وتخف بالخلفية عند بدء الموسيقى
-function playStartClockTick(volumeLevel = 0.24) {
+// 1. دقات الساعة الميكانيكية الأصلية (Tick-Tock)
+function playStartClockTick(volumeLevel = 0.28) {
   try {
     if (!audioCtx) return;
     if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     const now = audioCtx.currentTime;
     const isTick = (tickParity++ % 2 === 0);
 
-    const osc = audioCtx.createOscillator();
+    // صوت التكة الحادة من ضجيج قصير مفلتر (مثل الساعة الحقيقية)
+    const bufLen = Math.floor(audioCtx.sampleRate * 0.025);
+    const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.16));
+    }
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buf;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(isTick ? 2800 : 2100, now);
+    filter.Q.setValueAtTime(4.5, now);
+
     const g = audioCtx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(isTick ? 1950 : 1480, now);
-    g.gain.setValueAtTime(volumeLevel, now);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
-    osc.connect(g);
+    g.gain.setValueAtTime(volumeLevel * 1.4, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
+
+    noise.connect(filter);
+    filter.connect(g);
     g.connect(audioCtx.destination);
-    osc.start(now);
-    osc.stop(now + 0.038);
+    noise.start(now);
+
+    // نقرة رنانة خفيفة تعطي الساعة وزن
+    const click = audioCtx.createOscillator();
+    const cg = audioCtx.createGain();
+    click.type = 'triangle';
+    click.frequency.setValueAtTime(isTick ? 1150 : 880, now);
+    click.frequency.exponentialRampToValueAtTime(isTick ? 420 : 320, now + 0.018);
+    cg.gain.setValueAtTime(volumeLevel * 0.45, now);
+    cg.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
+    click.connect(cg);
+    cg.connect(audioCtx.destination);
+    click.start(now);
+    click.stop(now + 0.025);
   } catch (e) {}
 }
 
-// 2. إنذار الأربعين ثانية (مطابق لفيلم التطهير / الفوضى و video_3.mp4) - يوقف عند الثانية 10
+// 2. إنذار الأربعين ثانية (مطابق لفيلم فوضى التطهير / The Purge و video_1.mp4 - مفتوح وواضح وعالي)
 function playPurgeSiren() {
   try {
     unlockAudio();
     if (!audioCtx) return;
     if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     const now = audioCtx.currentTime;
-    const dur = 2.8;
+    const dur = 2.6;
 
-    const osc1 = audioCtx.createOscillator();
-    const osc2 = audioCtx.createOscillator();
-    const oscSub = audioCtx.createOscillator();
-    osc1.type = 'sawtooth';
-    osc2.type = 'sawtooth';
-    oscSub.type = 'triangle';
+    // 3 أوكتافات نحاسية (Sawtooth) لصناعة صوت بوق إنذار التطهير المرعب والعالي
+    const freqs = [
+      { type: 'sawtooth', start: 185, peak: 340, end: 180, vol: 0.32 },
+      { type: 'sawtooth', start: 187.5, peak: 343.5, end: 182.5, vol: 0.28 },
+      { type: 'sawtooth', start: 370, peak: 680, end: 360, vol: 0.16 },
+      { type: 'triangle', start: 92.5, peak: 170, end: 90, vol: 0.30 }
+    ];
 
-    // صعود إنذار التطهير البطيء والمخيف ثم ثبات ثم نزول
-    osc1.frequency.setValueAtTime(78, now);
-    osc1.frequency.exponentialRampToValueAtTime(142, now + 0.85);
-    osc1.frequency.setValueAtTime(142, now + 1.85);
-    osc1.frequency.exponentialRampToValueAtTime(76, now + dur);
+    const masterFilter = audioCtx.createBiquadFilter();
+    masterFilter.type = 'lowpass';
+    masterFilter.frequency.setValueAtTime(1400, now);
+    masterFilter.frequency.exponentialRampToValueAtTime(3400, now + 0.65);
+    masterFilter.frequency.setValueAtTime(3000, now + 1.65);
+    masterFilter.frequency.exponentialRampToValueAtTime(900, now + dur);
+    masterFilter.Q.setValueAtTime(1.8, now);
 
-    osc2.frequency.setValueAtTime(79.4, now);
-    osc2.frequency.exponentialRampToValueAtTime(143.8, now + 0.85);
-    osc2.frequency.setValueAtTime(143.8, now + 1.85);
-    osc2.frequency.exponentialRampToValueAtTime(77.4, now + dur);
+    const masterGain = audioCtx.createGain();
+    masterGain.gain.setValueAtTime(0.001, now);
+    masterGain.gain.linearRampToValueAtTime(0.55, now + 0.32);
+    masterGain.gain.setValueAtTime(0.52, now + 1.7);
+    masterGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
-    oscSub.frequency.setValueAtTime(39, now);
-    oscSub.frequency.exponentialRampToValueAtTime(71, now + 0.85);
-    oscSub.frequency.setValueAtTime(71, now + 1.85);
-    oscSub.frequency.exponentialRampToValueAtTime(38, now + dur);
+    // صدى خفيف يضيف هيبة إنذار الشارع
+    const delay = audioCtx.createDelay();
+    delay.delayTime.setValueAtTime(0.28, now);
+    const delayGain = audioCtx.createGain();
+    delayGain.gain.setValueAtTime(0.22, now);
 
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(220, now);
-    filter.frequency.exponentialRampToValueAtTime(1080, now + 0.85);
-    filter.frequency.setValueAtTime(980, now + 1.85);
-    filter.frequency.exponentialRampToValueAtTime(180, now + dur);
-    filter.Q.setValueAtTime(2.6, now);
+    masterFilter.connect(masterGain);
+    masterGain.connect(audioCtx.destination);
+    masterGain.connect(delay);
+    delay.connect(delayGain);
+    delayGain.connect(audioCtx.destination);
 
-    const gain = audioCtx.createGain();
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.58, now + 0.42);
-    gain.gain.setValueAtTime(0.52, now + 1.9);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-
-    osc1.connect(filter);
-    osc2.connect(filter);
-    oscSub.connect(filter);
-    filter.connect(gain);
-    gain.connect(audioCtx.destination);
-
-    osc1.start(now); osc2.start(now); oscSub.start(now);
-    osc1.stop(now + dur + 0.05); osc2.stop(now + dur + 0.05); oscSub.stop(now + dur + 0.05);
+    freqs.forEach(f => {
+      const osc = audioCtx.createOscillator();
+      const og = audioCtx.createGain();
+      osc.type = f.type;
+      osc.frequency.setValueAtTime(f.start, now);
+      osc.frequency.exponentialRampToValueAtTime(f.peak, now + 0.68);
+      osc.frequency.setValueAtTime(f.peak, now + 1.68);
+      osc.frequency.exponentialRampToValueAtTime(f.end, now + dur);
+      og.gain.setValueAtTime(f.vol, now);
+      osc.connect(og);
+      og.connect(masterFilter);
+      osc.start(now);
+      osc.stop(now + dur + 0.05);
+    });
   } catch (e) {}
 }
 
-// 3. موسيقى آخر 10 ثوانٍ (أ): نبض القلب المتسارع المطابق لـ video_2.mp4
+// 3. موسيقى آخر 10 ثوانٍ: دقات القلب المتسارعة فقط
 function playHeartbeatFinal10s(intensity = 1.0) {
   try {
     if (!audioCtx) return;
@@ -826,45 +854,12 @@ function playHeartbeatFinal10s(intensity = 1.0) {
     };
 
     // دقة مزدوجة: Lub-Dub
-    hit(0, 74, 0.75);
-    hit(0.16, 62, 0.55);
+    hit(0, 74, 0.85);
+    hit(0.16, 62, 0.65);
   } catch (e) {}
 }
 
-// 4. موسيقى آخر 10 ثوانٍ (ب): رنين الإنذار الحاد المطابق لـ video_1.mp4
-function playSharpAlarmFinal10s() {
-  try {
-    if (!audioCtx) return;
-    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-    const now = audioCtx.currentTime;
-    const dur = 0.42;
-
-    const o1 = audioCtx.createOscillator();
-    const o2 = audioCtx.createOscillator();
-    o1.type = 'sawtooth';
-    o2.type = 'square';
-    o1.frequency.setValueAtTime(740, now);
-    o2.frequency.setValueAtTime(746, now);
-
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(1150, now);
-    filter.Q.setValueAtTime(1.8, now);
-
-    const g = audioCtx.createGain();
-    g.gain.setValueAtTime(0.001, now);
-    g.gain.linearRampToValueAtTime(0.26, now + 0.04);
-    g.gain.setValueAtTime(0.22, now + dur - 0.08);
-    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-
-    o1.connect(filter); o2.connect(filter);
-    filter.connect(g); g.connect(audioCtx.destination);
-    o1.start(now); o2.start(now);
-    o1.stop(now + dur + 0.02); o2.stop(now + dur + 0.02);
-  } catch (e) {}
-}
-
-// 5. العد التنازلي الصوتي (آخر 10 ثوانٍ)
+// 4. العد التنازلي الصوتي (آخر 10 ثوانٍ)
 function speakCountdownNumber(sec) {
   try {
     const word = COUNTDOWN_WORDS[sec];
@@ -883,7 +878,7 @@ function speakCountdownNumber(sec) {
   } catch (e) {}
 }
 
-// 6. صوت التموج المغناطيسي المتصاعد (آخر 4 ثوانٍ)
+// 5. صوت التموج المغناطيسي المتصاعد (آخر 4 ثوانٍ)
 function startEmCharge() {
   try {
     unlockAudio(); if (!audioCtx || chargeRunning) return;
@@ -921,7 +916,6 @@ function stopAllTensionAudio() {
   nextTickTime = 0;
   nextPurgeHornTime = 0;
   nextHeartbeatTime = 0;
-  nextSharpAlarmTime = 0;
   lastSpokenSec = -1;
   try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
 }
@@ -933,39 +927,32 @@ function updateTensionAudio(remMs, isTiebreak) {
 
   const isMusicActive = isTiebreak || remSec <= 40.0;
 
-  // 1) دقات الوقت: سرعتها تزيد مع الوقت، وصوتها يكون عادي بالبداية وقليل بالخلفية مع الموسيقى
+  // 1) دقات الساعة الميكانيكية: سرعتها تزيد مع الوقت، وصوتها يكون عادي بالبداية وقليل بالخلفية مع الموسيقى
   const tickInterval = remSec > 60 ? 850 : (remSec > 40 ? 600 : (remSec > 20 ? 450 : (remSec > 10 ? 340 : 230)));
-  const tickVolume = isMusicActive ? 0.045 : 0.22;
+  const tickVolume = isMusicActive ? 0.06 : 0.28;
   if (nowMs >= nextTickTime) {
     playStartClockTick(tickVolume);
     nextTickTime = nowMs + tickInterval;
   }
 
-  // 2) موسيقى الأربعين ثانية (إنذار التطهير): تشتغل من 40 ثانية وتوقف تماماً عند الثانية 10
+  // 2) موسيقى الأربعين ثانية (إنذار التطهير الواضح والعالي): تشتغل من 40 ثانية وتوقف تماماً عند الثانية 10
   if (remSec > 10.0 && (remSec <= 40.0 || isTiebreak)) {
     if (nowMs >= nextPurgeHornTime) {
       playPurgeSiren();
-      nextPurgeHornTime = nowMs + 3400;
+      nextPurgeHornTime = nowMs + 3200;
     }
     nextHeartbeatTime = 0;
-    nextSharpAlarmTime = 0;
     stopEmCharge();
     lastSpokenSec = -1;
   } else if (remSec <= 10.0) {
     // إيقاف إنذار الأربعين ثانية عند العشرة
     nextPurgeHornTime = 0;
 
-    // 3) آخر 10 ثوانٍ: دمج نبض القلب (video_2.mp4) + الإنذار الحاد (video_1.mp4)
+    // 3) آخر 10 ثوانٍ: دقات القلب المتسارعة فقط
     const hbInterval = remSec > 5 ? 620 : (remSec > 2.5 ? 460 : 340);
     if (nowMs >= nextHeartbeatTime) {
       playHeartbeatFinal10s(1.0);
       nextHeartbeatTime = nowMs + hbInterval;
-    }
-
-    const alarmInterval = remSec > 5 ? 1050 : 750;
-    if (nowMs >= nextSharpAlarmTime) {
-      playSharpAlarmFinal10s();
-      nextSharpAlarmTime = nowMs + alarmInterval;
     }
 
     if (ceilSec >= 1 && ceilSec <= 10 && ceilSec !== lastSpokenSec) {
@@ -982,7 +969,6 @@ function updateTensionAudio(remMs, isTiebreak) {
   } else {
     nextPurgeHornTime = 0;
     nextHeartbeatTime = 0;
-    nextSharpAlarmTime = 0;
     stopEmCharge();
     lastSpokenSec = -1;
   }
@@ -990,7 +976,7 @@ function updateTensionAudio(remMs, isTiebreak) {
 
 function playTieHornSound() { stopAllTensionAudio(); playPurgeSiren(); }
 
-// 7. صوت صعقة البرق والرعد الحقيقي
+// 6. صوت صعقة البرق والرعد الحقيقي
 function playLightningSound() {
   try {
     unlockAudio(); if (!audioCtx) return;
