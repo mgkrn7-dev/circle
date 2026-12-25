@@ -588,13 +588,20 @@ let lastRenderedChatCount = 0;
 let activeShockTargetIds = [];
 let delayModalUntil = 0;
 
-// ==================== محرك الصوتيات الهادئ والناعم ====================
+// ==================== محرك الصوتيات الصافي ====================
 const TENSION_FILE = 'video_1.mov.MOV';
 const fbAudio = new Audio(TENSION_FILE);
 fbAudio.preload = 'auto';
 fbAudio.volume = 1.0;
 fbAudio.loop = true;
 fbAudio.playsInline = true;
+
+// ملف صوت التعادل (بازر الـ X من video_2.mov)
+const TIE_BUZZER_FILE = 'video_2.mov';
+const tieAudio = new Audio(TIE_BUZZER_FILE);
+tieAudio.preload = 'auto';
+tieAudio.volume = 1.0;
+tieAudio.playsInline = true;
 
 let audioCtx = null;
 let speechUnlocked = false;
@@ -635,7 +642,7 @@ if ('speechSynthesis' in window) {
   }
 }
 
-// باس سينمائي هادئ وعميق (تانن ... تانن) بدون سرعة وبدون صوت حاد
+// باس سينمائي هادئ وعميق (تانن ... تانن) احتياطي فقط لو ما اشتغل الملف
 function playSynthBassPulse(vol = 0.55) {
   try {
     if (!audioCtx || audioCtx.state !== 'running') return;
@@ -652,7 +659,6 @@ function playSynthBassPulse(vol = 0.55) {
     filter.type = 'lowpass';
     filter.frequency.setValueAtTime(140, now);
 
-    // بداية ناعمة وذيل طويل هادئ
     g.gain.setValueAtTime(0.0001, now);
     g.gain.linearRampToValueAtTime(vol, now + 0.14);
     g.gain.exponentialRampToValueAtTime(0.0001, now + 1.05);
@@ -685,7 +691,6 @@ function startSmoothTensionLoop(targetVol = 1.0) {
             synthTensionInterval = null;
           }
         }).catch(() => {
-          // لو سفاري ما شغل الملف الخارجي، نشتغل الباس الهادئ (كل 1.35 ثانية)
           if (!synthTensionInterval) {
             playSynthBassPulse(0.55 * targetVol);
             synthTensionInterval = setInterval(() => playSynthBassPulse(0.55 * targetVol), 1350);
@@ -719,10 +724,8 @@ function unlockAudio() {
       audioCtx.resume().catch(() => {});
     }
     if (!tensionAudioUnlocked) {
-      fbAudio.play().then(() => {
-        fbAudio.pause();
-        fbAudio.currentTime = 0;
-      }).catch(() => {});
+      fbAudio.play().then(() => { fbAudio.pause(); fbAudio.currentTime = 0; }).catch(() => {});
+      tieAudio.play().then(() => { tieAudio.pause(); tieAudio.currentTime = 0; }).catch(() => {});
       tensionAudioUnlocked = true;
     }
     if (!speechUnlocked && 'speechSynthesis' in window) {
@@ -736,7 +739,7 @@ function unlockAudio() {
   } catch (e) {}
 }
 
-// دقة ساعة هادئة وناعمة جداً (مرة كل ثانية، بدون أي صوت غريب أو طقطقة سريعة)
+// دقة ساعة هادئة (قبل ما تشتغل موسيقى التوتر فقط — بدون أي تداخل أو صوت غريب)
 function playStartClockTick(volumeLevel = 0.08) {
   try {
     if (!audioCtx) return;
@@ -884,7 +887,7 @@ function stopAllTensionAudio() {
   try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
 }
 
-// الموزع الرئيسي للصوت (هادئ ومنظم)
+// الموزع الرئيسي للصوت — صافي 100% بدون أي صوت لزقة أو تداخل فوق الموسيقى
 function updateTensionAudio(remMs, isTiebreak) {
   const nowMs = Date.now(), remSec = remMs / 1000, ceilSec = Math.ceil(remSec);
   if (remMs <= 0) { stopAllTensionAudio(); return; }
@@ -893,17 +896,14 @@ function updateTensionAudio(remMs, isTiebreak) {
   const isFinal10 = remSec <= 10.0;
   const isFinal4 = remSec <= 4.0;
 
-  // 1) دقة الساعة: مرة كل ثانية وهادئة جداً عشان ما تسبب إزعاج
+  // 1) دقة الساعة: تشتغل فقط قبل آخر 40 ثانية، وتنطفي تماماً وقت الموسيقى عشان ما تطلع أي صوت غريب
   if (!isAudioWindow) {
     if (nowMs >= nextTickTime) {
       playStartClockTick(0.08);
       nextTickTime = nowMs + 1000;
     }
-  } else if (isFinal10) {
-    if (nowMs >= nextTickTime) {
-      playStartClockTick(0.06);
-      nextTickTime = nowMs + 1000;
-    }
+  } else {
+    nextTickTime = 0;
   }
 
   // 2) دقات القلب: تشتغل في آخر 10 ثوانٍ فقط
@@ -917,7 +917,7 @@ function updateTensionAudio(remMs, isTiebreak) {
     nextHeartbeatTime = 0;
   }
 
-  // 3) الموسيقى الهادئة (video_1.mov.MOV أو الباس الهادئ تانن ... تانن)
+  // 3) الموسيقى (video_1.mov.MOV صافية لحالها تماماً بدون تشويش)
   if (isAudioWindow && remSec > 0) {
     const loopVol = isFinal4 ? 0.35 : (isFinal10 ? 0.85 : 1.0);
     startSmoothTensionLoop(loopVol);
@@ -944,12 +944,30 @@ function updateTensionAudio(remMs, isTiebreak) {
   }
 }
 
-// صوت التعادل (مثل جرس الـ X في America's Got Talent)
+// صوت التعادل (يشغّل ملف video_2.mov مباشرة، أو البازر البرمجي كاحتياط)
 function playTieHornSound() {
   stopAllTensionAudio();
   try {
+    tieAudio.currentTime = 0;
+    const p = tieAudio.play();
+    if (p !== undefined) {
+      p.catch(() => { playSynthTieBuzzer(); });
+    }
+  } catch (e) {
+    playSynthTieBuzzer();
+  }
+
+  setTimeout(() => {
+    if (roomData && roomData.status === 'tiebreak') {
+      startSmoothTensionLoop(1.0);
+    }
+  }, 1600);
+}
+
+function playSynthTieBuzzer() {
+  try {
     unlockAudio();
-    if (!audioCtx) { startSmoothTensionLoop(1.0); return; }
+    if (!audioCtx) return;
     if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     const now = audioCtx.currentTime;
     const dur = 1.35;
@@ -997,12 +1015,6 @@ function playTieHornSound() {
     osc2.stop(now + dur + 0.02);
     osc3.stop(now + dur + 0.02);
   } catch (e) {}
-
-  setTimeout(() => {
-    if (roomData && roomData.status === 'tiebreak') {
-      startSmoothTensionLoop(1.0);
-    }
-  }, 1300);
 }
 
 // صوت صعقة البرق + ضربة الباس العميقة
