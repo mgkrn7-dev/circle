@@ -577,7 +577,7 @@ let lastRenderedChatCount = 0;
 let activeShockTargetIds = [];
 let delayModalUntil = 0;
 
-// ==================== محرك الصوتيات الصافي ====================
+// ==================== محرك الصوتيات ====================
 const TENSION_FILE = 'video_1.mov.MP4';
 const fbAudio = new Audio(TENSION_FILE);
 fbAudio.preload = 'auto';
@@ -592,7 +592,7 @@ tieAudio.preload = 'auto';
 tieAudio.volume = 1.0;
 tieAudio.playsInline = true;
 
-// ملف صوت التموج/الصعقة (5 ثوانٍ — نفس الاسم في GitHub بالضبط)
+// ملف صوت آخر 5 ثوانٍ (نفس الاسم في GitHub بالضبط)
 const SHOCK_FILE = 'shock_sound.mov.mov';
 const shockAudio = new Audio(SHOCK_FILE);
 shockAudio.preload = 'auto';
@@ -600,42 +600,14 @@ shockAudio.volume = 1.0;
 shockAudio.playsInline = true;
 
 let audioCtx = null;
-let speechUnlocked = false;
 let tensionAudioUnlocked = false;
 let synthTensionInterval = null;
-
-let cachedEnglishVoice = null;
 let nextTickTime = 0;
-let nextHeartbeatTime = 0;
-let lastSpokenSec = -1;
+let tickParity = false;
+let final5sPlayed = false;
 let lastProcessedEventId = '';
 let lastStatusSeen = '';
 let hostLock = false;
-
-const COUNTDOWN_WORDS = {
-  10: 'ten', 9: 'nine', 8: 'eight', 7: 'seven', 6: 'six',
-  5: 'five', 4: 'four', 3: 'three', 2: 'two', 1: 'one'
-};
-
-function pickEnglishVoice() {
-  try {
-    if (!('speechSynthesis' in window)) return null;
-    const voices = window.speechSynthesis.getVoices() || [];
-    cachedEnglishVoice =
-      voices.find(v => /en-US/i.test(v.lang) && /male|daniel|david|alex|aaron|fred|google us/i.test(v.name)) ||
-      voices.find(v => /en-US/i.test(v.lang)) ||
-      voices.find(v => /^en/i.test(v.lang)) ||
-      null;
-  } catch (e) {}
-  return cachedEnglishVoice;
-}
-
-if ('speechSynthesis' in window) {
-  pickEnglishVoice();
-  if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
-    window.speechSynthesis.onvoiceschanged = pickEnglishVoice;
-  }
-}
 
 function playSynthBassPulse(vol = 0.55) {
   try {
@@ -723,127 +695,100 @@ function unlockAudio() {
       shockAudio.play().then(() => { shockAudio.pause(); shockAudio.currentTime = 0; }).catch(() => {});
       tensionAudioUnlocked = true;
     }
-    if (!speechUnlocked && 'speechSynthesis' in window) {
-      speechUnlocked = true;
-      pickEnglishVoice();
-      const silent = new SpeechSynthesisUtterance(' ');
-      silent.volume = 0;
-      silent.rate = 10;
-      window.speechSynthesis.speak(silent);
-    }
   } catch (e) {}
 }
 
-function playStartClockTick(volumeLevel = 0.08) {
+// صوت دقات ساعة ميكانيكية حقيقية (تيك - توك) في بداية اللعبة
+function playStartClockTick() {
   try {
     if (!audioCtx) return;
     if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     const now = audioCtx.currentTime;
+    const isTick = !tickParity;
+    tickParity = !tickParity;
 
-    const osc = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(520, now);
-    osc.frequency.exponentialRampToValueAtTime(220, now + 0.02);
-
-    g.gain.setValueAtTime(volumeLevel, now);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.03);
-
-    osc.connect(g);
-    g.connect(audioCtx.destination);
-    osc.start(now);
-    osc.stop(now + 0.035);
-  } catch (e) {}
-}
-
-function playHeartbeatFinal10s(intensity = 1.0) {
-  try {
-    if (!audioCtx) return;
-    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-    const now = audioCtx.currentTime;
-
-    const hit = (offset, freq, vol) => {
-      const o = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      o.type = 'sine';
-      o.frequency.setValueAtTime(freq, now + offset);
-      o.frequency.exponentialRampToValueAtTime(34, now + offset + 0.14);
-      g.gain.setValueAtTime(Math.min(1.0, vol * intensity), now + offset);
-      g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.18);
-      o.connect(g); g.connect(audioCtx.destination);
-      o.start(now + offset); o.stop(now + offset + 0.2);
-    };
-
-    hit(0, 74, 0.7);
-    hit(0.18, 62, 0.5);
-  } catch (e) {}
-}
-
-function speakCountdownNumber(sec) {
-  try {
-    const word = COUNTDOWN_WORDS[sec];
-    if (!word) return;
-    if ('speechSynthesis' in window) {
-      try { window.speechSynthesis.resume(); window.speechSynthesis.cancel(); } catch (e) {}
-      const u = new SpeechSynthesisUtterance(word);
-      const voice = cachedEnglishVoice || pickEnglishVoice();
-      if (voice) u.voice = voice;
-      u.lang = voice ? voice.lang : 'en-US';
-      u.rate = 0.96;
-      u.pitch = 0.85;
-      u.volume = 1.0;
-      window.speechSynthesis.speak(u);
+    // 1) نقرة خشبية/معدنية قصيرة (Escapement Click)
+    const bufSize = Math.floor(audioCtx.sampleRate * 0.018);
+    const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, 3.2);
     }
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buf;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(isTick ? 2400 : 1850, now);
+    filter.Q.setValueAtTime(3.2, now);
+
+    const nGain = audioCtx.createGain();
+    nGain.gain.setValueAtTime(isTick ? 0.28 : 0.22, now);
+    nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
+
+    noise.connect(filter);
+    filter.connect(nGain);
+    nGain.connect(audioCtx.destination);
+    noise.start(now);
+
+    // 2) رنين خفيف لجسم الساعة
+    const body = audioCtx.createOscillator();
+    const bGain = audioCtx.createGain();
+    body.type = 'triangle';
+    body.frequency.setValueAtTime(isTick ? 920 : 720, now);
+    body.frequency.exponentialRampToValueAtTime(260, now + 0.024);
+    bGain.gain.setValueAtTime(0.09, now);
+    bGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.026);
+    body.connect(bGain);
+    bGain.connect(audioCtx.destination);
+    body.start(now);
+    body.stop(now + 0.028);
   } catch (e) {}
 }
 
 function stopAllTensionAudio() {
   stopSmoothTensionLoop();
   nextTickTime = 0;
-  nextHeartbeatTime = 0;
-  lastSpokenSec = -1;
-  try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+  final5sPlayed = false;
+  try { shockAudio.pause(); shockAudio.currentTime = 0; } catch (e) {}
 }
 
+// توزيع الصوت:
+// 1) بداية اللعبة (أكثر من 40 ثانية): دقات ساعة حقيقية (تيك - توك)
+// 2) من 40 ثانية إلى 5 ثوانٍ (أو وقت التعادل): موسيقى التوتر
+// 3) لما يبقى 5 ثوانٍ بالضبط: يشغّل ملف الخمس ثوانٍ (shock_sound.mov.mov)
 function updateTensionAudio(remMs, isTiebreak) {
-  const nowMs = Date.now(), remSec = remMs / 1000, ceilSec = Math.ceil(remSec);
+  const nowMs = Date.now(), remSec = remMs / 1000;
   if (remMs <= 0) { stopAllTensionAudio(); return; }
 
   const isAudioWindow = isTiebreak || remSec <= 40.0;
-  const isFinal10 = remSec <= 10.0;
+  const isFinal5 = remSec <= 5.0;
 
   if (!isAudioWindow) {
+    final5sPlayed = false;
+    stopSmoothTensionLoop();
     if (nowMs >= nextTickTime) {
-      playStartClockTick(0.08);
+      playStartClockTick();
       nextTickTime = nowMs + 1000;
     }
-  } else {
-    nextTickTime = 0;
+    return;
   }
 
-  if (isFinal10) {
-    const hbInterval = Math.max(450, 450 + (remSec / 10) * 350);
-    if (nowMs >= nextHeartbeatTime) {
-      playHeartbeatFinal10s(0.95);
-      nextHeartbeatTime = nowMs + hbInterval;
-    }
-  } else {
-    nextHeartbeatTime = 0;
-  }
+  nextTickTime = 0;
 
-  if (isAudioWindow && remSec > 0) {
-    startSmoothTensionLoop(isFinal10 ? 0.9 : 1.0);
-  } else {
+  if (isFinal5) {
     stopSmoothTensionLoop();
-  }
-
-  if (isFinal10) {
-    if (ceilSec >= 1 && ceilSec <= 10 && ceilSec !== lastSpokenSec) {
-      lastSpokenSec = ceilSec;
-      speakCountdownNumber(ceilSec);
+    if (!final5sPlayed) {
+      final5sPlayed = true;
+      try {
+        shockAudio.currentTime = 0;
+        const p = shockAudio.play();
+        if (p !== undefined) p.catch(() => {});
+      } catch (e) {}
     }
   } else {
-    lastSpokenSec = -1;
+    final5sPlayed = false;
+    startSmoothTensionLoop(1.0);
   }
 }
 
@@ -865,15 +810,6 @@ function playTieHornSound() {
       startSmoothTensionLoop(1.0);
     }
   }, 1500);
-}
-
-// تشغيل ملف التموج (shock_sound.mov.mov — 5 ثوانٍ)
-function playWaveRippleSound() {
-  try {
-    shockAudio.currentTime = 0;
-    const p = shockAudio.play();
-    if (p !== undefined) p.catch(() => {});
-  } catch (e) {}
 }
 
 function playSynthTieBuzzer() {
@@ -929,7 +865,7 @@ function playSynthTieBuzzer() {
   } catch (e) {}
 }
 
-// صوت صعق كهربائي جديد حاد وخاطف (شرارة + فرقعة + باس)
+// صوت صعق كهربائي حاد وخاطف (شرارة + فرقعة + باس) وقت البرق فقط
 function playLightningSound() {
   try {
     unlockAudio();
@@ -937,7 +873,7 @@ function playLightningSound() {
     if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     const now = audioCtx.currentTime;
 
-    // 1) ضربة باس خاطفة وقوية (Punch / Boom)
+    // 1) ضربة باس خاطفة وقوية
     const sub = audioCtx.createOscillator();
     const subGain = audioCtx.createGain();
     sub.type = 'sine';
@@ -950,7 +886,7 @@ function playLightningSound() {
     sub.start(now);
     sub.stop(now + 0.45);
 
-    // 2) شرارة كهربائية متذبذبة وحادة (High-Voltage Zap)
+    // 2) شرارة كهربائية متذبذبة وحادة
     const zapDur = 0.55;
     const zOsc = audioCtx.createOscillator();
     const zShaper = audioCtx.createWaveShaper();
@@ -998,7 +934,7 @@ function playLightningSound() {
     lfo.stop(now + zapDur + 0.02);
     zOsc.stop(now + zapDur + 0.02);
 
-    // 3) فرقعة هوائية سريعة (Spark Burst)
+    // 3) فرقعة هوائية سريعة
     const crackDur = 0.45;
     const buf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * crackDur), audioCtx.sampleRate);
     const data = buf.getChannelData(0);
@@ -1092,9 +1028,7 @@ async function triggerVisualLightning(targetPlayerIds) {
   stopAllTensionAudio();
   document.getElementById('redVignette').classList.remove('active', 'critical');
   document.getElementById('arenaPanel').classList.remove('red-flash');
-  // تشغيل صوت التموج (shock_sound.mov.mov — 5 ثوانٍ)
-  playWaveRippleSound();
-  delayModalUntil = Date.now() + Math.max(5000, (ids.length * 1000) + 1200);
+  delayModalUntil = Date.now() + (ids.length * 1000) + 350;
   for (let i = 0; i < ids.length; i++) {
     await triggerSingleBoltEffect(ids[i]);
     if (i < ids.length - 1) await new Promise(r => setTimeout(r, 360));
@@ -1326,7 +1260,7 @@ function applyVictimEvent(victims, customMsg, killerCaught) {
   getSortedPlayers(roomData).forEach(p => { p.voteTarget = ''; });
   const victimIds = victims.map(v => v.id), victimNamesStr = victims.map(v => v.name).join(' و ');
   const detailText = roomData.mode === 'vault' ? `-${totalDeducted.toLocaleString()} ريال` : (killerCaught ? 'كان هو القاتل الخفي!' : 'كان لاعباً بريئاً!');
-  const waitMs = Math.max(5800, (victimIds.length * 1000) + 4500);
+  const waitMs = (victimIds.length * 1000) + 3800;
   roomData.status = 'victim_reveal'; roomData.phaseEndTime = Date.now() + waitMs;
   roomData.lastEvent = { id: 'ev_' + Date.now(), targetIds: victimIds, targetId: victimIds[0], victimName: victimNamesStr, victimCount: victims.length, detailText, remainingText: roomData.mode === 'vault' ? `المتبقي في الصندوق: ${roomData.pot.toLocaleString()} ريال` : (customMsg || ''), killerCaught };
   triggerVisualLightning(victimIds).then(() => {
@@ -1478,15 +1412,15 @@ async function pushOnlineVictim(victims, customMsg, killerCaught) {
   const totalDeducted = victims.reduce((sum, v) => sum + (v.secretVal || 0), 0), newPot = roomData.mode === 'vault' ? Math.max(0, roomData.pot - totalDeducted) : roomData.pot;
   const detailText = roomData.mode === 'vault' ? `-${totalDeducted.toLocaleString()} ريال` : (killerCaught ? 'كان هو القاتل الخفي!' : 'كان لاعباً بريئاً!');
   const updated = {}; getSortedPlayers(roomData).forEach(p => { updated[p.id] = { ...p, alive: victimIds.includes(p.id) ? false : p.alive, voteTarget: '' }; });
-  const waitMs = Math.max(5800, (victimIds.length * 1000) + 4500);
+  const waitMs = (victimIds.length * 1000) + 3800;
   await fbPatch(`rooms/${currentRoomCode}`, { status: 'victim_reveal', pot: newPot, phaseEndTime: Date.now() + waitMs, lastEvent: { id: 'ev_' + Date.now(), targetIds: victimIds, targetId: victimIds[0], victimName: victimNamesStr, victimCount: victims.length, detailText, remainingText: roomData.mode === 'vault' ? `المتبقي: ${newPot.toLocaleString()} ريال` : (customMsg || ''), killerCaught }, players: updated });
 }
 
 async function resolveOnlineVaultShowdown(p1, p2) {
   const c1 = p1.showdownChoice, c2 = p2.showdownChoice, pot = roomData.pot, u = {}; getSortedPlayers(roomData).forEach(p => { u[p.id] = { ...p }; });
   if (c1 === 'share' && c2 === 'share') { const h = Math.floor(pot / 2); u[p1.id].totalEarnings += h; u[p2.id].totalEarnings += h; await fbPatch(`rooms/${currentRoomCode}`, { players: u }); await finishOnlineRound(`🤝 تقاسم الفائزان المبلغ (${h.toLocaleString()} لكل لاعب)`); return; }
-  if (c1 !== c2) { const st = c1 === 'steal' ? p1 : p2, bt = c1 === 'share' ? p1 : p2; u[bt.id].alive = false; u[st.id].totalEarnings += pot; await fbPatch(`rooms/${currentRoomCode}`, { players: u, lastEvent: { id: 'ev_' + Date.now(), targetIds: [bt.id] } }); setTimeout(() => finishOnlineRound(`🗡️ غدر (${st.name}) بـ (${bt.name})!`), 5000); return; }
-  u[p1.id].alive = false; u[p2.id].alive = false; await fbPatch(`rooms/${currentRoomCode}`, { players: u, lastEvent: { id: 'ev_' + Date.now(), targetIds: [p1.id, p2.id] } }); setTimeout(() => finishOnlineRound(`⚡ كلاهما غدر! صُعق الاثنان!`), 5500);
+  if (c1 !== c2) { const st = c1 === 'steal' ? p1 : p2, bt = c1 === 'share' ? p1 : p2; u[bt.id].alive = false; u[st.id].totalEarnings += pot; await fbPatch(`rooms/${currentRoomCode}`, { players: u, lastEvent: { id: 'ev_' + Date.now(), targetIds: [bt.id] } }); setTimeout(() => finishOnlineRound(`🗡️ غدر (${st.name}) بـ (${bt.name})!`), 1500); return; }
+  u[p1.id].alive = false; u[p2.id].alive = false; await fbPatch(`rooms/${currentRoomCode}`, { players: u, lastEvent: { id: 'ev_' + Date.now(), targetIds: [p1.id, p2.id] } }); setTimeout(() => finishOnlineRound(`⚡ كلاهما غدر! صُعق الاثنان!`), 2700);
 }
 
 async function finishOnlineRound(summary) { await fbPatch(`rooms/${currentRoomCode}`, { status: 'game_over', roundSummary: summary }); }
