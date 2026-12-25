@@ -129,12 +129,19 @@
   .hero-title .red-word { color: var(--red-bright); }
   .hero-desc { color: var(--muted); font-size: 0.84rem; text-align: center; line-height: 1.55; margin: 8px 0 14px; }
 
-  .name-input {
+  .name-input, .pot-select-input {
     width: 100%; background: #0a0e17; border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 14px; padding: 13px; color: #fff; font-size: 1.05rem;
     font-weight: 700; text-align: center; outline: none; margin-bottom: 12px;
   }
-  .name-input:focus { border-color: var(--cyan); box-shadow: 0 0 14px rgba(56, 189, 248, 0.25); }
+  .pot-select-input {
+    border-color: rgba(251, 191, 36, 0.5);
+    color: var(--gold);
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  .name-input:focus, .pot-select-input:focus { border-color: var(--cyan); box-shadow: 0 0 14px rgba(56, 189, 248, 0.25); }
 
   .btn {
     width: 100%; padding: 13px 16px; border-radius: 14px; border: none;
@@ -147,6 +154,13 @@
   .btn-red { background: linear-gradient(135deg, #be123c 0%, #ef4444 100%); color: #fff; box-shadow: 0 6px 22px rgba(225, 29, 72, 0.4); }
   .btn-blue-outline { background: rgba(14, 42, 66, 0.65); border: 1px solid rgba(56, 189, 248, 0.4); color: #fff; }
   .btn-bot { background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.45); color: var(--gold); margin-bottom: 0; }
+  .btn-fast-forward {
+    background: linear-gradient(135deg, #d97706 0%, #fbbf24 100%);
+    color: #030712;
+    box-shadow: 0 0 20px rgba(251, 191, 36, 0.5);
+    margin: 0 0 10px;
+    animation: pulseDanger 0.6s infinite alternate;
+  }
 
   .mode-selector { display: flex; flex-direction: column; gap: 7px; width: 100%; margin: 6px 0 12px; }
   .mode-chip {
@@ -157,17 +171,7 @@
   }
   .mode-chip.active { background: rgba(56, 189, 248, 0.16); border-color: var(--cyan); color: #fff; box-shadow: 0 0 12px rgba(56, 189, 248, 0.35); }
 
-  .rounds-selector { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: 100%; margin: 6px 0 12px; }
-  .pot-selector { display: flex; gap: 6px; width: 100%; margin: 6px 0 12px; }
-  .round-chip, .pot-chip {
-    flex: 1; padding: 9px 0; border-radius: 12px;
-    background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12);
-    color: var(--muted); font-weight: 800; font-size: 0.85rem; text-align: center; cursor: pointer;
-  }
-  .round-chip.active { background: rgba(225, 29, 72, 0.22); border-color: var(--red-bright); color: #fff; box-shadow: 0 0 12px var(--red-glow); }
-  .pot-chip.active { background: rgba(251, 191, 36, 0.2); border-color: var(--gold); color: var(--gold); box-shadow: 0 0 12px rgba(251, 191, 36, 0.45); }
-
-  .setting-label { width: 100%; text-align: center; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-top: 4px; }
+  .setting-label { width: 100%; text-align: center; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin: 6px 0 6px; }
 
   .top-hud-card {
     width: 100%; background: #121622; border: 1px solid rgba(255, 255, 255, 0.09);
@@ -182,7 +186,7 @@
   .hud-pot-pill { background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.35); color: var(--gold); padding: 6px 10px; border-radius: 10px; font-size: 0.78rem; font-weight: 800; }
   .hud-timer-chip { background: #0b0f19; border: 1px solid rgba(56, 189, 248, 0.35); padding: 6px 11px; border-radius: 10px; font-size: 0.85rem; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; }
   .hud-timer-chip.danger { border-color: var(--red-bright); color: #fda4af; box-shadow: 0 0 12px var(--red-glow); animation: pulseDanger 0.38s infinite alternate; }
-  @keyframes pulseDanger { from { transform: scale(1); } to { transform: scale(1.08); } }
+  @keyframes pulseDanger { from { transform: scale(1); } to { transform: scale(1.06); } }
 
   .hud-mini-btn { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); color: #fff; padding: 6px 10px; border-radius: 10px; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
   .hud-mini-btn.exit { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
@@ -298,13 +302,6 @@
 
   .rules-list { text-align: right; font-size: 0.82rem; color: #cbd5e1; line-height: 1.65; padding-right: 18px; margin: 10px 0 16px; }
   .rules-list li { margin-bottom: 6px; }
-
-  .bio-card-box {
-    background: rgba(56, 189, 248, 0.08);
-    border: 1px solid rgba(56, 189, 248, 0.3);
-    border-radius: 14px; padding: 12px; margin: 12px 0;
-    text-align: right; font-size: 0.88rem; line-height: 1.55; color: #e2e8f0;
-  }
 </style>
 </head>
 <body ontouchstart="unlockAudio()" onclick="unlockAudio()">
@@ -330,7 +327,7 @@
 
     <h1 class="hero-title">CIRCLE | <span class="red-word">الدائرة</span></h1>
     <p class="hero-desc">
-      ثلاثة أطوار لعب جماعي مباشر (3 إلى 15 لاعباً): الخزنة العظمى، القاتل الخفي، وفيلم سيركل الأساسي (30 شخصية بقصصها)!
+      طوران للعب الجماعي المباشر (3 إلى 15 لاعباً): الخزنة العظمى (الفلوس) والقاتل الخفي!
     </p>
 
     <input id="playerNameInput" class="name-input" type="text" maxlength="14" placeholder="اكتب اسمك هنا...">
@@ -353,34 +350,11 @@
       <div class="mode-chip" data-mode="killer" onclick="selectMode('killer')">
         <span>🗡️ القاتل الخفي</span><span style="font-size:0.72rem; color:var(--red-bright);">صوته ينحسب</span>
       </div>
-      <div class="mode-chip" data-mode="movie" onclick="selectMode('movie')">
-        <span>🎬 فيلم سيركل الأساسي</span><span style="font-size:0.72rem; color:var(--cyan);">30 شخصية</span>
-      </div>
     </div>
 
     <div id="botPotWrap" style="width:100%;">
-      <div class="setting-label">💰 مبلغ الصندوق السري</div>
-      <div class="pot-selector" id="botPotSelector">
-        <div class="pot-chip" data-val="50000" onclick="selectPot(50000)">50,000</div>
-        <div class="pot-chip" data-val="100000" onclick="selectPot(100000)">100,000</div>
-        <div class="pot-chip active" data-val="150000" onclick="selectPot(150000)">150,000</div>
-      </div>
-    </div>
-
-    <div id="botRoundsWrap" class="hidden" style="width:100%;">
-      <div class="setting-label">🔄 عدد الجولات (1 إلى 10)</div>
-      <div class="rounds-selector" id="botRoundsSelector">
-        <div class="round-chip active" data-val="1" onclick="selectRounds(1)">1</div>
-        <div class="round-chip" data-val="2" onclick="selectRounds(2)">2</div>
-        <div class="round-chip" data-val="3" onclick="selectRounds(3)">3</div>
-        <div class="round-chip" data-val="4" onclick="selectRounds(4)">4</div>
-        <div class="round-chip" data-val="5" onclick="selectRounds(5)">5</div>
-        <div class="round-chip" data-val="6" onclick="selectRounds(6)">6</div>
-        <div class="round-chip" data-val="7" onclick="selectRounds(7)">7</div>
-        <div class="round-chip" data-val="8" onclick="selectRounds(8)">8</div>
-        <div class="round-chip" data-val="9" onclick="selectRounds(9)">9</div>
-        <div class="round-chip" data-val="10" onclick="selectRounds(10)">10</div>
-      </div>
+      <div class="setting-label">💰 اختر مبلغ الصندوق السري (10,000 إلى 150,000)</div>
+      <select id="botPotSelect" class="pot-select-input" onchange="selectPot(Number(this.value))"></select>
     </div>
 
     <button class="btn btn-red" onclick="startSoloBotPractice()">⚡ ابدأ ضد الكمبيوتر</button>
@@ -393,7 +367,7 @@
   <div class="main-hero-card">
     <h2 style="margin:0 0 8px;">إنشاء غرفة خاصة</h2>
     <p style="color:var(--muted); font-size:0.84rem; text-align:center; margin:0 0 12px;">
-      تقدر تختار الطور والمبلغ وعدد الجولات من داخل القاعة
+      تقدر تختار الطور والمبلغ من داخل قاعة الانتظار
     </p>
     <button id="confirmCreateBtn" class="btn btn-red" onclick="createOnlineRoom()">⚡ فتح قاعة الانتظار</button>
     <button class="btn btn-blue-outline" style="margin-bottom:0;" onclick="showScreen('homeScreen')">رجوع</button>
@@ -425,6 +399,11 @@
     </div>
   </div>
 
+  <!-- زر تسريع الوقت للمنشئ عندما يصوّت جميع اللاعبين الأحياء -->
+  <button id="fastForwardBtn" class="btn btn-fast-forward hidden" onclick="hostFastForwardTimer()">
+    ⏩ الكل صوّت! تسريع الوقت لآخر 5 ثوانٍ
+  </button>
+
   <div id="lobbyCodeBar" class="top-hud-card" style="text-align:center;">
     <div style="font-size:0.78rem; color:var(--muted);">كود الغرفة الخاصة (أرسله لأخوياك)</div>
     <div style="display:flex; align-items:center; justify-content:center; gap:10px; margin:6px 0;">
@@ -436,38 +415,17 @@
     <div id="hostLobbySettings" class="hidden" style="margin-top:10px; border-top:1px solid rgba(255,255,255,0.08); padding-top:10px;">
       <div class="setting-label">🎮 اختر طور اللعب</div>
       <div class="mode-selector" id="lobbyModeSelector">
-        <div class="mode-chip active" data-mode="vault" onclick="hostUpdateSettings(null, null, 'vault')">
+        <div class="mode-chip active" data-mode="vault" onclick="hostUpdateSettings(null, 'vault')">
           <span>💰 الخزنة العظمى</span><span style="font-size:0.7rem; color:var(--gold);">الصندوق السري</span>
         </div>
-        <div class="mode-chip" data-mode="killer" onclick="hostUpdateSettings(null, null, 'killer')">
+        <div class="mode-chip" data-mode="killer" onclick="hostUpdateSettings(null, 'killer')">
           <span>🗡️ القاتل الخفي</span><span style="font-size:0.7rem; color:var(--red-bright);">صوته ينحسب</span>
-        </div>
-        <div class="mode-chip" data-mode="movie" onclick="hostUpdateSettings(null, null, 'movie')">
-          <span>🎬 فيلم سيركل الأساسي</span><span style="font-size:0.7rem; color:var(--cyan);">30 شخصية</span>
         </div>
       </div>
 
       <div id="lobbyPotWrap">
-        <div class="setting-label">💰 مبلغ الصندوق السري</div>
-        <div class="pot-selector" id="lobbyPotSelector">
-          <div class="pot-chip" data-val="50000" onclick="hostUpdateSettings(50000, null, null)">50,000</div>
-          <div class="pot-chip" data-val="100000" onclick="hostUpdateSettings(100000, null, null)">100,000</div>
-          <div class="pot-chip active" data-val="150000" onclick="hostUpdateSettings(150000, null, null)">150,000</div>
-        </div>
-      </div>
-
-      <div class="setting-label">🔄 عدد الجولات (1 إلى 10)</div>
-      <div class="rounds-selector" id="lobbyRoundsSelector" style="margin-bottom:4px;">
-        <div class="round-chip active" data-val="1" onclick="hostUpdateSettings(null, 1, null)">1</div>
-        <div class="round-chip" data-val="2" onclick="hostUpdateSettings(null, 2, null)">2</div>
-        <div class="round-chip" data-val="3" onclick="hostUpdateSettings(null, 3, null)">3</div>
-        <div class="round-chip" data-val="4" onclick="hostUpdateSettings(null, 4, null)">4</div>
-        <div class="round-chip" data-val="5" onclick="hostUpdateSettings(null, 5, null)">5</div>
-        <div class="round-chip" data-val="6" onclick="hostUpdateSettings(null, 6, null)">6</div>
-        <div class="round-chip" data-val="7" onclick="hostUpdateSettings(null, 7, null)">7</div>
-        <div class="round-chip" data-val="8" onclick="hostUpdateSettings(null, 8, null)">8</div>
-        <div class="round-chip" data-val="9" onclick="hostUpdateSettings(null, 9, null)">9</div>
-        <div class="round-chip" data-val="10" onclick="hostUpdateSettings(null, 10, null)">10</div>
+        <div class="setting-label">💰 مبلغ الصندوق السري (10,000 إلى 150,000)</div>
+        <select id="lobbyPotSelect" class="pot-select-input" style="margin-bottom:4px;" onchange="hostUpdateSettings(Number(this.value), null)"></select>
       </div>
     </div>
   </div>
@@ -526,33 +484,15 @@
   </div>
 </section>
 
-<!-- نافذة كشف بطاقة الشخصية (فيلم سيركل الأساسي) -->
-<div id="charInfoModal" class="modal-backdrop hidden">
-  <div class="modal-box" style="border-color: var(--cyan);">
-    <div style="font-size:1.8rem;">🎭</div>
-    <h2 id="charInfoPlayerName" style="margin:4px 0; color:#fff;">---</h2>
-    <div id="charInfoRoleTitle" style="font-size:1.25rem; font-weight:900; color:var(--cyan); margin:6px 0;">---</div>
-    <div style="display:inline-block; background:rgba(251,191,36,0.16); border:1px solid var(--gold); color:var(--gold); padding:5px 14px; border-radius:10px; font-weight:900; font-size:0.95rem; margin:4px 0;">
-      نقاط الشخصية: <span id="charInfoPoints">0</span>
-    </div>
-    <div class="bio-card-box">
-      <div style="color:var(--cyan); font-weight:800; font-size:0.78rem; margin-bottom:4px;">📌 معلومة شخصية:</div>
-      <div id="charInfoBio">---</div>
-    </div>
-    <button id="charInfoVoteBtn" class="btn btn-red" onclick="confirmVoteFromCharModal()">⚡ تصويت سري ضد هذا اللاعب</button>
-    <button class="btn btn-blue-outline" style="margin-bottom:0;" onclick="closeCharInfoModal()">إغلاق</button>
-  </div>
-</div>
-
 <!-- نافذة قواعد الأطوار -->
 <div id="rulesModal" class="modal-backdrop hidden">
   <div class="modal-box">
     <h3 style="margin-top:0; color:var(--cyan);">📜 قواعد أطوار CIRCLE | الدائرة</h3>
     <ol class="rules-list">
-      <li><b>💰 الخزنة العظمى:</b> يتوزع مبلغ الصندوق (50k أو 100k أو 150k) سراً بأرقام فريدة على اللاعبين؛ كل لاعب يُصعق ينخصم مبلغه من الصندوق. عند بقاء آخر لاعبين يختاران سراً بين <b>تقاسم</b> أو <b>غدر</b> (إذا غدر الاثنان يُصعقان معاً ويضيع الصندوق).</li>
+      <li><b>💰 الخزنة العظمى:</b> يتوزع مبلغ الصندوق (من 10,000 إلى 150,000) سراً بأرقام فريدة على اللاعبين؛ كل لاعب يُصعق ينخصم مبلغه من الصندوق. عند بقاء آخر لاعبين يختاران سراً بين <b>تقاسم</b> أو <b>غدر</b>.</li>
+      <li><b>⚖️ قاعدة آخر 3 لاعبين (الخزنة العظمى):</b> إذا بقي 3 لاعبين وصوّت اثنان منهما على بعضهما والثالث لم يصوّت، يُعاد التصويت، وإذا استمر تصويتهما على بعض يُصعق الاثنان وياخذ الثالث مبلغه السري كاملاً ويتصدر الترتيب!</li>
       <li><b>🗡️ القاتل الخفي:</b> لاعب واحد يكون <b>القاتل الخفي</b>. إذا لم يأتِ عليه أي صوت في الجولة <b>يُحسب صوته هو فقط</b> ويُصعق هدفه! إذا أُقصي القاتل تنتهي اللعبة بفوز الباقين، وإذا وصل لآخر لاعبين يفوز القاتل مباشرة.</li>
-      <li><b>🎬 فيلم سيركل الأساسي:</b> في الدائرة تظهر <b>أسامي اللاعبين فقط</b>. اضغط على أي لاعب لتظهر لك <b>صفة شخصيته ومعلومة عنها وعدد نقاطها</b>، ثم صوّت ضده إذا أردت. في المواجهة النهائية بين آخر لاعبين يختار كل منهما <b>تضحية</b> (نصف النقاط) أو <b>تصويت ضد الخصم</b>.</li>
-      <li><b>⚖️ التعادل والحسم:</b> عند تعادل أكثر من لاعب في الأصوات تُقام جولة حسم سريعة مدتها 20 ثانية محصورة على المتعادلين فقط؛ وإذا استمر التعادل يُقصى المتعادلون معاً.</li>
+      <li><b>⏩ تسريع الوقت:</b> إذا صوّت جميع اللاعبين الأحياء، يظهر للمنشئ زر لتسريع الوقت إلى آخر 5 ثوانٍ.</li>
     </ol>
     <button class="btn btn-red" style="margin-bottom:0;" onclick="closeRules()">فهمت القواعد</button>
   </div>
@@ -592,7 +532,6 @@
     <h2 id="resultsTitle" style="margin-top:0; color:var(--gold);">🏆 الترتيب النهائي</h2>
     <p id="resultsSubtitle" style="font-size:0.86rem; color:#cbd5e1; margin-bottom:12px; line-height:1.5;"></p>
     <div id="leaderboardList" style="max-height:250px; overflow-y:auto; margin-bottom:14px;"></div>
-    <button id="nextRoundBtn" class="btn btn-red hidden" onclick="hostNextFullRound()">🔄 بدء الجولة الكاملة التالية</button>
     <button class="btn btn-blue-outline" style="margin-bottom:0;" onclick="leaveRoomToHome()">🏠 العودة للقائمة الرئيسية</button>
   </div>
 </div>
@@ -600,38 +539,22 @@
 <script>
 const FIREBASE_DB_URL = "https://circle-d1bad-default-rtdb.firebaseio.com";
 
-const MOVIE_CHARACTERS = [
-  { name: "طفل", points: 10, bio: "عمره 6 سنوات، يحلم أن يصبح رائد فضاء وما زال ينتظر عودة أمه من العمل الليلي." },
-  { name: "امرأة حامل", points: 9, bio: "في شهرها الثامن، تحمل توأماً وكانت في طريقها للمستشفى لإجراء فحص روتيني قبل الاختطاف." },
-  { name: "طفلة مريضة", points: 9, bio: "تبلغ 8 سنوات وتعاني من مرض نادر؛ علاجها الوحيد مسجل باسمها في مختبر خارج المدينة." },
-  { name: "أم شابة", points: 8, bio: "تعمل ممرضة وتعيل طفلين صغيرين بمفردها بعد أن فقدت زوجها قبل عامين." },
-  { name: "مراهق", points: 8, bio: "طالب ثانوي متفوق في الرياضيات، تم ترشيحه لمنحة دراسية عالمية قبل يومين." },
-  { name: "طالبة جامعية", points: 8, bio: "تدرس الطب الحيوي، وتقول إنها اكتشفت مركباً أولياً قد يساعد في علاج أمراض القلب." },
-  { name: "طبيبة جراحة", points: 8, bio: "أجرت أكثر من 300 عملية ناجحة، ولديها عملية طارئة لمريض ينتظرها صباح الغد." },
-  { name: "شاب", points: 7, bio: "شاب طموح افتتح متجراً صغيراً الأسبوع الماضي ليجمع تكاليف زواجه." },
-  { name: "شابة رياضية", points: 7, bio: "بطلة ألعاب قوى، تستعد لتمثيل بلادها في أولمبياد الصيف القادم." },
-  { name: "مسعف", points: 7, bio: "أنقذ عشرات الأرواح في حوادث الطرق، وحصل على وسام الشجاعة مرتين." },
-  { name: "مهندس كهرباء", points: 7, bio: "يعمل في محطات الطاقة الوطنية ويدعي أنه يعرف طريقة تشغيل هذه الغرفة." },
-  { name: "أستاذ مدرسة", points: 6, bio: "يدرّس التاريخ منذ 12 سنة، ومحبوب جداً من طلابه الذين يكتب له بعضهم رسائل يومية." },
-  { name: "رجل إطفاء", points: 6, bio: "أُصيب بحرق بسيط في ذراعه الشهر الماضي أثناء إنقاذ عائلة من مبنى محترق." },
-  { name: "جندي متقاعد", points: 6, bio: "خدم 20 عاماً في الميدان؛ هادئ جداً، يراقب كل حركة ويعرف كيف يحافظ على أعصابه." },
-  { name: "محامي دفاع", points: 6, bio: "يتحدث بسرعة وبإقناع، لكنه اعترف ذات مرة أنه دافع عن مجرمين مقابل المال." },
-  { name: "طيار", points: 6, bio: "يقود رحلات دولية، ومعتاد على اتخاذ قرارات مصيرية في أجزاء من الثانية." },
-  { name: "مبرمج", points: 6, bio: "يعمل في الأمن السيبراني ويحاول تحليل إشارات الغرفة لإيجاد ثغرة في النظام." },
-  { name: "شرطي", points: 5, bio: "محقق جنائي صارم، يشعر أن أحد الموجودين في الدائرة يخفي ماضياً خطيراً." },
-  { name: "تاجر", points: 5, bio: "يمتلك سلسلة متاجر؛ يعرض دائماً صفقات مالية على الآخرين مقابل حمايته في التصويت." },
-  { name: "صحفي", points: 5, bio: "كان يحقق في اختفاءات غامضة في المدينة قبل أن يستيقظ فجأة داخل هذه الدائرة." },
-  { name: "فنان رسام", points: 5, bio: "يرسم لوحات سوداوية، ويقول إنه رأى هذه الدائرة في كابوس قبل أسبوع." },
-  { name: "سائق شاحنة", points: 5, bio: "يقطع آلاف الكيلومترات وحيداً لإعالة إخوته، لكنه سريع الغضب عند الجدال." },
-  { name: "طباخ", points: 5, bio: "يدير مطعماً عائلياً صغيراً، يحب تهدئة التوتر ويبني تحالفات سريعة مع الجميع." },
-  { name: "ربة منزل كبيرة", points: 4, bio: "أم لخمسة أبناء كبروا واستقلوا بحياتهم، تتحدث بحكمة لكنها تعيش وحيدة." },
-  { name: "رجل أعمال متقاعد", points: 4, bio: "باع شركاته منذ سنوات ويملك ثروة ضخمة في البنك بلا وريث مباشر." },
-  { name: "خريج سجون", points: 4, bio: "قضى 7 سنوات في السجن بتهمة سطو، وأُفرج عنه قبل شهر ويحاول بدء حياة نظيفة." },
-  { name: "مقامر", points: 4, bio: "غارق في الديون ويعتبر كل جولة في هذه الدائرة مثل لعبة رهان خطيرة." },
-  { name: "عجوز", points: 3, bio: "يبلغ من العمر 82 عاماً؛ عاش حياة طويلة وسافر حول العالم، ويعاني من ضعف في القلب." },
-  { name: "عجوزة", points: 3, bio: "تبلغ 79 عاماً، تقول إنها مستعدة للمغادرة بسلام إذا كان ذلك سينقذ شخصاً أصغر سناً." },
-  { name: "مسن مريض", points: 3, bio: "مصاب بمرض مزمن في مراحله الأخيرة، وأخبره الأطباء أنه لم يتبقَّ له سوى بضعة أشهر." }
-];
+// بناء قوائم مبالغ الصندوق من 10,000 إلى 150,000
+(function buildPotSelectOptions() {
+  const selects = ['botPotSelect', 'lobbyPotSelect'];
+  selects.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = '';
+    for (let v = 10000; v <= 150000; v += 10000) {
+      const opt = document.createElement('option');
+      opt.value = v;
+      opt.textContent = `${v.toLocaleString()} ريال`;
+      if (v === 150000) opt.selected = true;
+      el.appendChild(opt);
+    }
+  });
+})();
 
 (function buildEmblemDots() {
   try {
@@ -653,7 +576,6 @@ let myName = '';
 try { myName = localStorage.getItem('circle_name') || ''; if (myName) document.getElementById('playerNameInput').value = myName; } catch (e) {}
 
 let selectedMode = 'vault';
-let selectedTotalRounds = 1;
 let selectedPot = 150000;
 let currentRoomCode = '';
 let isHost = false;
@@ -666,7 +588,6 @@ let botChatterInterval = null;
 let lastRenderedChatCount = 0;
 let activeShockTargetIds = [];
 let delayModalUntil = 0;
-let inspectingPlayerId = '';
 
 // ==================== محرك الصوتيات المطور ====================
 let audioCtx = null;
@@ -735,7 +656,6 @@ function playStartClockTick(volumeLevel = 0.28) {
     const now = audioCtx.currentTime;
     const isTick = (tickParity++ % 2 === 0);
 
-    // صوت التكة الحادة من ضجيج قصير مفلتر (مثل الساعة الحقيقية)
     const bufLen = Math.floor(audioCtx.sampleRate * 0.025);
     const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
     const data = buf.getChannelData(0);
@@ -759,7 +679,6 @@ function playStartClockTick(volumeLevel = 0.28) {
     g.connect(audioCtx.destination);
     noise.start(now);
 
-    // نقرة رنانة خفيفة تعطي الساعة وزن
     const click = audioCtx.createOscillator();
     const cg = audioCtx.createGain();
     click.type = 'triangle';
@@ -774,8 +693,8 @@ function playStartClockTick(volumeLevel = 0.28) {
   } catch (e) {}
 }
 
-// 2. إنذار الأربعين ثانية (مطابق لفيلم فوضى التطهير / The Purge و video_1.mp4 - مفتوح وواضح وعالي)
-function playPurgeSiren() {
+// 2. إنذار الأربعين ثانية (فوضى التطهير / The Purge) مع تحكم بمستوى الصوت (volumeMult)
+function playPurgeSiren(volumeMult = 1.0) {
   try {
     unlockAudio();
     if (!audioCtx) return;
@@ -783,7 +702,6 @@ function playPurgeSiren() {
     const now = audioCtx.currentTime;
     const dur = 2.6;
 
-    // 3 أوكتافات نحاسية (Sawtooth) لصناعة صوت بوق إنذار التطهير المرعب والعالي
     const freqs = [
       { type: 'sawtooth', start: 185, peak: 340, end: 180, vol: 0.32 },
       { type: 'sawtooth', start: 187.5, peak: 343.5, end: 182.5, vol: 0.28 },
@@ -801,15 +719,14 @@ function playPurgeSiren() {
 
     const masterGain = audioCtx.createGain();
     masterGain.gain.setValueAtTime(0.001, now);
-    masterGain.gain.linearRampToValueAtTime(0.55, now + 0.32);
-    masterGain.gain.setValueAtTime(0.52, now + 1.7);
+    masterGain.gain.linearRampToValueAtTime(0.55 * volumeMult, now + 0.32);
+    masterGain.gain.setValueAtTime(0.52 * volumeMult, now + 1.7);
     masterGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
-    // صدى خفيف يضيف هيبة إنذار الشارع
     const delay = audioCtx.createDelay();
     delay.delayTime.setValueAtTime(0.28, now);
     const delayGain = audioCtx.createGain();
-    delayGain.gain.setValueAtTime(0.22, now);
+    delayGain.gain.setValueAtTime(0.22 * volumeMult, now);
 
     masterFilter.connect(masterGain);
     masterGain.connect(audioCtx.destination);
@@ -834,7 +751,7 @@ function playPurgeSiren() {
   } catch (e) {}
 }
 
-// 3. موسيقى آخر 10 ثوانٍ: دقات القلب المتسارعة فقط
+// 3. دقات القلب المتسارعة (تعمل من البداية وحتى الصفر)
 function playHeartbeatFinal10s(intensity = 1.0) {
   try {
     if (!audioCtx) return;
@@ -847,13 +764,12 @@ function playHeartbeatFinal10s(intensity = 1.0) {
       o.type = 'sine';
       o.frequency.setValueAtTime(freq, now + offset);
       o.frequency.exponentialRampToValueAtTime(34, now + offset + 0.14);
-      g.gain.setValueAtTime(vol * intensity, now + offset);
+      g.gain.setValueAtTime(Math.min(1.0, vol * intensity), now + offset);
       g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.18);
       o.connect(g); g.connect(audioCtx.destination);
       o.start(now + offset); o.stop(now + offset + 0.2);
     };
 
-    // دقة مزدوجة: Lub-Dub
     hit(0, 74, 0.85);
     hit(0.16, 62, 0.65);
   } catch (e) {}
@@ -878,14 +794,14 @@ function speakCountdownNumber(sec) {
   } catch (e) {}
 }
 
-// 5. صوت التموج المغناطيسي المتصاعد (آخر 4 ثوانٍ)
+// 5. صوت التموج المغناطيسي المتصاعد (آخر 4 ثوانٍ - أعلى وأقوى)
 function startEmCharge() {
   try {
     unlockAudio(); if (!audioCtx || chargeRunning) return;
     const now = audioCtx.currentTime;
     const oscMain = audioCtx.createOscillator(); oscMain.type = 'sine'; oscMain.frequency.setValueAtTime(140, now);
     const oscHarm = audioCtx.createOscillator(); oscHarm.type = 'triangle'; oscHarm.frequency.setValueAtTime(280, now);
-    const gain = audioCtx.createGain(); gain.gain.setValueAtTime(0.03, now);
+    const gain = audioCtx.createGain(); gain.gain.setValueAtTime(0.08, now);
     oscMain.connect(gain); oscHarm.connect(gain); gain.connect(audioCtx.destination);
     oscMain.start(now); oscHarm.start(now);
     chargeNodes = { oscA: oscMain, oscB: oscHarm, gain };
@@ -898,9 +814,9 @@ function updateEmCharge(remMs) {
   const now = audioCtx.currentTime;
   if (remMs <= 100) { chargeNodes.gain.gain.setTargetAtTime(0.0001, now, 0.015); return; }
   const p = Math.min(1, Math.max(0, 1 - (remMs / 4000))), c = p * p;
-  chargeNodes.oscA.frequency.setTargetAtTime(140 + c * 680, now, 0.03);
-  chargeNodes.oscB.frequency.setTargetAtTime(280 + c * 1360, now, 0.03);
-  chargeNodes.gain.gain.setTargetAtTime(0.05 + c * 0.18, now, 0.03);
+  chargeNodes.oscA.frequency.setTargetAtTime(140 + c * 740, now, 0.03);
+  chargeNodes.oscB.frequency.setTargetAtTime(280 + c * 1480, now, 0.03);
+  chargeNodes.gain.gain.setTargetAtTime(0.12 + c * 0.32, now, 0.03);
 }
 
 function stopEmCharge() {
@@ -920,61 +836,62 @@ function stopAllTensionAudio() {
   try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
 }
 
-// الموزع الرئيسي للصوت حسب الوقت المتبقي
+// الموزع الرئيسي للصوت حسب طلبك بالضبط
 function updateTensionAudio(remMs, isTiebreak) {
   const nowMs = Date.now(), remSec = remMs / 1000, ceilSec = Math.ceil(remSec);
   if (remMs <= 0) { stopAllTensionAudio(); return; }
 
-  const isMusicActive = isTiebreak || remSec <= 40.0;
+  const isSirenWindow = isTiebreak || remSec <= 40.0;
+  const isFinal10 = remSec <= 10.0;
+  const isFinal4 = remSec <= 4.0;
 
-  // 1) دقات الساعة الميكانيكية: سرعتها تزيد مع الوقت، وصوتها يكون عادي بالبداية وقليل بالخلفية مع الموسيقى
-  const tickInterval = remSec > 60 ? 850 : (remSec > 40 ? 600 : (remSec > 20 ? 450 : (remSec > 10 ? 340 : 230)));
-  const tickVolume = isMusicActive ? 0.06 : 0.28;
+  // 1) دقات الساعة الميكانيكية: تتسارع باستمرار، وتعلى شوي في آخر 10 ثوانٍ
+  const tickInterval = Math.max(200, remSec > 60 ? 860 : (remSec > 40 ? 600 : (remSec > 20 ? 440 : (remSec > 10 ? 330 : 220))));
+  const tickVolume = isFinal10 ? 0.38 : (isSirenWindow ? 0.14 : 0.28);
   if (nowMs >= nextTickTime) {
     playStartClockTick(tickVolume);
     nextTickTime = nowMs + tickInterval;
   }
 
-  // 2) موسيقى الأربعين ثانية (إنذار التطهير الواضح والعالي): تشتغل من 40 ثانية وتوقف تماماً عند الثانية 10
-  if (remSec > 10.0 && (remSec <= 40.0 || isTiebreak)) {
+  // 2) دقات القلب: تشتغل من البداية وحتى الصفر وتتسارع كل ما قل الوقت، وتعلى شوي في آخر 10 ثوانٍ
+  const hbInterval = Math.max(300, Math.min(1150, 300 + (remSec / 120) * 850));
+  const hbIntensity = isFinal10 ? 1.15 : (0.55 + Math.max(0, 1 - remSec / 120) * 0.45);
+  if (nowMs >= nextHeartbeatTime) {
+    playHeartbeatFinal10s(hbIntensity);
+    nextHeartbeatTime = nowMs + hbInterval;
+  }
+
+  // 3) إنذار فوضى التطهير: من 40 ثانية حتى الصفر (0)، ويخف شوي في آخر 4 ثوانٍ عشان التموج المغناطيسي يبرز
+  if (isSirenWindow && remSec > 0) {
+    const sirenVol = isFinal4 ? 0.32 : (isFinal10 ? 0.85 : 1.0);
     if (nowMs >= nextPurgeHornTime) {
-      playPurgeSiren();
+      playPurgeSiren(sirenVol);
       nextPurgeHornTime = nowMs + 3200;
     }
-    nextHeartbeatTime = 0;
-    stopEmCharge();
-    lastSpokenSec = -1;
-  } else if (remSec <= 10.0) {
-    // إيقاف إنذار الأربعين ثانية عند العشرة
+  } else {
     nextPurgeHornTime = 0;
+  }
 
-    // 3) آخر 10 ثوانٍ: دقات القلب المتسارعة فقط
-    const hbInterval = remSec > 5 ? 620 : (remSec > 2.5 ? 460 : 340);
-    if (nowMs >= nextHeartbeatTime) {
-      playHeartbeatFinal10s(1.0);
-      nextHeartbeatTime = nowMs + hbInterval;
-    }
-
+  // 4) العد التنازلي الصوتي في آخر 10 ثوانٍ
+  if (isFinal10) {
     if (ceilSec >= 1 && ceilSec <= 10 && ceilSec !== lastSpokenSec) {
       lastSpokenSec = ceilSec;
       speakCountdownNumber(ceilSec);
     }
-
-    if (remSec <= 4.0) {
-      startEmCharge();
-      updateEmCharge(remMs);
-    } else {
-      stopEmCharge();
-    }
   } else {
-    nextPurgeHornTime = 0;
-    nextHeartbeatTime = 0;
-    stopEmCharge();
     lastSpokenSec = -1;
+  }
+
+  // 5) صوت التموج المغناطيسي في آخر 4 ثوانٍ (عالي وقوي)
+  if (isFinal4) {
+    startEmCharge();
+    updateEmCharge(remMs);
+  } else {
+    stopEmCharge();
   }
 }
 
-function playTieHornSound() { stopAllTensionAudio(); playPurgeSiren(); }
+function playTieHornSound() { stopAllTensionAudio(); playPurgeSiren(1.0); }
 
 // 6. صوت صعقة البرق والرعد الحقيقي
 function playLightningSound() {
@@ -1027,7 +944,7 @@ function playLightningSound() {
   } catch (e) {}
 }
 
-// ======================= البرق المربوط بالزاوية الهندسية الثابتة =======================
+// ======================= البرق =======================
 function generateBoltPath(x1, y1, x2, y2, displacement = 18) {
   let pts = [{ x: x1, y: y1 }, { x: x2, y: y2 }], disp = displacement;
   for (let i = 0; i < 4; i++) {
@@ -1101,7 +1018,19 @@ async function triggerVisualLightning(targetPlayerIds) {
   }
 }
 
-// ======================= حوارات ومعلومات الكمبيوتر التلقائية =======================
+// ======================= زر تسريع الوقت لآخر 5 ثوانٍ =======================
+async function hostFastForwardTimer() {
+  if (!isHost || !roomData) return;
+  if (roomData.status !== 'voting' && roomData.status !== 'tiebreak') return;
+  const newEnd = Date.now() + 5000;
+  roomData.phaseEndTime = newEnd;
+  renderAll();
+  if (!isBotPractice) {
+    try { await fbPatch(`rooms/${currentRoomCode}`, { phaseEndTime: newEnd }); } catch (e) {}
+  }
+}
+
+// ======================= حوارات الكمبيوتر التلقائية =======================
 function getBotAmbientLine(bot, target) {
   const mode = roomData?.mode || 'vault', alive = getSortedPlayers(roomData).filter(p => p.alive);
   if (mode === 'vault') {
@@ -1115,22 +1044,12 @@ function getBotAmbientLine(bot, target) {
     ];
     return lines[Math.floor(Math.random() * lines.length)];
   }
-  if (mode === 'killer') {
-    const lines = [
-      `تذكير مهم: لو القاتل الخفي ما جاه ولا صوت واحد، بيمشي صوته لحاله ويصعقنا!`,
-      `باقي ${alive.length} لاعبين... لو وصل القاتل لآخر اثنين يفوز دايركت انتبهوا!`,
-      `أشك في ${target.name}، هدوءه ومراقبته مو طبيعية أبداً.`,
-      `لا أحد يرمي صوته عشوائي، خلنا نوزع الشك على أكثر من شخص عشان نحاصر القاتل.`,
-      `يا جماعة الوقت يضيع! لازم نتفق بسرعة قبل الصعق.`
-    ];
-    return lines[Math.floor(Math.random() * lines.length)];
-  }
   const lines = [
-    `بالمنطق، ${target.name} شخصيته (${target.character}) ونقاطه (${target.charPoints})... وش رايكم فيه؟`,
-    `ترا نقاط الشخصيات تفرق لو وصلنا للمواجهة النهائية، اقرأوا معلومات ${target.name} زين!`,
-    `أنا شخصيتي (${bot.character}) ونقاطي ${bot.charPoints}، وأشوف إن ${target.name} وضعه محير.`,
-    `باقي ${alive.length} في الدائرة، لازم نختار اللي يستاهل يكمل للنهاية.`,
-    `الموضوع صعب... وجود ${target.character} مهم بس الوقت قرب يخلص!`
+    `تذكير مهم: لو القاتل الخفي ما جاه ولا صوت واحد، بيمشي صوته لحاله ويصعقنا!`,
+    `باقي ${alive.length} لاعبين... لو وصل القاتل لآخر اثنين يفوز دايركت انتبهوا!`,
+    `أشك في ${target.name}، هدوءه ومراقبته مو طبيعية أبداً.`,
+    `لا أحد يرمي صوته عشوائي، خلنا نوزع الشك على أكثر من شخص عشان نحاصر القاتل.`,
+    `يا جماعة الوقت يضيع! لازم نتفق بسرعة قبل الصعق.`
   ];
   return lines[Math.floor(Math.random() * lines.length)];
 }
@@ -1139,11 +1058,9 @@ function handleSmartBotReply(userText) {
   if (!roomData) return;
   const aliveBots = getSortedPlayers(roomData).filter(p => p.alive && p.isBot);
   if (aliveBots.length === 0) return;
-
   const mentionedBot = aliveBots.find(b => userText.includes(b.name));
   const accusing = /نطلع|صوت|اطلع|أطلع|ضد|برا|بره|اشك|أشك|قاتل|غدار|نطرد/.test(userText);
   const mode = roomData.mode || 'vault';
-
   if (mentionedBot && accusing) {
     setTimeout(() => {
       if (!roomData) return;
@@ -1155,52 +1072,15 @@ function handleSmartBotReply(userText) {
       ];
       addChatMessage(mentionedBot.name, defenses[Math.floor(Math.random() * defenses.length)], 'other', mentionedBot.id);
     }, 900);
-
-    const otherBots = aliveBots.filter(b => b.id !== mentionedBot.id);
-    if (otherBots.length > 0 && Math.random() < 0.7) {
-      const reactor = otherBots[Math.floor(Math.random() * otherBots.length)];
-      setTimeout(() => {
-        if (!roomData) return;
-        const reactions = [
-          `كلام ${myName} يخوف، وش رايكم نراقب ${mentionedBot.name}؟`,
-          `والله ما أدري، دفاع ${mentionedBot.name} ما أقنعني بصراحة.`,
-          `أنا أقول لا نستعجل على ${mentionedBot.name} خلنا نسمع الباقين.`
-        ];
-        addChatMessage(reactor.name, reactions[Math.floor(Math.random() * reactions.length)], 'other', reactor.id);
-      }, 2100);
-    }
     return;
   }
-
-  if (mentionedBot) {
-    setTimeout(() => { if (roomData) addChatMessage(mentionedBot.name, `هلا ${myName}، أنا سامعك... وش خطتك في هالجولة؟`, 'other', mentionedBot.id); }, 900);
-    return;
-  }
-
   const sp = aliveBots[Math.floor(Math.random() * aliveBots.length)];
   setTimeout(() => {
     if (!roomData) return;
     if (mode === 'vault') addChatMessage(sp.name, `اسمع يا ${myName}، كلامك حلو بس ما أدري كم معك في الصندوق فعلاً!`, 'other', sp.id);
-    else if (mode === 'killer') addChatMessage(sp.name, `يا ${myName} خلك معنا، لازم ما نترك القاتل الخفي بصفر أصوات!`, 'other', sp.id);
-    else addChatMessage(sp.name, `كلامك منطقي يا ${myName}، خلنا نقارن قصص الشخصيات قبل يخلص الوقت.`, 'other', sp.id);
+    else addChatMessage(sp.name, `يا ${myName} خلك معنا، لازم ما نترك القاتل الخفي بصفر أصوات!`, 'other', sp.id);
   }, 950);
 }
-
-// ======================= نافذة كشف بطاقة الشخصية =======================
-function openCharInfoModal(playerId) {
-  if (!roomData || !roomData.players[playerId]) return;
-  const p = roomData.players[playerId], me = roomData.players[myId];
-  inspectingPlayerId = playerId;
-  document.getElementById('charInfoPlayerName').textContent = p.name;
-  document.getElementById('charInfoRoleTitle').textContent = p.character || 'شخصية غير معروفة';
-  document.getElementById('charInfoPoints').textContent = p.charPoints || 0;
-  document.getElementById('charInfoBio').textContent = p.charBio || 'لا توجد معلومة إضافية.';
-  const canVote = (roomData.status === 'voting' || roomData.status === 'tiebreak') && me?.alive && !me.voteTarget && p.alive && p.id !== myId;
-  document.getElementById('charInfoVoteBtn').classList.toggle('hidden', !canVote);
-  document.getElementById('charInfoModal').classList.remove('hidden');
-}
-function closeCharInfoModal() { inspectingPlayerId = ''; document.getElementById('charInfoModal').classList.add('hidden'); }
-function confirmVoteFromCharModal() { if (inspectingPlayerId) { castVote(inspectingPlayerId); closeCharInfoModal(); } }
 
 // ======================= التنقل والإعدادات =======================
 function showScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); }
@@ -1220,14 +1100,12 @@ function selectMode(mode) {
   selectedMode = mode;
   document.querySelectorAll('#botModeSelector .mode-chip').forEach(c => c.classList.toggle('active', c.dataset.mode === mode));
   document.getElementById('botPotWrap').classList.toggle('hidden', mode !== 'vault');
-  document.getElementById('botRoundsWrap').classList.toggle('hidden', mode !== 'movie');
 }
-function selectPot(amount) { selectedPot = amount; document.querySelectorAll('#botPotSelector .pot-chip').forEach(c => c.classList.toggle('active', Number(c.dataset.val) === amount)); }
-function selectRounds(r) { selectedTotalRounds = r; document.querySelectorAll('#botRoundsSelector .round-chip').forEach(c => c.classList.toggle('active', Number(c.dataset.val) === r)); }
+function selectPot(amount) { selectedPot = amount; }
 function copyRoomCode() { if (!currentRoomCode) return; try { navigator.clipboard.writeText(currentRoomCode); } catch (e) {} alert('تم نسخ كود الغرفة: ' + currentRoomCode); }
 
 function distributeUniqueValues(count, total = 150000) {
-  const unit = 500, totalUnits = total / unit, minUnits = 4;
+  const unit = 500, totalUnits = total / unit, minUnits = 1;
   for (let a = 0; a < 500; a++) {
     let vals = [], sum = 0;
     for (let i = 0; i < count - 1; i++) {
@@ -1238,10 +1116,9 @@ function distributeUniqueValues(count, total = 150000) {
     const last = totalUnits - sum;
     if (last >= minUnits) { vals.push(last * unit); if (new Set(vals).size === count) return vals.sort(() => Math.random() - 0.5); }
   }
-  let fb = [], sum = 0; for (let i = 0; i < count - 1; i++) { const v = (i + 3) * 500; fb.push(v); sum += v; } fb.push(total - sum); return fb.sort(() => Math.random() - 0.5);
+  let fb = [], sum = 0; for (let i = 0; i < count - 1; i++) { const v = Math.max(500, Math.floor((total / count) / 500) * 500); fb.push(v); sum += v; } fb.push(Math.max(500, total - sum)); return fb.sort(() => Math.random() - 0.5);
 }
-function assignMovieCharacters(count) { return [...MOVIE_CHARACTERS].sort(() => Math.random() - 0.5).slice(0, count); }
-function getModeTitle(mode) { return mode === 'killer' ? 'القاتل الخفي' : (mode === 'movie' ? 'فيلم سيركل الأساسي' : 'الخزنة العظمى'); }
+function getModeTitle(mode) { return mode === 'killer' ? 'القاتل الخفي' : 'الخزنة العظمى'; }
 
 // ======================= الدردشة =======================
 function addChatMessage(senderName, text, type = 'other', senderId = '') {
@@ -1268,15 +1145,6 @@ async function sendChatMessage() {
 }
 function startBotAmbientChatter() {
   if (botChatterInterval) clearInterval(botChatterInterval);
-  setTimeout(() => {
-    if (!isBotPractice || !roomData || roomData.status === 'game_over' || roomData.status === 'lobby') return;
-    const alive = getSortedPlayers(roomData).filter(p => p.alive), bots = alive.filter(p => p.isBot);
-    if (bots.length > 0 && alive.length > 1) {
-      const sp = bots[Math.floor(Math.random() * bots.length)], others = alive.filter(p => p.id !== sp.id);
-      addChatMessage(sp.name, getBotAmbientLine(sp, others[Math.floor(Math.random() * others.length)]), 'other', sp.id);
-    }
-  }, 2000);
-
   botChatterInterval = setInterval(() => {
     if (!isBotPractice || !roomData || roomData.status === 'game_over' || roomData.status === 'lobby') return;
     const alive = getSortedPlayers(roomData).filter(p => p.alive), bots = alive.filter(p => p.isBot);
@@ -1292,12 +1160,12 @@ function startSoloBotPractice() {
   if (!validateName()) return; unlockAudio();
   isBotPractice = true; isHost = true; currentRoomCode = 'BOT'; lastRenderedChatCount = 0;
   const botNames = ['فهد', 'سارة', 'ماجد', 'ملاك', 'سلطان', 'ريم', 'لمى', 'هند', 'جود', 'دانة', 'شهد', 'أروى', 'راكان', 'رهف'];
-  const totalCount = 15, values = distributeUniqueValues(totalCount, selectedPot), chars = assignMovieCharacters(totalCount);
+  const totalCount = 15, values = distributeUniqueValues(totalCount, selectedPot);
   const killerIdx = Math.floor(Math.random() * totalCount);
   const playersObj = {};
-  playersObj[myId] = { id: myId, name: myName, joinedAt: 1, alive: true, secretVal: values[0], role: (selectedMode === 'killer' && killerIdx === 0) ? 'killer' : 'citizen', character: chars[0].name, charPoints: chars[0].points, charBio: chars[0].bio, voteTarget: '', showdownChoice: '', totalEarnings: 0 };
-  botNames.forEach((bName, i) => { playersObj['bot_' + (i + 1)] = { id: 'bot_' + (i + 1), name: bName, isBot: true, joinedAt: i + 2, alive: true, secretVal: values[i + 1], role: (selectedMode === 'killer' && killerIdx === i + 1) ? 'killer' : 'citizen', character: chars[i + 1].name, charPoints: chars[i + 1].points, charBio: chars[i + 1].bio, voteTarget: '', showdownChoice: '', totalEarnings: 0 }; });
-  roomData = { code: 'BOT', hostId: myId, mode: selectedMode, status: 'voting', totalRounds: selectedMode === 'movie' ? selectedTotalRounds : 1, currentRound: 1, initialPot: selectedPot, pot: selectedPot, phaseEndTime: Date.now() + 120000, tiedIds: [], lastEvent: null, chat: [], players: playersObj };
+  playersObj[myId] = { id: myId, name: myName, joinedAt: 1, alive: true, secretVal: values[0], role: (selectedMode === 'killer' && killerIdx === 0) ? 'killer' : 'citizen', voteTarget: '', showdownChoice: '', totalEarnings: 0 };
+  botNames.forEach((bName, i) => { playersObj['bot_' + (i + 1)] = { id: 'bot_' + (i + 1), name: bName, isBot: true, joinedAt: i + 2, alive: true, secretVal: values[i + 1], role: (selectedMode === 'killer' && killerIdx === i + 1) ? 'killer' : 'citizen', voteTarget: '', showdownChoice: '', totalEarnings: 0 }; });
+  roomData = { code: 'BOT', hostId: myId, mode: selectedMode, status: 'voting', currentRound: 1, initialPot: selectedPot, pot: selectedPot, phaseEndTime: Date.now() + 120000, tiedIds: [], lastEvent: null, chat: [], players: playersObj };
   showScreen('gameScreen'); renderAll();
   addChatMessage('النظام', `بدأت جولة (${getModeTitle(selectedMode)})! ركز وصوّت بذكاء.`, 'system');
   scheduleBotVotes(); startBotAmbientChatter();
@@ -1327,22 +1195,29 @@ function botLoopTick() {
   else if (roomData.status === 'victim_reveal' && now >= roomData.phaseEndTime) {
     if (roomData.mode === 'killer' && roomData.lastEvent?.killerCaught) { stopAllTensionAudio(); roomData.status = 'game_over'; roomData.roundSummary = `🎉 تم كشف وصعق القاتل الخفي (${roomData.lastEvent.victimName})!`; }
     else if (roomData.mode === 'killer' && alivePlayers.length <= 2) { const k = alivePlayers.find(p => p.role === 'killer'); stopAllTensionAudio(); roomData.status = 'game_over'; roomData.roundSummary = k ? `🗡️ وصل القاتل الخفي (${k.name}) إلى آخر لاعبين وفاز دايركت!` : 'انتهت اللعبة!'; }
-    else if (alivePlayers.length === 2 && (roomData.mode === 'vault' || roomData.mode === 'movie')) {
+    else if (roomData.mode === 'vault' && alivePlayers.length === 1) {
+      // قاعدة آخر 3 لاعبين: إذا طلع الاثنين المتعادلين، الثالث ياخذ مبلغه السري كاملاً
+      const survivor = alivePlayers[0];
+      survivor.totalEarnings = Number(survivor.secretVal || 0);
+      stopAllTensionAudio();
+      roomData.status = 'game_over';
+      roomData.roundSummary = `🏆 صُعق المتعادلان! بقي (${survivor.name}) وأخذ مبلغه السري كاملاً (${survivor.totalEarnings.toLocaleString()} ريال)!`;
+    }
+    else if (alivePlayers.length === 2 && roomData.mode === 'vault') {
       roomData.status = 'showdown'; players.forEach(p => { p.voteTarget = ''; p.showdownChoice = ''; });
-      alivePlayers.forEach(p => { if (p.isBot) p.showdownChoice = roomData.mode === 'vault' ? (Math.random() < 0.55 ? 'share' : 'steal') : (Math.random() < 0.5 ? 'sacrifice' : 'vote'); });
+      alivePlayers.forEach(p => { if (p.isBot) p.showdownChoice = Math.random() < 0.55 ? 'share' : 'steal'; });
     } else if (alivePlayers.length <= 1) {
       stopAllTensionAudio();
-      if (roomData.mode === 'movie' && alivePlayers[0]) alivePlayers[0].totalEarnings = (alivePlayers[0].totalEarnings || 0) + alivePlayers[0].charPoints;
-      roomData.status = roomData.currentRound >= roomData.totalRounds ? 'game_over' : 'round_end';
+      roomData.status = 'game_over';
       roomData.roundSummary = alivePlayers[0] ? `آخر ناجٍ: ${alivePlayers[0].name}` : 'تم إقصاء الجميع!';
     } else {
       roomData.status = 'voting'; roomData.tiedIds = []; roomData.phaseEndTime = Date.now() + 120000;
       players.forEach(p => { p.voteTarget = ''; }); scheduleBotVotes();
     }
     renderAll();
-  } else if ((roomData.status === 'showdown' || roomData.status === 'movie_tie_vote') && alivePlayers.length === 2) {
+  } else if (roomData.status === 'showdown' && alivePlayers.length === 2) {
     const [p1, p2] = alivePlayers;
-    if (p1.showdownChoice && p2.showdownChoice) { if (roomData.mode === 'vault') resolveBotVaultShowdown(p1, p2); else resolveBotMovieShowdown(p1, p2); }
+    if (p1.showdownChoice && p2.showdownChoice) resolveBotVaultShowdown(p1, p2);
   }
 }
 
@@ -1367,8 +1242,8 @@ function applyVictimEvent(victims, customMsg, killerCaught) {
   const totalDeducted = victims.reduce((sum, v) => sum + (v.secretVal || 0), 0);
   if (roomData.mode === 'vault') roomData.pot = Math.max(0, roomData.pot - totalDeducted);
   getSortedPlayers(roomData).forEach(p => { p.voteTarget = ''; });
-  const victimIds = victims.map(v => v.id), victimNamesStr = victims.map(v => roomData.mode === 'movie' ? `${v.name} (${v.character})` : v.name).join(' و ');
-  const detailText = roomData.mode === 'vault' ? `-${totalDeducted.toLocaleString()} ريال` : (roomData.mode === 'killer' ? (killerCaught ? 'كان هو القاتل الخفي!' : 'كان لاعباً بريئاً!') : `نقاط الشخصية: ${victims.map(v => v.charPoints).join('، ')}`);
+  const victimIds = victims.map(v => v.id), victimNamesStr = victims.map(v => v.name).join(' و ');
+  const detailText = roomData.mode === 'vault' ? `-${totalDeducted.toLocaleString()} ريال` : (killerCaught ? 'كان هو القاتل الخفي!' : 'كان لاعباً بريئاً!');
   const waitMs = (victimIds.length * 1000) + 3800;
   roomData.status = 'victim_reveal'; roomData.phaseEndTime = Date.now() + waitMs;
   roomData.lastEvent = { id: 'ev_' + Date.now(), targetIds: victimIds, targetId: victimIds[0], victimName: victimNamesStr, victimCount: victims.length, detailText, remainingText: roomData.mode === 'vault' ? `المتبقي في الصندوق: ${roomData.pot.toLocaleString()} ريال` : (customMsg || ''), killerCaught };
@@ -1387,17 +1262,6 @@ function resolveBotVaultShowdown(p1, p2) {
   triggerVisualLightning([p1.id, p2.id]).then(() => { p1.alive = false; p2.alive = false; roomData.status = 'game_over'; roomData.roundSummary = `⚡ كلاهما غدر! صُعق الاثنان وضاع الصندوق!`; renderAll(); });
 }
 
-function resolveBotMovieShowdown(p1, p2) {
-  const c1 = p1.showdownChoice, c2 = p2.showdownChoice, isSecond = (roomData.status === 'movie_tie_vote'); roomData.status = 'resolving_showdown';
-  if (c1 !== c2) {
-    const w = c1 === 'vote' ? p1 : p2, l = c1 === 'vote' ? p2 : p1;
-    w.totalEarnings = (w.totalEarnings || 0) + w.charPoints; l.totalEarnings = (l.totalEarnings || 0) + Math.floor(l.charPoints / 2);
-    triggerVisualLightning([l.id]).then(() => { l.alive = false; roomData.status = roomData.currentRound >= roomData.totalRounds ? 'game_over' : 'round_end'; roomData.roundSummary = `🎬 ضحّى (${l.name}) فأخذ نصف نقاطه، وفاز (${w.name})!`; renderAll(); }); return;
-  }
-  if (!isSecond) { playTieHornSound(); roomData.status = 'movie_tie_vote'; p1.showdownChoice = ''; p2.showdownChoice = ''; if (p1.isBot) p1.showdownChoice = Math.random() < 0.5 ? 'sacrifice' : 'vote'; if (p2.isBot) p2.showdownChoice = Math.random() < 0.5 ? 'sacrifice' : 'vote'; addChatMessage('النظام', `⚖️ تعادل في القرار النهائي! حسم تصويت مرة ثانية!`, 'system'); renderAll(); return; }
-  triggerVisualLightning([p1.id, p2.id]).then(() => { p1.alive = false; p2.alive = false; roomData.status = roomData.currentRound >= roomData.totalRounds ? 'game_over' : 'round_end'; roomData.roundSummary = `⚡ استمر التعادل! صُعق الاثنان ولا يوجد فائز!`; renderAll(); });
-}
-
 // ======================= 2. الاتصال الأونلاين (Firebase) =======================
 async function fbGet(p) { const r = await fetch(`${FIREBASE_DB_URL}/${p}.json`); if (!r.ok) throw new Error(); return await r.json(); }
 async function fbPut(p, d) { const r = await fetch(`${FIREBASE_DB_URL}/${p}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }); if (!r.ok) throw new Error(); return await r.json(); }
@@ -1410,21 +1274,20 @@ async function createOnlineRoom() {
   try {
     const code = generateRoomCode();
     const initialRoom = {
-      code, hostId: myId, mode: selectedMode, status: 'lobby', totalRounds: selectedTotalRounds, currentRound: 1,
+      code, hostId: myId, mode: selectedMode, status: 'lobby', currentRound: 1,
       initialPot: selectedPot, pot: selectedPot, phaseEndTime: 0, tiedIds: [], lastEvent: null,
       chat: [{ id: 'm_init', senderName: 'النظام', text: 'تم فتح القاعة الخاصة! شارك الكود مع أخوياك.', type: 'system' }],
-      players: { [myId]: { id: myId, name: myName, joinedAt: Date.now(), alive: true, secretVal: 0, role: 'citizen', character: '', charPoints: 0, charBio: '', voteTarget: '', showdownChoice: '', totalEarnings: 0 } }
+      players: { [myId]: { id: myId, name: myName, joinedAt: Date.now(), alive: true, secretVal: 0, role: 'citizen', voteTarget: '', showdownChoice: '', totalEarnings: 0 } }
     };
     await fbPut(`rooms/${code}`, initialRoom); currentRoomCode = code; isHost = true; enterOnlineLobby(initialRoom);
   } catch (e) { alert('تعذر الاتصال بالسيرفر.'); } finally { btn.disabled = false; btn.textContent = '⚡ فتح قاعة الانتظار'; }
 }
 
-async function hostUpdateSettings(newPot, newRounds, newMode) {
+async function hostUpdateSettings(newPot, newMode) {
   if (!isHost || !roomData || roomData.status !== 'lobby') return;
   const patch = {};
   if (newMode !== null) { selectedMode = newMode; roomData.mode = newMode; patch.mode = newMode; }
   if (newPot !== null) { selectedPot = newPot; roomData.initialPot = newPot; roomData.pot = newPot; patch.initialPot = newPot; patch.pot = newPot; }
-  if (newRounds !== null) { selectedTotalRounds = newRounds; roomData.totalRounds = newRounds; patch.totalRounds = newRounds; }
   renderAll(); try { await fbPatch(`rooms/${currentRoomCode}`, patch); } catch (e) {}
 }
 
@@ -1438,7 +1301,7 @@ async function joinOnlineRoom() {
     if (!room.players?.[myId]) {
       if (room.status !== 'lobby') { alert('اللعبة بدأت بالفعل!'); return; }
       if (Object.values(room.players || {}).length >= 15) { alert('الغرفة ممتلئة!'); return; }
-      await fbPatch(`rooms/${code}/players/${myId}`, { id: myId, name: myName, joinedAt: Date.now(), alive: true, secretVal: 0, role: 'citizen', character: '', charPoints: 0, charBio: '', voteTarget: '', showdownChoice: '', totalEarnings: 0 });
+      await fbPatch(`rooms/${code}/players/${myId}`, { id: myId, name: myName, joinedAt: Date.now(), alive: true, secretVal: 0, role: 'citizen', voteTarget: '', showdownChoice: '', totalEarnings: 0 });
     } else await fbPatch(`rooms/${code}/players/${myId}`, { name: myName });
     currentRoomCode = code; isHost = (room.hostId === myId); enterOnlineLobby(await fbGet(`rooms/${code}`));
   } catch (e) { alert('حدث خطأ أثناء الدخول.'); } finally { btn.disabled = false; btn.textContent = '🚀 دخول الدائرة'; }
@@ -1458,15 +1321,14 @@ function leaveRoomToHome() {
   isBotPractice = false; document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.add('hidden')); showScreen('homeScreen');
 }
 
-async function hostStartGame() { unlockAudio(); if (!isHost || !roomData || isBotPractice) return; const p = getSortedPlayers(roomData); if (p.length < 3) { alert('يجب انضمام 3 لاعبين على الأقل!'); return; } await startNewOnlineRound(1, p); }
-async function hostNextFullRound() { unlockAudio(); if (!isHost || !roomData || isBotPractice) return; await startNewOnlineRound(roomData.currentRound + 1, getSortedPlayers(roomData)); }
+async function hostStartGame() { unlockAudio(); if (!isHost || !roomData || isBotPractice) return; const p = getSortedPlayers(roomData); if (p.length < 3) { alert('يجب انضمام 3 لاعبين على الأقل!'); return; } await startNewOnlineRound(p); }
 
-async function startNewOnlineRound(roundNum, players) {
+async function startNewOnlineRound(players) {
   const mode = roomData.mode || 'vault', roundPot = roomData.initialPot || 150000;
-  const values = distributeUniqueValues(players.length, roundPot), chars = assignMovieCharacters(players.length), killerIdx = Math.floor(Math.random() * players.length);
+  const values = distributeUniqueValues(players.length, roundPot), killerIdx = Math.floor(Math.random() * players.length);
   const updated = {};
-  players.forEach((p, idx) => { updated[p.id] = { ...p, alive: true, secretVal: values[idx], role: (mode === 'killer' && idx === killerIdx) ? 'killer' : 'citizen', character: chars[idx].name, charPoints: chars[idx].points, charBio: chars[idx].bio, voteTarget: '', showdownChoice: '' }; });
-  await fbPatch(`rooms/${currentRoomCode}`, { status: 'voting', currentRound: roundNum, pot: roundPot, phaseEndTime: Date.now() + 120000, tiedIds: [], lastEvent: null, players: updated });
+  players.forEach((p, idx) => { updated[p.id] = { ...p, alive: true, secretVal: values[idx], role: (mode === 'killer' && idx === killerIdx) ? 'killer' : 'citizen', voteTarget: '', showdownChoice: '' }; });
+  await fbPatch(`rooms/${currentRoomCode}`, { status: 'voting', currentRound: 1, pot: roundPot, phaseEndTime: Date.now() + 120000, tiedIds: [], lastEvent: null, players: updated });
 }
 
 async function syncOnlineRoomState() {
@@ -1474,9 +1336,9 @@ async function syncOnlineRoomState() {
   try {
     const fresh = await fbGet(`rooms/${currentRoomCode}`); if (!fresh) return;
     roomData = fresh; isHost = (roomData.hostId === myId);
-    if ((roomData.status === 'tiebreak' || roomData.status === 'movie_tie_vote') && lastStatusSeen !== roomData.status) playTieHornSound();
+    if (roomData.status === 'tiebreak' && lastStatusSeen !== 'tiebreak') playTieHornSound();
     lastStatusSeen = roomData.status;
-    if (roomData.status === 'round_end' || roomData.status === 'game_over') stopAllTensionAudio();
+    if (roomData.status === 'game_over') stopAllTensionAudio();
     if (roomData.lastEvent && roomData.lastEvent.id !== lastProcessedEventId) {
       lastProcessedEventId = roomData.lastEvent.id;
       const t = roomData.lastEvent.targetIds || (roomData.lastEvent.targetId ? [roomData.lastEvent.targetId] : []);
@@ -1495,14 +1357,22 @@ async function hostCheckOnlineTransitions() {
     try {
       if (roomData.mode === 'killer' && roomData.lastEvent?.killerCaught) await finishOnlineRound(`🎉 تم كشف وصعق القاتل الخفي (${roomData.lastEvent.victimName})!`);
       else if (roomData.mode === 'killer' && alivePlayers.length <= 2) { const k = alivePlayers.find(p => p.role === 'killer'); await finishOnlineRound(k ? `🗡️ وصل القاتل الخفي (${k.name}) لآخر لاعبين وفاز دايركت!` : 'انتهت اللعبة!'); }
-      else if (alivePlayers.length === 2 && (roomData.mode === 'vault' || roomData.mode === 'movie')) { const r = {}; players.forEach(p => { r[p.id] = { ...p, voteTarget: '', showdownChoice: '' }; }); await fbPatch(`rooms/${currentRoomCode}`, { status: 'showdown', players: r }); }
+      else if (roomData.mode === 'vault' && alivePlayers.length === 1) {
+        // قاعدة آخر 3 لاعبين: بقي واحد فقط، ياخذ مبلغه السري كاملاً
+        const survivor = alivePlayers[0];
+        const u = {}; players.forEach(p => { u[p.id] = { ...p }; });
+        u[survivor.id].totalEarnings = Number(survivor.secretVal || 0);
+        await fbPatch(`rooms/${currentRoomCode}`, { players: u });
+        await finishOnlineRound(`🏆 صُعق المتعادلان! بقي (${survivor.name}) وأخذ مبلغه السري كاملاً (${Number(survivor.secretVal || 0).toLocaleString()} ريال)!`);
+      }
+      else if (alivePlayers.length === 2 && roomData.mode === 'vault') { const r = {}; players.forEach(p => { r[p.id] = { ...p, voteTarget: '', showdownChoice: '' }; }); await fbPatch(`rooms/${currentRoomCode}`, { status: 'showdown', players: r }); }
       else if (alivePlayers.length <= 1) await finishOnlineRound(alivePlayers[0] ? `آخر ناجٍ: ${alivePlayers[0].name}` : 'تم إقصاء الجميع!');
       else { const r = {}; players.forEach(p => { r[p.id] = { ...p, voteTarget: '' }; }); await fbPatch(`rooms/${currentRoomCode}`, { status: 'voting', tiedIds: [], phaseEndTime: Date.now() + 120000, players: r }); }
     } finally { hostLock = false; }
   }
-  if ((roomData.status === 'showdown' || roomData.status === 'movie_tie_vote') && alivePlayers.length === 2) {
+  if (roomData.status === 'showdown' && alivePlayers.length === 2) {
     const [p1, p2] = alivePlayers;
-    if (p1.showdownChoice && p2.showdownChoice) { hostLock = true; try { if (roomData.mode === 'vault') await resolveOnlineVaultShowdown(p1, p2); else await resolveOnlineMovieShowdown(p1, p2); } finally { hostLock = false; } }
+    if (p1.showdownChoice && p2.showdownChoice) { hostLock = true; try { await resolveOnlineVaultShowdown(p1, p2); } finally { hostLock = false; } }
   }
 }
 
@@ -1523,9 +1393,9 @@ async function resolveOnlineVoting(alivePlayers) {
 }
 
 async function pushOnlineVictim(victims, customMsg, killerCaught) {
-  const victimIds = victims.map(v => v.id), victimNamesStr = victims.map(v => roomData.mode === 'movie' ? `${v.name} (${v.character})` : v.name).join(' و ');
+  const victimIds = victims.map(v => v.id), victimNamesStr = victims.map(v => v.name).join(' و ');
   const totalDeducted = victims.reduce((sum, v) => sum + (v.secretVal || 0), 0), newPot = roomData.mode === 'vault' ? Math.max(0, roomData.pot - totalDeducted) : roomData.pot;
-  const detailText = roomData.mode === 'vault' ? `-${totalDeducted.toLocaleString()} ريال` : (roomData.mode === 'killer' ? (killerCaught ? 'كان هو القاتل الخفي!' : 'كان لاعباً بريئاً!') : `نقاط الشخصية: ${victims.map(v => v.charPoints).join('، ')}`);
+  const detailText = roomData.mode === 'vault' ? `-${totalDeducted.toLocaleString()} ريال` : (killerCaught ? 'كان هو القاتل الخفي!' : 'كان لاعباً بريئاً!');
   const updated = {}; getSortedPlayers(roomData).forEach(p => { updated[p.id] = { ...p, alive: victimIds.includes(p.id) ? false : p.alive, voteTarget: '' }; });
   const waitMs = (victimIds.length * 1000) + 3800;
   await fbPatch(`rooms/${currentRoomCode}`, { status: 'victim_reveal', pot: newPot, phaseEndTime: Date.now() + waitMs, lastEvent: { id: 'ev_' + Date.now(), targetIds: victimIds, targetId: victimIds[0], victimName: victimNamesStr, victimCount: victims.length, detailText, remainingText: roomData.mode === 'vault' ? `المتبقي: ${newPot.toLocaleString()} ريال` : (customMsg || ''), killerCaught }, players: updated });
@@ -1538,14 +1408,7 @@ async function resolveOnlineVaultShowdown(p1, p2) {
   u[p1.id].alive = false; u[p2.id].alive = false; await fbPatch(`rooms/${currentRoomCode}`, { players: u, lastEvent: { id: 'ev_' + Date.now(), targetIds: [p1.id, p2.id] } }); setTimeout(() => finishOnlineRound(`⚡ كلاهما غدر! صُعق الاثنان!`), 2700);
 }
 
-async function resolveOnlineMovieShowdown(p1, p2) {
-  const c1 = p1.showdownChoice, c2 = p2.showdownChoice, isSec = (roomData.status === 'movie_tie_vote'), u = {}; getSortedPlayers(roomData).forEach(p => { u[p.id] = { ...p }; });
-  if (c1 !== c2) { const w = c1 === 'vote' ? p1 : p2, l = c1 === 'vote' ? p2 : p1; u[l.id].alive = false; u[w.id].totalEarnings = (u[w.id].totalEarnings || 0) + w.charPoints; u[l.id].totalEarnings = (l.totalEarnings || 0) + Math.floor(l.charPoints / 2); await fbPatch(`rooms/${currentRoomCode}`, { players: u, lastEvent: { id: 'ev_' + Date.now(), targetIds: [l.id] } }); setTimeout(() => finishOnlineRound(`🎬 ضحّى (${l.name}) فأخذ نصف نقاطه، وفاز (${w.name})!`), 1500); return; }
-  if (!isSec) { u[p1.id].showdownChoice = ''; u[p2.id].showdownChoice = ''; await fbPatch(`rooms/${currentRoomCode}`, { status: 'movie_tie_vote', players: u }); return; }
-  u[p1.id].alive = false; u[p2.id].alive = false; await fbPatch(`rooms/${currentRoomCode}`, { players: u, lastEvent: { id: 'ev_' + Date.now(), targetIds: [p1.id, p2.id] } }); setTimeout(() => finishOnlineRound(`⚡ استمر التعادل! صُعق الاثنان ولا يوجد فائز!`), 2700);
-}
-
-async function finishOnlineRound(summary) { await fbPatch(`rooms/${currentRoomCode}`, { status: roomData.currentRound >= roomData.totalRounds ? 'game_over' : 'round_end', roundSummary: summary }); }
+async function finishOnlineRound(summary) { await fbPatch(`rooms/${currentRoomCode}`, { status: 'game_over', roundSummary: summary }); }
 
 async function castVote(targetId) {
   unlockAudio(); if (!roomData) return;
@@ -1583,20 +1446,26 @@ function getSortedPlayers(room) { return Object.values(room.players || {}).sort(
 function renderAll() {
   if (!roomData) return;
   const players = getSortedPlayers(roomData), alivePlayers = players.filter(p => p.alive), me = roomData.players[myId], mode = roomData.mode || 'vault';
+  const votedAliveCount = alivePlayers.filter(p => Boolean(p.voteTarget)).length;
+  const allAliveVoted = alivePlayers.length > 0 && votedAliveCount === alivePlayers.length;
+
   document.getElementById('centerRoundLbl').textContent = roomData.status === 'tiebreak' ? 'حسم التعادل' : `الجولة ${roomData.currentRound}`;
   document.getElementById('gridAliveText').textContent = `${alivePlayers.length} / ${players.length}`;
-  document.getElementById('votersCountText').textContent = `صوّت ${alivePlayers.filter(p => Boolean(p.voteTarget)).length} من ${alivePlayers.length} لاعباً حياً`;
+  document.getElementById('votersCountText').textContent = `صوّت ${votedAliveCount} من ${alivePlayers.length} لاعباً حياً`;
+
+  // إظهار زر تسريع الوقت لآخر 5 ثوانٍ فقط لصاحب الغرفة إذا صوّت الكل والوقت أكثر من 5 ثوانٍ
+  const ffBtn = document.getElementById('fastForwardBtn');
+  const remSecNow = (roomData.phaseEndTime - Date.now()) / 1000;
+  const showFF = isHost && (roomData.status === 'voting' || roomData.status === 'tiebreak') && allAliveVoted && remSecNow > 5.5;
+  ffBtn.classList.toggle('hidden', !showFF);
 
   const topPill = document.getElementById('topBadgePill'), leftLbl = document.getElementById('gridLeftLabel'), rightLbl = document.getElementById('gridRightLabel'), potText = document.getElementById('gridPotText'), secretEl = document.getElementById('gridSecretText'), centerSmall = document.getElementById('centerPotSmall');
   if (mode === 'vault') {
     const pf = Number(roomData.pot || 0).toLocaleString(); topPill.innerHTML = `💰 الصندوق: <span>${pf}</span>`; leftLbl.textContent = 'الصندوق المتبقي'; potText.textContent = pf; centerSmall.textContent = pf;
     rightLbl.textContent = 'مبلغك السري الفريد'; secretEl.textContent = roomData.status === 'lobby' ? '---' : (me?.alive ? (secretMasked ? '••••••' : Number(me.secretVal).toLocaleString()) : 'مُقصى');
-  } else if (mode === 'killer') {
+  } else {
     topPill.innerHTML = `🗡️ الطور: <span>القاتل الخفي</span>`; leftLbl.textContent = 'الطور الحالي'; potText.textContent = 'القاتل الخفي'; centerSmall.textContent = 'القاتل الخفي';
     rightLbl.textContent = 'دورك السري'; secretEl.textContent = roomData.status === 'lobby' ? '---' : (me?.alive ? (secretMasked ? '••••' : (me.role === 'killer' ? '🗡️ قاتل خفي' : '🛡️ بريء')) : 'مُقصى');
-  } else {
-    topPill.innerHTML = `🎬 الجولات: <span>${roomData.currentRound}/${roomData.totalRounds}</span>`; leftLbl.textContent = 'شخصيتك'; potText.textContent = roomData.status === 'lobby' ? '---' : (me ? me.character : '---');
-    centerSmall.textContent = 'فيلم سيركل'; rightLbl.textContent = 'نقاط شخصيتك'; secretEl.textContent = roomData.status === 'lobby' ? '---' : (me?.alive ? `${me.charPoints} نقطة` : 'مُقصى');
   }
 
   const isLobby = roomData.status === 'lobby';
@@ -1609,8 +1478,8 @@ function renderAll() {
     hostSettingsDiv.classList.remove('hidden');
     document.querySelectorAll('#lobbyModeSelector .mode-chip').forEach(c => c.classList.toggle('active', c.dataset.mode === mode));
     document.getElementById('lobbyPotWrap').classList.toggle('hidden', mode !== 'vault');
-    document.querySelectorAll('#lobbyPotSelector .pot-chip').forEach(c => c.classList.toggle('active', Number(c.dataset.val) === Number(roomData.initialPot || 150000)));
-    document.querySelectorAll('#lobbyRoundsSelector .round-chip').forEach(c => c.classList.toggle('active', Number(c.dataset.val) === Number(roomData.totalRounds)));
+    const lobbySel = document.getElementById('lobbyPotSelect');
+    if (lobbySel) lobbySel.value = String(roomData.initialPot || 150000);
   } else hostSettingsDiv.classList.add('hidden');
 
   const hostWrap = document.getElementById('hostStartWrap');
@@ -1623,9 +1492,9 @@ function renderAll() {
   if (isLobby) { lockStrip.textContent = `في انتظار بدء اللعبة — الطور: ${getModeTitle(mode)}`; instrPill.textContent = 'كل لاعب ينضم سيأخذ رقماً حول الدائرة'; }
   else if (roomData.status === 'voting') {
     lockStrip.textContent = !me?.alive ? '💀 تم صعقك!' : (me.voteTarget ? 'تم قفل تصويتك السري 🔒' : 'لم تقم بالتصويت بعد...');
-    instrPill.textContent = mode === 'movie' ? 'اضغط على اسم أي لاعب لعرض صفة شخصيته ومعلومتها ونقاطها!' : 'اضغط مباشرة على دائرة أي لاعب حي للتصويت السري';
+    instrPill.textContent = 'اضغط مباشرة على دائرة أي لاعب حي للتصويت السري';
   } else if (roomData.status === 'tiebreak') {
-    lockStrip.textContent = `⚖️ تعادل! حسم 20 ثانية`; instrPill.textContent = 'إذا استمر التعادل يُقصى المتعادلان واحد وراء الثاني!';
+    lockStrip.textContent = `⚖️ تعادل! حسم 20 ثانية`; instrPill.textContent = 'إذا استمر التعادل يُقصى المتعادلان معاً!';
   }
 
   const container = document.getElementById('playersContainer'); container.innerHTML = '';
@@ -1643,8 +1512,7 @@ function renderAll() {
     node.innerHTML = `${isTied ? '<div class="tie-arrow-head"></div>' : ''}<div class="player-disc">${idx + 1}</div><div class="player-name">${p.name}</div>`;
     if (roomData.status !== 'lobby') {
       node.onclick = () => {
-        if (mode === 'movie') openCharInfoModal(p.id);
-        else if ((roomData.status === 'voting' || roomData.status === 'tiebreak') && p.alive && p.id !== myId) castVote(p.id);
+        if ((roomData.status === 'voting' || roomData.status === 'tiebreak') && p.alive && p.id !== myId) castVote(p.id);
       };
     }
     container.appendChild(node);
@@ -1662,34 +1530,24 @@ function renderAll() {
   } else vm.classList.add('hidden');
 
   const sm = document.getElementById('showdownModal');
-  if ((roomData.status === 'showdown' || roomData.status === 'movie_tie_vote') && me?.alive) {
-    const isSec = (roomData.status === 'movie_tie_vote'), btns = document.getElementById('showdownButtons');
-    if (mode === 'vault') {
-      document.getElementById('showdownTitle').textContent = 'المواجهة النهائية (الخزنة العظمى)';
-      document.getElementById('showdownPotInfo').textContent = `الصندوق المتبقي: ${Number(roomData.pot).toLocaleString()} ريال`;
-      btns.innerHTML = `<button class="btn btn-blue-outline" onclick="submitShowdownChoice('share')">🤝 تقاسم المبلغ المتبقي</button><button class="btn btn-red" onclick="submitShowdownChoice('steal')">🗡️ غدر (سرقة الكل)</button>`;
-    } else {
-      document.getElementById('showdownTitle').textContent = isSec ? '⚖️ حسم التصويت النهائي (المرة الثانية)' : '🎬 المواجهة النهائية (فيلم سيركل)';
-      document.getElementById('showdownPotInfo').textContent = `نصف نقاطك عند التضحية: ${Math.floor(me.charPoints / 2)}`;
-      btns.innerHTML = `<button class="btn btn-blue-outline" onclick="submitShowdownChoice('sacrifice')">🕊️ تضحية (أخذ نصف النقاط)</button><button class="btn btn-red" onclick="submitShowdownChoice('vote')">⚡ التصويت ضد الخصم</button>`;
-    }
+  if (roomData.status === 'showdown' && me?.alive && mode === 'vault') {
+    const btns = document.getElementById('showdownButtons');
+    document.getElementById('showdownTitle').textContent = 'المواجهة النهائية (الخزنة العظمى)';
+    document.getElementById('showdownPotInfo').textContent = `الصندوق المتبقي: ${Number(roomData.pot).toLocaleString()} ريال`;
+    btns.innerHTML = `<button class="btn btn-blue-outline" onclick="submitShowdownChoice('share')">🤝 تقاسم المبلغ المتبقي</button><button class="btn btn-red" onclick="submitShowdownChoice('steal')">🗡️ غدر (سرقة الكل)</button>`;
     btns.classList.toggle('hidden', Boolean(me.showdownChoice)); document.getElementById('showdownWaitingText').classList.toggle('hidden', !me.showdownChoice); sm.classList.remove('hidden');
   } else sm.classList.add('hidden');
 
   const rm = document.getElementById('resultsModal');
-  if (roomData.status === 'round_end' || roomData.status === 'game_over') {
-    const isOver = roomData.status === 'game_over';
-    document.getElementById('resultsTitle').textContent = isOver ? '🏆 الترتيب النهائي' : `📊 ترتيب اللاعبين بعد الجولة ${roomData.currentRound} من ${roomData.totalRounds}`;
+  if (roomData.status === 'game_over') {
+    document.getElementById('resultsTitle').textContent = '🏆 الترتيب النهائي';
     document.getElementById('resultsSubtitle').textContent = roomData.roundSummary || '';
-    const unit = mode === 'vault' ? 'ريال' : (mode === 'movie' ? 'نقطة' : '');
     const ranked = [...players].sort((a, b) => (b.totalEarnings || 0) - (a.totalEarnings || 0));
     document.getElementById('leaderboardList').innerHTML = ranked.map((p, i) => `
       <div class="leaderboard-row ${i === 0 ? 'first' : ''}">
-        <span>${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i+1}`} ${p.name}${mode === 'movie' ? ` (${p.character})` : ''}</span>
-        <span style="color:var(--gold);">${mode === 'killer' ? (p.role === 'killer' ? '🗡️ القاتل' : '🛡️ بريء') : `${Number(p.totalEarnings || 0).toLocaleString()} ${unit}`}</span>
+        <span>${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i+1}`} ${p.name}</span>
+        <span style="color:var(--gold);">${mode === 'killer' ? (p.role === 'killer' ? '🗡️ القاتل' : '🛡️ بريء') : `${Number(p.totalEarnings || 0).toLocaleString()} ريال`}</span>
       </div>`).join('');
-    const nb = document.getElementById('nextRoundBtn');
-    if (!isOver && isHost) { nb.classList.remove('hidden'); nb.textContent = `🔄 بدء الجولة (${roomData.currentRound + 1} / ${roomData.totalRounds})`; } else nb.classList.add('hidden');
     rm.classList.remove('hidden');
   } else rm.classList.add('hidden');
 }
