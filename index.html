@@ -589,7 +589,7 @@ let lastRenderedChatCount = 0;
 let activeShockTargetIds = [];
 let delayModalUntil = 0;
 
-// ==================== محرك الصوتيات المطور (مطابق لاسم video_1.mov.MOV + فلتر إزالة الـ سطرق + جرس AGT) ====================
+// ==================== محرك الصوتيات المطور (ثابت على Safari iOS + باس احتياطي + جرس AGT) ====================
 const TENSION_FILE = 'video_1.mov.MOV';
 const fbAudio = new Audio(TENSION_FILE);
 fbAudio.preload = 'auto';
@@ -606,6 +606,7 @@ let tensionLoopRunning = false;
 let tensionMasterGain = null;
 let tensionLoopSource = null;
 let fbLoopRunning = false;
+let synthTensionInterval = null;
 
 let chargeNodes = null, chargeRunning = false;
 let cachedEnglishVoice = null;
@@ -642,74 +643,26 @@ if ('speechSynthesis' in window) {
   }
 }
 
-// قص قوي للصمت والهواء من بداية ونهاية المقطع عشان يشتغل كأنه مقطع واحد متصل
-function trimSilenceFromBuffer(buffer, threshold = 0.035) {
+// صوت بديل (تارن تارن تارن...) مبرمج داخلياً لو ملف الفيديو تأخر أو ما اشتغل في سفاري
+function playSynthBassPulse(vol = 0.6) {
   try {
-    const ch0 = buffer.getChannelData(0);
-    const len = ch0.length;
-    let start = 0;
-    let end = len - 1;
+    if (!audioCtx || audioCtx.state !== 'running') return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(68, now);
+    osc.frequency.exponentialRampToValueAtTime(42, now + 0.35);
 
-    while (start < len && Math.abs(ch0[start]) < threshold) start++;
-    while (end > start && Math.abs(ch0[end]) < threshold) end--;
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(vol, now + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
 
-    // قص إضافي بسيط جداً (0.04 ثانية) من كل طرف لضمان عدم وجود أي فراغ أو هواء
-    const pad = Math.floor(buffer.sampleRate * 0.04);
-    start = Math.min(len - 1, start + pad);
-    end = Math.max(start + Math.floor(buffer.sampleRate * 0.4), end - pad);
-
-    if (end - start < buffer.sampleRate * 0.3) return buffer;
-
-    const newLen = end - start;
-    const trimmed = audioCtx.createBuffer(buffer.numberOfChannels, newLen, buffer.sampleRate);
-    for (let c = 0; c < buffer.numberOfChannels; c++) {
-      const srcData = buffer.getChannelData(c);
-      const dstData = trimmed.getChannelData(c);
-      dstData.set(srcData.subarray(start, end));
-
-      // تنعيم ميكروسكوبي عند نقطة الالتحام (15ms) لإلغاء أي صوت طقة أو فاصل
-      const fadeLen = Math.min(Math.floor(buffer.sampleRate * 0.015), Math.floor(newLen / 10));
-      for (let i = 0; i < fadeLen; i++) {
-        const g = i / fadeLen;
-        dstData[i] *= g;
-        dstData[newLen - 1 - i] *= g;
-      }
-    }
-    return trimmed;
-  } catch (e) {
-    return buffer;
-  }
-}
-
-async function loadTensionBuffer() {
-  if (tensionBuffer || tensionBufferLoading || !audioCtx) return;
-  tensionBufferLoading = true;
-  try {
-    const res = await fetch(TENSION_FILE);
-    const arr = await res.arrayBuffer();
-    const decoded = await audioCtx.decodeAudioData(arr);
-    tensionBuffer = trimSilenceFromBuffer(decoded, 0.035);
-  } catch (e) {
-    tensionBuffer = null;
-  } finally {
-    tensionBufferLoading = false;
-  }
-}
-
-function startFallbackLoop(targetVol = 1.0) {
-  fbAudio.volume = targetVol;
-  if (!fbLoopRunning) {
-    fbLoopRunning = true;
-    fbAudio.loop = true;
-    fbAudio.currentTime = 0.05;
-    fbAudio.play().catch(() => {});
-  }
-  if (isFinite(fbAudio.duration) && fbAudio.duration > 0.5) {
-    const timeLeft = fbAudio.duration - fbAudio.currentTime;
-    if (timeLeft <= 0.05) {
-      fbAudio.currentTime = 0.05;
-    }
-  }
+    osc.connect(g);
+    g.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.45);
+  } catch (e) {}
 }
 
 function stopFallbackLoop() {
@@ -721,45 +674,30 @@ function stopFallbackLoop() {
 }
 
 function startSmoothTensionLoop(targetVol = 1.0) {
-  if (tensionBuffer && audioCtx) {
-    stopFallbackLoop();
-    if (!tensionLoopRunning) {
-      if (!tensionMasterGain) {
-        tensionMasterGain = audioCtx.createGain();
-        tensionMasterGain.connect(audioCtx.destination);
+  try {
+    fbAudio.volume = Math.max(0, Math.min(1, targetVol));
+    if (fbAudio.paused) {
+      fbAudio.loop = true;
+      const playPromise = fbAudio.play();
+      if (playPromise !== undefined) {
+        playPromise.then(() => {
+          if (synthTensionInterval) {
+            clearInterval(synthTensionInterval);
+            synthTensionInterval = null;
+          }
+        }).catch(() => {
+          if (!synthTensionInterval) {
+            playSynthBassPulse(0.75 * targetVol);
+            synthTensionInterval = setInterval(() => playSynthBassPulse(0.75 * targetVol), 650);
+          }
+        });
       }
-      tensionMasterGain.gain.cancelScheduledValues(audioCtx.currentTime);
-      tensionMasterGain.gain.setValueAtTime(Math.max(0.0001, targetVol), audioCtx.currentTime);
-
-      const src = audioCtx.createBufferSource();
-      src.buffer = tensionBuffer;
-      src.loop = true;
-      src.loopStart = 0;
-      src.loopEnd = tensionBuffer.duration;
-
-      // فلتر مزدوج لإزالة صوت الـ (سطرق / الطقطقة العالية) وإبقاء الباس العميق الصافي فقط (تارن تارن تارن)
-      const lpFilter1 = audioCtx.createBiquadFilter();
-      lpFilter1.type = 'lowpass';
-      lpFilter1.frequency.setValueAtTime(190, audioCtx.currentTime);
-      lpFilter1.Q.setValueAtTime(0.7, audioCtx.currentTime);
-
-      const lpFilter2 = audioCtx.createBiquadFilter();
-      lpFilter2.type = 'lowpass';
-      lpFilter2.frequency.setValueAtTime(190, audioCtx.currentTime);
-      lpFilter2.Q.setValueAtTime(0.7, audioCtx.currentTime);
-
-      src.connect(lpFilter1);
-      lpFilter1.connect(lpFilter2);
-      lpFilter2.connect(tensionMasterGain);
-      src.start(0);
-
-      tensionLoopSource = src;
-      tensionLoopRunning = true;
-    } else if (tensionMasterGain) {
-      tensionMasterGain.gain.setTargetAtTime(targetVol, audioCtx.currentTime, 0.08);
     }
-  } else {
-    startFallbackLoop(targetVol);
+  } catch (e) {
+    if (!synthTensionInterval) {
+      playSynthBassPulse(0.75 * targetVol);
+      synthTensionInterval = setInterval(() => playSynthBassPulse(0.75 * targetVol), 650);
+    }
   }
 }
 
@@ -768,6 +706,10 @@ function stopSmoothTensionLoop() {
   if (tensionLoopSource) {
     try { tensionLoopSource.stop(); tensionLoopSource.disconnect(); } catch (e) {}
     tensionLoopSource = null;
+  }
+  if (synthTensionInterval) {
+    clearInterval(synthTensionInterval);
+    synthTensionInterval = null;
   }
   stopFallbackLoop();
 }
@@ -781,7 +723,6 @@ function unlockAudio() {
     if (audioCtx && audioCtx.state === 'suspended') {
       audioCtx.resume().catch(() => {});
     }
-    loadTensionBuffer();
     if (!tensionAudioUnlocked) {
       fbAudio.play().then(() => {
         fbAudio.pause();
@@ -977,7 +918,7 @@ function updateTensionAudio(remMs, isTiebreak) {
     nextHeartbeatTime = 0;
   }
 
-  // 3) ملف الصوت المخصص (video_1.mov.MOV) متصل وبدون صوت الـ سطرق
+  // 3) ملف الصوت المخصص (video_1.mov.MOV) أو الباس الاحتياطي
   if (isAudioWindow && remSec > 0) {
     const loopVol = isFinal4 ? 0.35 : (isFinal10 ? 0.85 : 1.0);
     startSmoothTensionLoop(loopVol);
