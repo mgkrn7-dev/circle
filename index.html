@@ -588,7 +588,7 @@ let lastRenderedChatCount = 0;
 let activeShockTargetIds = [];
 let delayModalUntil = 0;
 
-// ==================== محرك الصوتيات الصافي ====================
+// ==================== محرك الصوتيات الصافي (بدون أي قززز أو تقطيع) ====================
 const TENSION_FILE = 'video_1.mov.MOV';
 const fbAudio = new Audio(TENSION_FILE);
 fbAudio.preload = 'auto';
@@ -596,7 +596,7 @@ fbAudio.volume = 1.0;
 fbAudio.loop = true;
 fbAudio.playsInline = true;
 
-// ملف صوت التعادل (بازر الـ X من video_2.mov)
+// ملف صوت التعادل (من video_2.mov)
 const TIE_BUZZER_FILE = 'video_2.mov';
 const tieAudio = new Audio(TIE_BUZZER_FILE);
 tieAudio.preload = 'auto';
@@ -608,7 +608,6 @@ let speechUnlocked = false;
 let tensionAudioUnlocked = false;
 let synthTensionInterval = null;
 
-let chargeNodes = null, chargeRunning = false;
 let cachedEnglishVoice = null;
 let nextTickTime = 0;
 let nextHeartbeatTime = 0;
@@ -739,7 +738,7 @@ function unlockAudio() {
   } catch (e) {}
 }
 
-// دقة ساعة هادئة (قبل ما تشتغل موسيقى التوتر فقط — بدون أي تداخل أو صوت غريب)
+// دقة ساعة هادئة (تشتغل فقط قبل آخر 40 ثانية، بدون أي تداخل مع الموسيقى)
 function playStartClockTick(volumeLevel = 0.08) {
   try {
     if (!audioCtx) return;
@@ -762,7 +761,7 @@ function playStartClockTick(volumeLevel = 0.08) {
   } catch (e) {}
 }
 
-// دقات القلب (تشتغل فقط في آخر 10 ثوانٍ)
+// دقات القلب (آخر 10 ثوانٍ فقط)
 function playHeartbeatFinal10s(intensity = 1.0) {
   try {
     if (!audioCtx) return;
@@ -805,98 +804,23 @@ function speakCountdownNumber(sec) {
   } catch (e) {}
 }
 
-// صوت التموج المغناطيسي المتصاعد (آخر 4 ثوانٍ)
-function startEmCharge() {
-  try {
-    unlockAudio(); if (!audioCtx || chargeRunning) return;
-    const now = audioCtx.currentTime;
-
-    const oscSub = audioCtx.createOscillator();
-    oscSub.type = 'sawtooth';
-    oscSub.frequency.setValueAtTime(55, now);
-
-    const oscMid = audioCtx.createOscillator();
-    oscMid.type = 'triangle';
-    oscMid.frequency.setValueAtTime(165, now);
-
-    const lfo = audioCtx.createOscillator();
-    lfo.type = 'sine';
-    lfo.frequency.setValueAtTime(6, now);
-
-    const lfoGain = audioCtx.createGain();
-    lfoGain.gain.setValueAtTime(45, now);
-
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(280, now);
-    filter.Q.setValueAtTime(4.5, now);
-
-    const gain = audioCtx.createGain();
-    gain.gain.setValueAtTime(0.08, now);
-
-    lfo.connect(lfoGain);
-    lfoGain.connect(filter.frequency);
-
-    oscSub.connect(filter);
-    oscMid.connect(filter);
-    filter.connect(gain);
-    gain.connect(audioCtx.destination);
-
-    oscSub.start(now);
-    oscMid.start(now);
-    lfo.start(now);
-
-    chargeNodes = { oscSub, oscMid, lfo, filter, gain };
-    chargeRunning = true;
-  } catch (e) {}
-}
-
-function updateEmCharge(remMs) {
-  if (!chargeRunning || !audioCtx || !chargeNodes) return;
-  const now = audioCtx.currentTime;
-  if (remMs <= 100) {
-    chargeNodes.gain.gain.setTargetAtTime(0.0001, now, 0.015);
-    return;
-  }
-  const p = Math.min(1, Math.max(0, 1 - (remMs / 4000)));
-  const c = p * p;
-
-  chargeNodes.oscSub.frequency.setTargetAtTime(55 + c * 220, now, 0.03);
-  chargeNodes.oscMid.frequency.setTargetAtTime(165 + c * 760, now, 0.03);
-  chargeNodes.lfo.frequency.setTargetAtTime(6 + c * 26, now, 0.03);
-  chargeNodes.filter.frequency.setTargetAtTime(280 + c * 3200, now, 0.03);
-  chargeNodes.gain.gain.setTargetAtTime(0.14 + c * 0.34, now, 0.03);
-}
-
-function stopEmCharge() {
-  if (chargeNodes) {
-    [chargeNodes.oscSub, chargeNodes.oscMid, chargeNodes.lfo].forEach(o => {
-      try { if (o) { o.stop(); o.disconnect(); } } catch (e) {}
-    });
-    chargeNodes = null;
-  }
-  chargeRunning = false;
-}
-
 function stopAllTensionAudio() {
   stopSmoothTensionLoop();
-  stopEmCharge();
   nextTickTime = 0;
   nextHeartbeatTime = 0;
   lastSpokenSec = -1;
   try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
 }
 
-// الموزع الرئيسي للصوت — صافي 100% بدون أي صوت لزقة أو تداخل فوق الموسيقى
+// الموزع الرئيسي للصوت — صافي 100% بدون أي صوت "قززز" أو تقطيع
 function updateTensionAudio(remMs, isTiebreak) {
   const nowMs = Date.now(), remSec = remMs / 1000, ceilSec = Math.ceil(remSec);
   if (remMs <= 0) { stopAllTensionAudio(); return; }
 
   const isAudioWindow = isTiebreak || remSec <= 40.0;
   const isFinal10 = remSec <= 10.0;
-  const isFinal4 = remSec <= 4.0;
 
-  // 1) دقة الساعة: تشتغل فقط قبل آخر 40 ثانية، وتنطفي تماماً وقت الموسيقى عشان ما تطلع أي صوت غريب
+  // 1) دقة الساعة قبل آخر 40 ثانية فقط
   if (!isAudioWindow) {
     if (nowMs >= nextTickTime) {
       playStartClockTick(0.08);
@@ -906,7 +830,7 @@ function updateTensionAudio(remMs, isTiebreak) {
     nextTickTime = 0;
   }
 
-  // 2) دقات القلب: تشتغل في آخر 10 ثوانٍ فقط
+  // 2) دقات القلب في آخر 10 ثوانٍ فقط
   if (isFinal10) {
     const hbInterval = Math.max(450, 450 + (remSec / 10) * 350);
     if (nowMs >= nextHeartbeatTime) {
@@ -917,10 +841,9 @@ function updateTensionAudio(remMs, isTiebreak) {
     nextHeartbeatTime = 0;
   }
 
-  // 3) الموسيقى (video_1.mov.MOV صافية لحالها تماماً بدون تشويش)
+  // 3) الموسيقى (video_1.mov.MOV) صافية ومستمرة بدون أي تشويش
   if (isAudioWindow && remSec > 0) {
-    const loopVol = isFinal4 ? 0.35 : (isFinal10 ? 0.85 : 1.0);
-    startSmoothTensionLoop(loopVol);
+    startSmoothTensionLoop(isFinal10 ? 0.9 : 1.0);
   } else {
     stopSmoothTensionLoop();
   }
@@ -934,21 +857,13 @@ function updateTensionAudio(remMs, isTiebreak) {
   } else {
     lastSpokenSec = -1;
   }
-
-  // 5) صوت التموج المغناطيسي المتصاعد في آخر 4 ثوانٍ
-  if (isFinal4) {
-    startEmCharge();
-    updateEmCharge(remMs);
-  } else {
-    stopEmCharge();
-  }
 }
 
-// صوت التعادل (يشغّل ملف video_2.mov مباشرة، أو البازر البرمجي كاحتياط)
+// صوت التعادل (يشغّل ملف video_2.mov من لحظة البازر الثانية 1.2، أو البازر البرمجي المطابق كاحتياط)
 function playTieHornSound() {
   stopAllTensionAudio();
   try {
-    tieAudio.currentTime = 0;
+    tieAudio.currentTime = 1.2;
     const p = tieAudio.play();
     if (p !== undefined) {
       p.catch(() => { playSynthTieBuzzer(); });
@@ -961,7 +876,7 @@ function playTieHornSound() {
     if (roomData && roomData.status === 'tiebreak') {
       startSmoothTensionLoop(1.0);
     }
-  }, 1600);
+  }, 1800);
 }
 
 function playSynthTieBuzzer() {
@@ -970,7 +885,7 @@ function playSynthTieBuzzer() {
     if (!audioCtx) return;
     if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     const now = audioCtx.currentTime;
-    const dur = 1.35;
+    const dur = 1.45;
 
     const osc1 = audioCtx.createOscillator();
     const osc2 = audioCtx.createOscillator();
@@ -980,9 +895,9 @@ function playSynthTieBuzzer() {
     osc2.type = 'square';
     osc3.type = 'sawtooth';
 
-    osc1.frequency.setValueAtTime(110, now);
-    osc2.frequency.setValueAtTime(114, now);
-    osc3.frequency.setValueAtTime(220, now);
+    osc1.frequency.setValueAtTime(108, now);
+    osc2.frequency.setValueAtTime(112, now);
+    osc3.frequency.setValueAtTime(216, now);
 
     const shaper = audioCtx.createWaveShaper();
     const curve = new Float32Array(256);
@@ -994,13 +909,13 @@ function playSynthTieBuzzer() {
 
     const filter = audioCtx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(1400, now);
+    filter.frequency.setValueAtTime(1350, now);
     filter.Q.setValueAtTime(2.0, now);
 
     const master = audioCtx.createGain();
     master.gain.setValueAtTime(0.001, now);
-    master.gain.linearRampToValueAtTime(0.85, now + 0.02);
-    master.gain.setValueAtTime(0.82, now + dur - 0.15);
+    master.gain.linearRampToValueAtTime(0.88, now + 0.02);
+    master.gain.setValueAtTime(0.85, now + dur - 0.18);
     master.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
     osc1.connect(shaper);
