@@ -589,11 +589,15 @@ let lastRenderedChatCount = 0;
 let activeShockTargetIds = [];
 let delayModalUntil = 0;
 
-// ==================== محرك الصوتيات المطور (تكرار ناعم بدون كت + صوت التموج) ====================
-const tensionFallbackAudio = new Audio('video_1.mov.MOV');
-tensionFallbackAudio.loop = true;
-tensionFallbackAudio.preload = 'auto';
-tensionFallbackAudio.volume = 1.0;
+// ==================== محرك الصوتيات المطور (تكرار متداخل ناعم بدون أي كت + صوت التموج) ====================
+const TENSION_FILE = 'video_1.mov.MOV';
+const fbAudioA = new Audio(TENSION_FILE);
+const fbAudioB = new Audio(TENSION_FILE);
+[fbAudioA, fbAudioB].forEach(a => {
+  a.preload = 'auto';
+  a.volume = 1.0;
+  a.playsInline = true;
+});
 
 let audioCtx = null;
 let speechUnlocked = false;
@@ -605,6 +609,11 @@ let tensionMasterGain = null;
 let tensionSchedulerTimer = null;
 let tensionNextStartTime = 0;
 let activeTensionSources = [];
+
+// متغيرات الخطة الاحتياطية المتداخلة (لو فشل decodeAudioData في Safari)
+let fbLoopTimer = null;
+let fbActiveIndex = 0;
+let fbLoopRunning = false;
 
 let chargeNodes = null, chargeRunning = false;
 let cachedEnglishVoice = null;
@@ -641,14 +650,39 @@ if ('speechSynthesis' in window) {
   }
 }
 
-// تحميل ملف video_1.mov.MOV داخل Web Audio API لتكراره بسلاسة (Crossfade بدون أي كت)
+// قص الصمت من بداية ونهاية المقطع تلقائياً عشان ما يصير فيه وقفة أبداً
+function trimSilenceFromBuffer(buffer, threshold = 0.015) {
+  try {
+    const ch0 = buffer.getChannelData(0);
+    const len = ch0.length;
+    let start = 0;
+    let end = len - 1;
+
+    while (start < len && Math.abs(ch0[start]) < threshold) start++;
+    while (end > start && Math.abs(ch0[end]) < threshold) end--;
+
+    if (end - start < buffer.sampleRate * 0.3) return buffer;
+
+    const newLen = end - start;
+    const trimmed = audioCtx.createBuffer(buffer.numberOfChannels, newLen, buffer.sampleRate);
+    for (let c = 0; c < buffer.numberOfChannels; c++) {
+      const srcData = buffer.getChannelData(c);
+      trimmed.getChannelData(c).set(srcData.subarray(start, end));
+    }
+    return trimmed;
+  } catch (e) {
+    return buffer;
+  }
+}
+
 async function loadTensionBuffer() {
   if (tensionBuffer || tensionBufferLoading || !audioCtx) return;
   tensionBufferLoading = true;
   try {
-    const res = await fetch('video_1.mov.MOV');
+    const res = await fetch(TENSION_FILE);
     const arr = await res.arrayBuffer();
-    tensionBuffer = await audioCtx.decodeAudioData(arr);
+    const decoded = await audioCtx.decodeAudioData(arr);
+    tensionBuffer = trimSilenceFromBuffer(decoded, 0.015);
   } catch (e) {
     tensionBuffer = null;
   } finally {
@@ -659,11 +693,11 @@ async function loadTensionBuffer() {
 function scheduleSmoothLoopChunk() {
   if (!tensionLoopRunning || !audioCtx || !tensionBuffer || !tensionMasterGain) return;
   const dur = tensionBuffer.duration;
-  const fadeDur = Math.min(0.32, dur * 0.25); // مدة التداخل الناعم لإخفاء أي كت
+  const fadeDur = Math.min(0.42, dur * 0.32); // تداخل ناعم وطويل لإخفاء أي وصلة
   const stepDur = Math.max(0.25, dur - fadeDur);
   const now = audioCtx.currentTime;
 
-  while (tensionNextStartTime < now + 0.6) {
+  while (tensionNextStartTime < now + 0.8) {
     const startAt = Math.max(now, tensionNextStartTime);
     const src = audioCtx.createBufferSource();
     src.buffer = tensionBuffer;
@@ -690,8 +724,42 @@ function scheduleSmoothLoopChunk() {
   }
 }
 
+function startFallbackOverlapLoop(targetVol = 1.0) {
+  fbAudioA.volume = targetVol;
+  fbAudioB.volume = targetVol;
+  if (fbLoopRunning) return;
+  fbLoopRunning = true;
+
+  const triggerNext = () => {
+    if (!fbLoopRunning) return;
+    const player = fbActiveIndex === 0 ? fbAudioA : fbAudioB;
+    fbActiveIndex = 1 - fbActiveIndex;
+    player.currentTime = 0.08; // تخطي أي صمت أول المقطع
+    player.play().catch(() => {});
+
+    // يطلق النسخة الثانية قبل نهاية الأولى بـ 0.52 ثانية عشان يجي متصل 100%
+    const durMs = (isFinite(player.duration) && player.duration > 0.6)
+      ? Math.max(400, (player.duration - 0.52) * 1000)
+      : 1200;
+    fbLoopTimer = setTimeout(triggerNext, durMs);
+  };
+  triggerNext();
+}
+
+function stopFallbackOverlapLoop() {
+  fbLoopRunning = false;
+  if (fbLoopTimer) {
+    clearTimeout(fbLoopTimer);
+    fbLoopTimer = null;
+  }
+  [fbAudioA, fbAudioB].forEach(a => {
+    try { a.pause(); a.currentTime = 0; } catch (e) {}
+  });
+}
+
 function startSmoothTensionLoop(targetVol = 1.0) {
   if (tensionBuffer && audioCtx) {
+    stopFallbackOverlapLoop();
     if (!tensionLoopRunning) {
       if (!tensionMasterGain) {
         tensionMasterGain = audioCtx.createGain();
@@ -707,17 +775,8 @@ function startSmoothTensionLoop(targetVol = 1.0) {
     } else if (tensionMasterGain) {
       tensionMasterGain.gain.setTargetAtTime(targetVol, audioCtx.currentTime, 0.12);
     }
-    if (!tensionFallbackAudio.paused) {
-      tensionFallbackAudio.pause();
-      tensionFallbackAudio.currentTime = 0;
-    }
   } else {
-    // خطة احتياطية لو ما اكتمل فك التشفير بعد
-    tensionFallbackAudio.volume = targetVol;
-    if (tensionFallbackAudio.paused) {
-      tensionFallbackAudio.playbackRate = 1.0;
-      tensionFallbackAudio.play().catch(() => {});
-    }
+    startFallbackOverlapLoop(targetVol);
   }
 }
 
@@ -731,10 +790,7 @@ function stopSmoothTensionLoop() {
     try { src.stop(); src.disconnect(); } catch (e) {}
   });
   activeTensionSources = [];
-  if (!tensionFallbackAudio.paused) {
-    tensionFallbackAudio.pause();
-    tensionFallbackAudio.currentTime = 0;
-  }
+  stopFallbackOverlapLoop();
 }
 
 function unlockAudio() {
@@ -748,11 +804,13 @@ function unlockAudio() {
     }
     loadTensionBuffer();
     if (!tensionAudioUnlocked) {
-      tensionFallbackAudio.play().then(() => {
-        tensionFallbackAudio.pause();
-        tensionFallbackAudio.currentTime = 0;
-        tensionAudioUnlocked = true;
-      }).catch(() => {});
+      [fbAudioA, fbAudioB].forEach(a => {
+        a.play().then(() => {
+          a.pause();
+          a.currentTime = 0;
+        }).catch(() => {});
+      });
+      tensionAudioUnlocked = true;
     }
     if (!speechUnlocked && 'speechSynthesis' in window) {
       speechUnlocked = true;
