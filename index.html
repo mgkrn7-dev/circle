@@ -589,7 +589,7 @@ let lastRenderedChatCount = 0;
 let activeShockTargetIds = [];
 let delayModalUntil = 0;
 
-// ==================== محرك الصوتيات المطور (تكرار متصل بدون أي فاصل بين النغمتين) ====================
+// ==================== محرك الصوتيات المطور (متصل 100% + بدون هواء + جرس AGT للتعادل) ====================
 const TENSION_FILE = 'video_1.mov.MOV';
 const fbAudio = new Audio(TENSION_FILE);
 fbAudio.preload = 'auto';
@@ -642,8 +642,8 @@ if ('speechSynthesis' in window) {
   }
 }
 
-// قص الصمت من بداية ونهاية المقطع بدقة لإلغاء أي فاصل بين النغمتين
-function trimSilenceFromBuffer(buffer, threshold = 0.01) {
+// قص قوي للصمت والهواء من بداية ونهاية المقطع عشان يشتغل كأنه مقطع واحد متصل
+function trimSilenceFromBuffer(buffer, threshold = 0.035) {
   try {
     const ch0 = buffer.getChannelData(0);
     const len = ch0.length;
@@ -653,13 +653,27 @@ function trimSilenceFromBuffer(buffer, threshold = 0.01) {
     while (start < len && Math.abs(ch0[start]) < threshold) start++;
     while (end > start && Math.abs(ch0[end]) < threshold) end--;
 
+    // قص إضافي بسيط جداً (0.04 ثانية) من كل طرف لضمان عدم وجود أي فراغ أو هواء
+    const pad = Math.floor(buffer.sampleRate * 0.04);
+    start = Math.min(len - 1, start + pad);
+    end = Math.max(start + Math.floor(buffer.sampleRate * 0.4), end - pad);
+
     if (end - start < buffer.sampleRate * 0.3) return buffer;
 
     const newLen = end - start;
     const trimmed = audioCtx.createBuffer(buffer.numberOfChannels, newLen, buffer.sampleRate);
     for (let c = 0; c < buffer.numberOfChannels; c++) {
       const srcData = buffer.getChannelData(c);
-      trimmed.getChannelData(c).set(srcData.subarray(start, end));
+      const dstData = trimmed.getChannelData(c);
+      dstData.set(srcData.subarray(start, end));
+
+      // تنعيم ميكروسكوبي عند نقطة الالتحام (15ms) لإلغاء أي صوت طقة أو فاصل
+      const fadeLen = Math.min(Math.floor(buffer.sampleRate * 0.015), Math.floor(newLen / 10));
+      for (let i = 0; i < fadeLen; i++) {
+        const g = i / fadeLen;
+        dstData[i] *= g;
+        dstData[newLen - 1 - i] *= g;
+      }
     }
     return trimmed;
   } catch (e) {
@@ -674,7 +688,7 @@ async function loadTensionBuffer() {
     const res = await fetch(TENSION_FILE);
     const arr = await res.arrayBuffer();
     const decoded = await audioCtx.decodeAudioData(arr);
-    tensionBuffer = trimSilenceFromBuffer(decoded, 0.01);
+    tensionBuffer = trimSilenceFromBuffer(decoded, 0.035);
   } catch (e) {
     tensionBuffer = null;
   } finally {
@@ -687,14 +701,13 @@ function startFallbackLoop(targetVol = 1.0) {
   if (!fbLoopRunning) {
     fbLoopRunning = true;
     fbAudio.loop = true;
-    fbAudio.currentTime = 0;
+    fbAudio.currentTime = 0.05;
     fbAudio.play().catch(() => {});
   }
-  // ضمان إعادة التشغيل قبل النهاية بـ 0.06 ثانية لمنع أي فراغ في Safari
   if (isFinite(fbAudio.duration) && fbAudio.duration > 0.5) {
     const timeLeft = fbAudio.duration - fbAudio.currentTime;
-    if (timeLeft <= 0.06) {
-      fbAudio.currentTime = 0.02;
+    if (timeLeft <= 0.05) {
+      fbAudio.currentTime = 0.05;
     }
   }
 }
@@ -773,48 +786,27 @@ function unlockAudio() {
   } catch (e) {}
 }
 
-// 1. دقات الساعة الميكانيكية (تك تك تك تك) فقط في البداية بدون أي "دبدب"
-function playStartClockTick(volumeLevel = 0.34) {
+// 1. دقات الساعة الصافية تماماً بدون أي صوت هواء أو ضوضاء بيضاء
+function playStartClockTick(volumeLevel = 0.28) {
   try {
     if (!audioCtx) return;
     if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     const now = audioCtx.currentTime;
     const isTick = (tickParity++ % 2 === 0);
 
-    const bufLen = Math.floor(audioCtx.sampleRate * 0.022);
-    const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < bufLen; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.14));
-    }
-    const noise = audioCtx.createBufferSource();
-    noise.buffer = buf;
-
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(isTick ? 3400 : 2500, now);
-    filter.Q.setValueAtTime(5.5, now);
-
+    const osc = audioCtx.createOscillator();
     const g = audioCtx.createGain();
-    g.gain.setValueAtTime(volumeLevel * 1.6, now);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.024);
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(isTick ? 1150 : 900, now);
+    osc.frequency.exponentialRampToValueAtTime(isTick ? 380 : 290, now + 0.018);
 
-    noise.connect(filter);
-    filter.connect(g);
+    g.gain.setValueAtTime(volumeLevel, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.022);
+
+    osc.connect(g);
     g.connect(audioCtx.destination);
-    noise.start(now);
-
-    const click = audioCtx.createOscillator();
-    const cg = audioCtx.createGain();
-    click.type = 'triangle';
-    click.frequency.setValueAtTime(isTick ? 1300 : 980, now);
-    click.frequency.exponentialRampToValueAtTime(isTick ? 480 : 360, now + 0.015);
-    cg.gain.setValueAtTime(volumeLevel * 0.5, now);
-    cg.gain.exponentialRampToValueAtTime(0.001, now + 0.018);
-    click.connect(cg);
-    cg.connect(audioCtx.destination);
-    click.start(now);
-    click.stop(now + 0.022);
+    osc.start(now);
+    osc.stop(now + 0.025);
   } catch (e) {}
 }
 
@@ -952,9 +944,9 @@ function updateTensionAudio(remMs, isTiebreak) {
   const isFinal10 = remSec <= 10.0;
   const isFinal4 = remSec <= 4.0;
 
-  // 1) دقات الساعة الميكانيكية (تك تك تك) في البداية
+  // 1) دقات الساعة الصافية (بدون هواء)
   const tickInterval = Math.max(200, remSec > 60 ? 900 : (remSec > 40 ? 650 : (remSec > 20 ? 450 : (remSec > 10 ? 330 : 220))));
-  const tickVolume = isFinal10 ? 0.30 : (isAudioWindow ? 0.14 : 0.34);
+  const tickVolume = isFinal10 ? 0.24 : (isAudioWindow ? 0.12 : 0.28);
   if (nowMs >= nextTickTime) {
     playStartClockTick(tickVolume);
     nextTickTime = nowMs + tickInterval;
@@ -971,7 +963,7 @@ function updateTensionAudio(remMs, isTiebreak) {
     nextHeartbeatTime = 0;
   }
 
-  // 3) ملف الصوت المخصص (video_1.mov.MOV) يتكرر بشكل متصل بدون أي فاصل بين النغمتين
+  // 3) ملف الصوت المخصص (video_1.mov.MOV) متصل بدون أي فاصل
   if (isAudioWindow && remSec > 0) {
     const loopVol = isFinal4 ? 0.35 : (isFinal10 ? 0.85 : 1.0);
     startSmoothTensionLoop(loopVol);
@@ -998,7 +990,7 @@ function updateTensionAudio(remMs, isTiebreak) {
   }
 }
 
-// 5. صوت التعادل الدرامي (قعاااااااع)
+// 5. صوت التعادل الجديد (مثل جرس الـ X في America's Got Talent)
 function playTieHornSound() {
   stopAllTensionAudio();
   try {
@@ -1006,57 +998,59 @@ function playTieHornSound() {
     if (!audioCtx) { startSmoothTensionLoop(1.0); return; }
     if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     const now = audioCtx.currentTime;
-    const dur = 2.4;
+    const dur = 1.35;
 
-    const sub = audioCtx.createOscillator();
-    const subGain = audioCtx.createGain();
-    sub.type = 'sawtooth';
-    sub.frequency.setValueAtTime(92, now);
-    sub.frequency.exponentialRampToValueAtTime(48, now + dur);
+    const osc1 = audioCtx.createOscillator();
+    const osc2 = audioCtx.createOscillator();
+    const osc3 = audioCtx.createOscillator();
 
-    const brass1 = audioCtx.createOscillator();
-    const brass2 = audioCtx.createOscillator();
-    brass1.type = 'sawtooth';
-    brass2.type = 'square';
-    brass1.frequency.setValueAtTime(110, now);
-    brass1.frequency.exponentialRampToValueAtTime(78, now + dur);
-    brass2.frequency.setValueAtTime(112.5, now);
-    brass2.frequency.exponentialRampToValueAtTime(76, now + dur);
+    osc1.type = 'sawtooth';
+    osc2.type = 'square';
+    osc3.type = 'sawtooth';
+
+    // ترددات البازر الأحمر الشهير (X) متوازنة مع تنافر بسيط يعطي قوّة وصدمة
+    osc1.frequency.setValueAtTime(110, now);
+    osc2.frequency.setValueAtTime(114, now);
+    osc3.frequency.setValueAtTime(220, now);
+
+    // موجة تشويش خفيفة لإبراز حدة الجرس مثل التلفزيون
+    const shaper = audioCtx.createWaveShaper();
+    const curve = new Float32Array(256);
+    for (let i = 0; i < 256; i++) {
+      const x = (i * 2) / 256 - 1;
+      curve[i] = (3 + 8) * x * 20 * (Math.PI / 180) / (Math.PI + 8 * Math.abs(x));
+    }
+    shaper.curve = curve;
 
     const filter = audioCtx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.Q.setValueAtTime(4.0, now);
-    filter.frequency.setValueAtTime(180, now);
-    filter.frequency.exponentialRampToValueAtTime(2200, now + 0.14);
-    filter.frequency.exponentialRampToValueAtTime(320, now + dur);
+    filter.frequency.setValueAtTime(1400, now);
+    filter.Q.setValueAtTime(2.0, now);
 
     const master = audioCtx.createGain();
     master.gain.setValueAtTime(0.001, now);
-    master.gain.linearRampToValueAtTime(0.88, now + 0.06);
-    master.gain.setValueAtTime(0.76, now + 0.25);
+    master.gain.linearRampToValueAtTime(0.85, now + 0.02);
+    master.gain.setValueAtTime(0.82, now + dur - 0.15);
     master.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
-    const b1Gain = audioCtx.createGain(); b1Gain.gain.setValueAtTime(0.55, now);
-    const b2Gain = audioCtx.createGain(); b2Gain.gain.setValueAtTime(0.28, now);
-    subGain.gain.setValueAtTime(0.75, now);
-
-    sub.connect(subGain); subGain.connect(filter);
-    brass1.connect(b1Gain); b1Gain.connect(filter);
-    brass2.connect(b2Gain); b2Gain.connect(filter);
+    osc1.connect(shaper);
+    osc2.connect(shaper);
+    osc3.connect(shaper);
+    shaper.connect(filter);
     filter.connect(master);
     master.connect(audioCtx.destination);
 
-    sub.start(now); brass1.start(now); brass2.start(now);
-    sub.stop(now + dur + 0.05);
-    brass1.stop(now + dur + 0.05);
-    brass2.stop(now + dur + 0.05);
+    osc1.start(now); osc2.start(now); osc3.start(now);
+    osc1.stop(now + dur + 0.02);
+    osc2.stop(now + dur + 0.02);
+    osc3.stop(now + dur + 0.02);
   } catch (e) {}
 
   setTimeout(() => {
     if (roomData && roomData.status === 'tiebreak') {
       startSmoothTensionLoop(1.0);
     }
-  }, 1900);
+  }, 1300);
 }
 
 // 6. صوت صعقة البرق + ضربة الباس العميقة
