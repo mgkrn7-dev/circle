@@ -589,7 +589,7 @@ let lastRenderedChatCount = 0;
 let activeShockTargetIds = [];
 let delayModalUntil = 0;
 
-// ==================== محرك الصوتيات المطور (تكرار متداخل ناعم بدون أي كت + صوت التموج) ====================
+// ==================== محرك الصوتيات المطور (السرعة الطبيعية + تكرار ناعم بدون أي كت) ====================
 const TENSION_FILE = 'video_1.mov.MOV';
 const fbAudioA = new Audio(TENSION_FILE);
 const fbAudioB = new Audio(TENSION_FILE);
@@ -693,8 +693,8 @@ async function loadTensionBuffer() {
 function scheduleSmoothLoopChunk() {
   if (!tensionLoopRunning || !audioCtx || !tensionBuffer || !tensionMasterGain) return;
   const dur = tensionBuffer.duration;
-  const fadeDur = Math.min(0.42, dur * 0.32); // تداخل ناعم وطويل لإخفاء أي وصلة
-  const stepDur = Math.max(0.25, dur - fadeDur);
+  const fadeDur = Math.min(0.18, dur * 0.12); // تداخل قصير يحافظ على السرعة الطبيعية للمقطع
+  const stepDur = Math.max(0.35, dur - fadeDur);
   const now = audioCtx.currentTime;
 
   while (tensionNextStartTime < now + 0.8) {
@@ -734,13 +734,13 @@ function startFallbackOverlapLoop(targetVol = 1.0) {
     if (!fbLoopRunning) return;
     const player = fbActiveIndex === 0 ? fbAudioA : fbAudioB;
     fbActiveIndex = 1 - fbActiveIndex;
-    player.currentTime = 0.08; // تخطي أي صمت أول المقطع
+    player.currentTime = 0.02; // يحافظ على بداية المقطع الطبيعية
     player.play().catch(() => {});
 
-    // يطلق النسخة الثانية قبل نهاية الأولى بـ 0.52 ثانية عشان يجي متصل 100%
+    // يطلق النسخة الثانية قبل نهاية الأولى بـ 0.18 ثانية فقط للحفاظ على السرعة الطبيعية
     const durMs = (isFinite(player.duration) && player.duration > 0.6)
-      ? Math.max(400, (player.duration - 0.52) * 1000)
-      : 1200;
+      ? Math.max(500, (player.duration - 0.18) * 1000)
+      : 1600;
     fbLoopTimer = setTimeout(triggerNext, durMs);
   };
   triggerNext();
@@ -1021,7 +1021,7 @@ function updateTensionAudio(remMs, isTiebreak) {
     nextHeartbeatTime = 0;
   }
 
-  // 3) ملف الصوت المخصص (video_1.mov.MOV) يتكرر بسلاسة تامة (Crossfade بدون كت) من 40 إلى 0
+  // 3) ملف الصوت المخصص (video_1.mov.MOV) يتكرر بالسرعة الطبيعية بسلاسة تامة من 40 إلى 0
   if (isAudioWindow && remSec > 0) {
     const loopVol = isFinal4 ? 0.35 : (isFinal10 ? 0.85 : 1.0);
     startSmoothTensionLoop(loopVol);
