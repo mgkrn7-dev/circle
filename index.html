@@ -589,15 +589,13 @@ let lastRenderedChatCount = 0;
 let activeShockTargetIds = [];
 let delayModalUntil = 0;
 
-// ==================== محرك الصوتيات المطور (مراقبة الوقت الحقيقي + صوت التعادل "قعاااااااع") ====================
+// ==================== محرك الصوتيات المطور (تكرار متصل بدون أي فاصل بين النغمتين) ====================
 const TENSION_FILE = 'video_1.mov.MOV';
-const fbAudioA = new Audio(TENSION_FILE);
-const fbAudioB = new Audio(TENSION_FILE);
-[fbAudioA, fbAudioB].forEach(a => {
-  a.preload = 'auto';
-  a.volume = 1.0;
-  a.playsInline = true;
-});
+const fbAudio = new Audio(TENSION_FILE);
+fbAudio.preload = 'auto';
+fbAudio.volume = 1.0;
+fbAudio.loop = true;
+fbAudio.playsInline = true;
 
 let audioCtx = null;
 let speechUnlocked = false;
@@ -606,15 +604,8 @@ let tensionBuffer = null;
 let tensionBufferLoading = false;
 let tensionLoopRunning = false;
 let tensionMasterGain = null;
-let tensionSchedulerTimer = null;
-let tensionNextStartTime = 0;
-let activeTensionSources = [];
-
-// متغيرات الخطة الاحتياطية المتداخلة بالوقت الحقيقي (بدون setTimeout)
-let fbLoopTimer = null;
+let tensionLoopSource = null;
 let fbLoopRunning = false;
-let fbCurrentPlayer = null;
-let fbOverlapTriggered = false;
 
 let chargeNodes = null, chargeRunning = false;
 let cachedEnglishVoice = null;
@@ -651,8 +642,8 @@ if ('speechSynthesis' in window) {
   }
 }
 
-// قص الصمت من بداية ونهاية المقطع تلقائياً عشان ما يصير فيه وقفة أبداً
-function trimSilenceFromBuffer(buffer, threshold = 0.015) {
+// قص الصمت من بداية ونهاية المقطع بدقة لإلغاء أي فاصل بين النغمتين
+function trimSilenceFromBuffer(buffer, threshold = 0.01) {
   try {
     const ch0 = buffer.getChannelData(0);
     const len = ch0.length;
@@ -683,7 +674,7 @@ async function loadTensionBuffer() {
     const res = await fetch(TENSION_FILE);
     const arr = await res.arrayBuffer();
     const decoded = await audioCtx.decodeAudioData(arr);
-    tensionBuffer = trimSilenceFromBuffer(decoded, 0.015);
+    tensionBuffer = trimSilenceFromBuffer(decoded, 0.01);
   } catch (e) {
     tensionBuffer = null;
   } finally {
@@ -691,81 +682,34 @@ async function loadTensionBuffer() {
   }
 }
 
-function scheduleSmoothLoopChunk() {
-  if (!tensionLoopRunning || !audioCtx || !tensionBuffer || !tensionMasterGain) return;
-  const dur = tensionBuffer.duration;
-  const fadeDur = Math.min(0.18, dur * 0.12);
-  const stepDur = Math.max(0.35, dur - fadeDur);
-  const now = audioCtx.currentTime;
-
-  while (tensionNextStartTime < now + 0.8) {
-    const startAt = Math.max(now, tensionNextStartTime);
-    const src = audioCtx.createBufferSource();
-    src.buffer = tensionBuffer;
-    src.playbackRate.value = 1.0;
-
-    const env = audioCtx.createGain();
-    env.gain.setValueAtTime(0.0001, startAt);
-    env.gain.linearRampToValueAtTime(1.0, startAt + fadeDur);
-    env.gain.setValueAtTime(1.0, startAt + Math.max(fadeDur, dur - fadeDur));
-    env.gain.linearRampToValueAtTime(0.0001, startAt + dur);
-
-    src.connect(env);
-    env.connect(tensionMasterGain);
-
-    src.start(startAt);
-    src.stop(startAt + dur + 0.02);
-
-    activeTensionSources.push(src);
-    src.onended = () => {
-      activeTensionSources = activeTensionSources.filter(s => s !== src);
-    };
-
-    tensionNextStartTime = startAt + stepDur;
-  }
-}
-
-function startFallbackOverlapLoop(targetVol = 1.0) {
-  fbAudioA.volume = targetVol;
-  fbAudioB.volume = targetVol;
+function startFallbackLoop(targetVol = 1.0) {
+  fbAudio.volume = targetVol;
   if (!fbLoopRunning) {
     fbLoopRunning = true;
-    fbOverlapTriggered = false;
-    fbCurrentPlayer = fbAudioA;
-    fbCurrentPlayer.currentTime = 0.02;
-    fbCurrentPlayer.play().catch(() => {});
+    fbAudio.loop = true;
+    fbAudio.currentTime = 0;
+    fbAudio.play().catch(() => {});
   }
-  // مراقبة الوقت الحقيقي للصوت نفسه بدون setTimeout عشان ما يخرب الإيقاع أبداً
-  if (fbCurrentPlayer && isFinite(fbCurrentPlayer.duration) && fbCurrentPlayer.duration > 0.5) {
-    const timeLeft = fbCurrentPlayer.duration - fbCurrentPlayer.currentTime;
-    if (timeLeft <= 0.16 && !fbOverlapTriggered) {
-      fbOverlapTriggered = true;
-      const nextPlayer = (fbCurrentPlayer === fbAudioA) ? fbAudioB : fbAudioA;
-      nextPlayer.volume = targetVol;
-      nextPlayer.currentTime = 0.02;
-      nextPlayer.play().catch(() => {});
-      fbCurrentPlayer = nextPlayer;
-      setTimeout(() => { fbOverlapTriggered = false; }, 300);
+  // ضمان إعادة التشغيل قبل النهاية بـ 0.06 ثانية لمنع أي فراغ في Safari
+  if (isFinite(fbAudio.duration) && fbAudio.duration > 0.5) {
+    const timeLeft = fbAudio.duration - fbAudio.currentTime;
+    if (timeLeft <= 0.06) {
+      fbAudio.currentTime = 0.02;
     }
   }
 }
 
-function stopFallbackOverlapLoop() {
+function stopFallbackLoop() {
   fbLoopRunning = false;
-  fbOverlapTriggered = false;
-  fbCurrentPlayer = null;
-  if (fbLoopTimer) {
-    clearTimeout(fbLoopTimer);
-    fbLoopTimer = null;
-  }
-  [fbAudioA, fbAudioB].forEach(a => {
-    try { a.pause(); a.currentTime = 0; } catch (e) {}
-  });
+  try {
+    fbAudio.pause();
+    fbAudio.currentTime = 0;
+  } catch (e) {}
 }
 
 function startSmoothTensionLoop(targetVol = 1.0) {
   if (tensionBuffer && audioCtx) {
-    stopFallbackOverlapLoop();
+    stopFallbackLoop();
     if (!tensionLoopRunning) {
       if (!tensionMasterGain) {
         tensionMasterGain = audioCtx.createGain();
@@ -774,29 +718,31 @@ function startSmoothTensionLoop(targetVol = 1.0) {
       tensionMasterGain.gain.cancelScheduledValues(audioCtx.currentTime);
       tensionMasterGain.gain.setValueAtTime(Math.max(0.0001, targetVol), audioCtx.currentTime);
 
+      const src = audioCtx.createBufferSource();
+      src.buffer = tensionBuffer;
+      src.loop = true;
+      src.loopStart = 0;
+      src.loopEnd = tensionBuffer.duration;
+      src.connect(tensionMasterGain);
+      src.start(0);
+
+      tensionLoopSource = src;
       tensionLoopRunning = true;
-      tensionNextStartTime = audioCtx.currentTime;
-      scheduleSmoothLoopChunk();
-      tensionSchedulerTimer = setInterval(scheduleSmoothLoopChunk, 120);
     } else if (tensionMasterGain) {
-      tensionMasterGain.gain.setTargetAtTime(targetVol, audioCtx.currentTime, 0.12);
+      tensionMasterGain.gain.setTargetAtTime(targetVol, audioCtx.currentTime, 0.08);
     }
   } else {
-    startFallbackOverlapLoop(targetVol);
+    startFallbackLoop(targetVol);
   }
 }
 
 function stopSmoothTensionLoop() {
   tensionLoopRunning = false;
-  if (tensionSchedulerTimer) {
-    clearInterval(tensionSchedulerTimer);
-    tensionSchedulerTimer = null;
+  if (tensionLoopSource) {
+    try { tensionLoopSource.stop(); tensionLoopSource.disconnect(); } catch (e) {}
+    tensionLoopSource = null;
   }
-  activeTensionSources.forEach(src => {
-    try { src.stop(); src.disconnect(); } catch (e) {}
-  });
-  activeTensionSources = [];
-  stopFallbackOverlapLoop();
+  stopFallbackLoop();
 }
 
 function unlockAudio() {
@@ -810,12 +756,10 @@ function unlockAudio() {
     }
     loadTensionBuffer();
     if (!tensionAudioUnlocked) {
-      [fbAudioA, fbAudioB].forEach(a => {
-        a.play().then(() => {
-          a.pause();
-          a.currentTime = 0;
-        }).catch(() => {});
-      });
+      fbAudio.play().then(() => {
+        fbAudio.pause();
+        fbAudio.currentTime = 0;
+      }).catch(() => {});
       tensionAudioUnlocked = true;
     }
     if (!speechUnlocked && 'speechSynthesis' in window) {
@@ -1027,7 +971,7 @@ function updateTensionAudio(remMs, isTiebreak) {
     nextHeartbeatTime = 0;
   }
 
-  // 3) ملف الصوت المخصص (video_1.mov.MOV) يتكرر بسلاسة تامة من 40 إلى 0
+  // 3) ملف الصوت المخصص (video_1.mov.MOV) يتكرر بشكل متصل بدون أي فاصل بين النغمتين
   if (isAudioWindow && remSec > 0) {
     const loopVol = isFinal4 ? 0.35 : (isFinal10 ? 0.85 : 1.0);
     startSmoothTensionLoop(loopVol);
@@ -1064,14 +1008,12 @@ function playTieHornSound() {
     const now = audioCtx.currentTime;
     const dur = 2.4;
 
-    // 1) طبقة باس عميقة (الـ "قـع")
     const sub = audioCtx.createOscillator();
     const subGain = audioCtx.createGain();
     sub.type = 'sawtooth';
     sub.frequency.setValueAtTime(92, now);
     sub.frequency.exponentialRampToValueAtTime(48, now + dur);
 
-    // 2) طبقة بوق متوترة (امتداد الـ "ـااااااع")
     const brass1 = audioCtx.createOscillator();
     const brass2 = audioCtx.createOscillator();
     brass1.type = 'sawtooth';
@@ -1081,7 +1023,6 @@ function playTieHornSound() {
     brass2.frequency.setValueAtTime(112.5, now);
     brass2.frequency.exponentialRampToValueAtTime(76, now + dur);
 
-    // فلتر يفتح فجأة مع الصدمة ثم يهدأ بتمدد
     const filter = audioCtx.createBiquadFilter();
     filter.type = 'lowpass';
     filter.Q.setValueAtTime(4.0, now);
@@ -1095,11 +1036,8 @@ function playTieHornSound() {
     master.gain.setValueAtTime(0.76, now + 0.25);
     master.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
-    // خفيف هزة حادة في البداية تعطي إحساس الصدمة
-    const b1Gain = audioCtx.createGain();
-    b1Gain.gain.setValueAtTime(0.55, now);
-    const b2Gain = audioCtx.createGain();
-    b2Gain.gain.setValueAtTime(0.28, now);
+    const b1Gain = audioCtx.createGain(); b1Gain.gain.setValueAtTime(0.55, now);
+    const b2Gain = audioCtx.createGain(); b2Gain.gain.setValueAtTime(0.28, now);
     subGain.gain.setValueAtTime(0.75, now);
 
     sub.connect(subGain); subGain.connect(filter);
@@ -1114,7 +1052,6 @@ function playTieHornSound() {
     brass2.stop(now + dur + 0.05);
   } catch (e) {}
 
-  // بعد ما ينتهي "قعاااااااع" يبدأ تكرار التوتر السلس
   setTimeout(() => {
     if (roomData && roomData.status === 'tiebreak') {
       startSmoothTensionLoop(1.0);
