@@ -599,7 +599,7 @@ shockAudio.preload = 'auto';
 shockAudio.volume = 0.0;
 shockAudio.playsInline = true;
 
-// ملف صوت صعقة البرق (نفس الاسم في GitHub بالضبط - يتم قصه برمجياً إلى ثانية وحدة)
+// ملف صوت صعقة البرق (نفس الاسم في GitHub بالضبط - يتم قصه برمجياً لأقل من ثانية: 680ms)
 const LIGHTNING_FILE = 'lightning_sound.mp3.wav';
 const lightningAudio = new Audio(LIGHTNING_FILE);
 lightningAudio.preload = 'auto';
@@ -721,7 +721,7 @@ function playClockTick(volumeScale = 1.0, sharp = false) {
 
     const bufSize = Math.floor(audioCtx.sampleRate * 0.018);
     const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
-    const data = cData = buf.getChannelData(0);
+    const data = buf.getChannelData(0);
     for (let i = 0; i < bufSize; i++) {
       data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, 3.2);
     }
@@ -805,9 +805,10 @@ function stopAllTensionAudio() {
 
 // توزيع الصوت:
 // 1) أكثر من 40 ثانية: دقات ساعة طبيعية (تيك - توك)
-// 2) من 40 ثانية إلى الصفر (أو التعادل من 20 ثانية): موسيقى video_1.mov.MP4 متواصلة وعالية
+// 2) من 40 ثانية إلى الصفر (أو التعادل من 20 ثانية): موسيقى video_1.mov.MP4 متواصلة
 // 3) آخر 10 ثوانٍ (من 10 إلى 0): دقات ساعة سريعة + دقات قلب تتسارع كل ما قربنا للصفر
-// 4) آخر 4 ثوانٍ: دمج ناعم (Fade In) لصوت التموج shock_sound.mov.mov
+// 4) آخر 4 ثوانٍ: دمج ناعم جداً (Seamless Crossfade) — يبدأ التموج من صمت (0.0) ويرتفع بمنحنى تربيعي
+//    بينما تنخفض موسيقى التوتر تدريجياً في آخر ثانيتين عشان ما تحس إنه فيديو اشتغل فجأة!
 function updateTensionAudio(remMs, isTiebreak) {
   const nowMs = Date.now(), remSec = remMs / 1000;
   if (remMs <= 0) {
@@ -831,12 +832,15 @@ function updateTensionAudio(remMs, isTiebreak) {
 
   nextTickTime = 0;
 
-  // موسيقى الـ 40 ثانية تبقى عالية ومتواصلة (1.0)
-  startSmoothTensionLoop(1.0);
+  // موسيقى الـ 40 ثانية: تنخفض بنعومة في آخر ثانيتين عشان تندمج مع صوت التموج
+  const bgTargetVol = remSec <= 4.0
+    ? Math.max(0.28, 1.0 - (0.72 * ((4.0 - remSec) / 4.0)))
+    : 1.0;
+  startSmoothTensionLoop(bgTargetVol);
 
   // آخر 10 ثوانٍ: ساعة سريعة + دقات قلب متسارعة من 10 إلى 0
   if (remSec <= 10.0) {
-    const urgency = Math.max(0, Math.min(1, (10.0 - remSec) / 10.0)); // 0 عند 10ث -> 1 عند 0ث
+    const urgency = Math.max(0, Math.min(1, (10.0 - remSec) / 10.0));
 
     // تسارع دقات الساعة من 480ms عند 10ث إلى 170ms عند 0ث
     const fastTickGap = Math.round(480 - (urgency * 310));
@@ -856,10 +860,10 @@ function updateTensionAudio(remMs, isTiebreak) {
     nextHeartbeatTime = 0;
   }
 
-  // دمج ناعم (Smooth Fade In) لصوت التموج عند آخر 4 ثوانٍ
+  // دمج ناعم جداً (Seamless Fade In) لصوت التموج عند آخر 4 ثوانٍ — يبدأ من 0.0 بدون أي قفزة صوتية
   if (remSec <= 4.0) {
     const progress = Math.max(0, Math.min(1, (4.0 - remSec) / 4.0));
-    const smoothVol = 0.12 + (0.88 * progress);
+    const smoothVol = progress * progress; // منحنى تربيعي ناعم جداً كأنه جزء من اللعبة
     try {
       shockAudio.volume = Math.max(0, Math.min(1, smoothVol));
       if (!final4sPlayed) {
@@ -945,7 +949,7 @@ function playSynthTieBuzzer() {
   } catch (e) {}
 }
 
-// ==================== صوت صعقة البرق (مقصوص برمجياً إلى ثانية وحدة 1000ms) ====================
+// ==================== صوت صعقة البرق (مقصوص برمجياً لأقل من ثانية: 680ms) ====================
 function playLightningSound() {
   try {
     if (lightningCutTimer) { clearTimeout(lightningCutTimer); lightningCutTimer = null; }
@@ -959,10 +963,10 @@ function playLightningSound() {
       p.catch(() => { playSynthLightningFallback(); });
     }
 
-    // بدء تلاشي ناعم بعد 820ms وإيقاف كامل عند 1000ms (ثانية وحدة بالضبط)
+    // تلاشي ناعم وسريع يبدأ عند 520ms ويوقف تماماً عند 680ms (أقل من ثانية - بس الضربة الحادة)
     lightningCutTimer = setTimeout(() => {
       let step = 0;
-      const totalSteps = 6;
+      const totalSteps = 8;
       lightningFadeInterval = setInterval(() => {
         step++;
         try {
@@ -977,8 +981,8 @@ function playLightningSound() {
             lightningAudio.volume = 1.0;
           } catch (e) {}
         }
-      }, 30);
-    }, 820);
+      }, 20);
+    }, 520);
   } catch (e) {
     playSynthLightningFallback();
   }
