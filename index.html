@@ -599,7 +599,7 @@ shockAudio.preload = 'auto';
 shockAudio.volume = 0.0;
 shockAudio.playsInline = true;
 
-// ملف صوت صعقة البرق (نفس الاسم في GitHub بالضبط - يتم قصه برمجياً لأقل من ثانية: 680ms)
+// ملف صوت صعقة البرق (نفس الاسم في GitHub بالضبط)
 const LIGHTNING_FILE = 'lightning_sound.mp3.wav';
 const lightningAudio = new Audio(LIGHTNING_FILE);
 lightningAudio.preload = 'auto';
@@ -949,7 +949,7 @@ function playSynthTieBuzzer() {
   } catch (e) {}
 }
 
-// ==================== صوت صعقة البرق (مقصوص برمجياً لأقل من ثانية: 680ms) ====================
+// ==================== صوت صعقة البرق (ضربة كاملة بتلاشي طبيعي بدون قطع مفاجئ) ====================
 function playLightningSound() {
   try {
     if (lightningCutTimer) { clearTimeout(lightningCutTimer); lightningCutTimer = null; }
@@ -963,14 +963,16 @@ function playLightningSound() {
       p.catch(() => { playSynthLightningFallback(); });
     }
 
-    // تلاشي ناعم وسريع يبدأ عند 520ms ويوقف تماماً عند 680ms (أقل من ثانية - بس الضربة الحادة)
+    // نترك الضربة الأساسية كاملة (450ms) وبعدها تلاشي تدريجي ناعم لمدة 700ms (المجموع 1.15 ثانية)
     lightningCutTimer = setTimeout(() => {
       let step = 0;
-      const totalSteps = 8;
+      const totalSteps = 20;
       lightningFadeInterval = setInterval(() => {
         step++;
         try {
-          lightningAudio.volume = Math.max(0, 1.0 - (step / totalSteps));
+          // منحنى تلاشي ناعم جداً عشان ما تحس بقطع مفاجئ
+          const ratio = 1 - (step / totalSteps);
+          lightningAudio.volume = Math.max(0, ratio * ratio);
         } catch (e) {}
         if (step >= totalSteps) {
           clearInterval(lightningFadeInterval);
@@ -981,8 +983,8 @@ function playLightningSound() {
             lightningAudio.volume = 1.0;
           } catch (e) {}
         }
-      }, 20);
-    }, 520);
+      }, 35);
+    }, 450);
   } catch (e) {
     playSynthLightningFallback();
   }
