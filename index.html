@@ -599,7 +599,7 @@ shockAudio.preload = 'auto';
 shockAudio.volume = 0.0;
 shockAudio.playsInline = true;
 
-// ملف صوت صعقة البرق الجديد (نفس الاسم في GitHub بالضبط)
+// ملف صوت صعقة البرق (نفس الاسم في GitHub بالضبط - يتم قصه برمجياً إلى ثانية وحدة)
 const LIGHTNING_FILE = 'lightning_sound.mp3.wav';
 const lightningAudio = new Audio(LIGHTNING_FILE);
 lightningAudio.preload = 'auto';
@@ -610,8 +610,12 @@ let audioCtx = null;
 let tensionAudioUnlocked = false;
 let synthTensionInterval = null;
 let nextTickTime = 0;
+let nextFastTickTime = 0;
+let nextHeartbeatTime = 0;
 let tickParity = false;
 let final4sPlayed = false;
+let lightningCutTimer = null;
+let lightningFadeInterval = null;
 let lastProcessedEventId = '';
 let lastStatusSeen = '';
 let hostLock = false;
@@ -706,8 +710,8 @@ function unlockAudio() {
   } catch (e) {}
 }
 
-// صوت دقات ساعة ميكانيكية حقيقية (تيك - توك) في بداية اللعبة
-function playStartClockTick() {
+// صوت دقات ساعة ميكانيكية (تيك - توك)
+function playClockTick(volumeScale = 1.0, sharp = false) {
   try {
     if (!audioCtx) return;
     if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
@@ -717,7 +721,7 @@ function playStartClockTick() {
 
     const bufSize = Math.floor(audioCtx.sampleRate * 0.018);
     const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
-    const data = buf.getChannelData(0);
+    const data = cData = buf.getChannelData(0);
     for (let i = 0; i < bufSize; i++) {
       data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, 3.2);
     }
@@ -726,11 +730,11 @@ function playStartClockTick() {
 
     const filter = audioCtx.createBiquadFilter();
     filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(isTick ? 2400 : 1850, now);
+    filter.frequency.setValueAtTime(isTick ? (sharp ? 2900 : 2400) : (sharp ? 2250 : 1850), now);
     filter.Q.setValueAtTime(3.2, now);
 
     const nGain = audioCtx.createGain();
-    nGain.gain.setValueAtTime(isTick ? 0.28 : 0.22, now);
+    nGain.gain.setValueAtTime((isTick ? 0.30 : 0.24) * volumeScale, now);
     nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
 
     noise.connect(filter);
@@ -741,9 +745,9 @@ function playStartClockTick() {
     const body = audioCtx.createOscillator();
     const bGain = audioCtx.createGain();
     body.type = 'triangle';
-    body.frequency.setValueAtTime(isTick ? 920 : 720, now);
+    body.frequency.setValueAtTime(isTick ? (sharp ? 1100 : 920) : (sharp ? 860 : 720), now);
     body.frequency.exponentialRampToValueAtTime(260, now + 0.024);
-    bGain.gain.setValueAtTime(0.09, now);
+    bGain.gain.setValueAtTime(0.11 * volumeScale, now);
     bGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.026);
     body.connect(bGain);
     bGain.connect(audioCtx.destination);
@@ -752,22 +756,61 @@ function playStartClockTick() {
   } catch (e) {}
 }
 
+// صوت دقات قلب (Lub-Dub) واقعي لآخر 10 ثوانٍ
+function playHeartbeat(intensity = 0.85) {
+  try {
+    if (!audioCtx) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    const now = audioCtx.currentTime;
+
+    // الضربة الأولى (Lub)
+    const osc1 = audioCtx.createOscillator();
+    const g1 = audioCtx.createGain();
+    osc1.type = 'sine';
+    osc1.frequency.setValueAtTime(78, now);
+    osc1.frequency.exponentialRampToValueAtTime(36, now + 0.14);
+    g1.gain.setValueAtTime(0.001, now);
+    g1.gain.linearRampToValueAtTime(0.75 * intensity, now + 0.025);
+    g1.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+    osc1.connect(g1);
+    g1.connect(audioCtx.destination);
+    osc1.start(now);
+    osc1.stop(now + 0.18);
+
+    // الضربة الثانية (Dub)
+    const t2 = now + 0.17;
+    const osc2 = audioCtx.createOscillator();
+    const g2 = audioCtx.createGain();
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(64, t2);
+    osc2.frequency.exponentialRampToValueAtTime(32, t2 + 0.13);
+    g2.gain.setValueAtTime(0.001, t2);
+    g2.gain.linearRampToValueAtTime(0.55 * intensity, t2 + 0.02);
+    g2.gain.exponentialRampToValueAtTime(0.001, t2 + 0.15);
+    osc2.connect(g2);
+    g2.connect(audioCtx.destination);
+    osc2.start(t2);
+    osc2.stop(t2 + 0.17);
+  } catch (e) {}
+}
+
 function stopAllTensionAudio() {
   stopSmoothTensionLoop();
   nextTickTime = 0;
+  nextFastTickTime = 0;
+  nextHeartbeatTime = 0;
   final4sPlayed = false;
   try { shockAudio.pause(); shockAudio.currentTime = 0; shockAudio.volume = 0.0; } catch (e) {}
 }
 
-// توزيع الصوت مع دمج ناعم (Smooth Crossfade):
-// 1) بداية اللعبة (أكثر من 40 ثانية): دقات ساعة (تيك - توك)
-// 2) من 40 ثانية إلى الصفر (أو التعادل من 20 ثانية إلى الصفر): صوت video_1.mov.MP4 شغال عالي (1.0) ومتواصل
-// 3) عند آخر 4 ثوانٍ: يبدأ صوت shock_sound.mov.mov بتدرّج ناعم (Fade In) من 0.1 ويرتفع تدريجياً لين 1.0 عند الصفر
-//    ويندمج مع موسيقى الـ 40 ثانية بدون ما يوقفها أو يحسسك إنه بدأ مقطع جديد
+// توزيع الصوت:
+// 1) أكثر من 40 ثانية: دقات ساعة طبيعية (تيك - توك)
+// 2) من 40 ثانية إلى الصفر (أو التعادل من 20 ثانية): موسيقى video_1.mov.MP4 متواصلة وعالية
+// 3) آخر 10 ثوانٍ (من 10 إلى 0): دقات ساعة سريعة + دقات قلب تتسارع كل ما قربنا للصفر
+// 4) آخر 4 ثوانٍ: دمج ناعم (Fade In) لصوت التموج shock_sound.mov.mov
 function updateTensionAudio(remMs, isTiebreak) {
   const nowMs = Date.now(), remSec = remMs / 1000;
   if (remMs <= 0) {
-    // تبقى الأصوات شغالة لين لحظة ضربة البرق
     return;
   }
 
@@ -775,10 +818,12 @@ function updateTensionAudio(remMs, isTiebreak) {
 
   if (!isAudioWindow) {
     final4sPlayed = false;
+    nextFastTickTime = 0;
+    nextHeartbeatTime = 0;
     stopSmoothTensionLoop();
     try { shockAudio.pause(); shockAudio.currentTime = 0; shockAudio.volume = 0.0; } catch (e) {}
     if (nowMs >= nextTickTime) {
-      playStartClockTick();
+      playClockTick(1.0, false);
       nextTickTime = nowMs + 1000;
     }
     return;
@@ -789,10 +834,32 @@ function updateTensionAudio(remMs, isTiebreak) {
   // موسيقى الـ 40 ثانية تبقى عالية ومتواصلة (1.0)
   startSmoothTensionLoop(1.0);
 
+  // آخر 10 ثوانٍ: ساعة سريعة + دقات قلب متسارعة من 10 إلى 0
+  if (remSec <= 10.0) {
+    const urgency = Math.max(0, Math.min(1, (10.0 - remSec) / 10.0)); // 0 عند 10ث -> 1 عند 0ث
+
+    // تسارع دقات الساعة من 480ms عند 10ث إلى 170ms عند 0ث
+    const fastTickGap = Math.round(480 - (urgency * 310));
+    if (nowMs >= nextFastTickTime) {
+      playClockTick(0.85 + urgency * 0.45, true);
+      nextFastTickTime = nowMs + fastTickGap;
+    }
+
+    // تسارع دقات القلب من 880ms عند 10ث إلى 380ms عند 0ث
+    const hbGap = Math.round(880 - (urgency * 500));
+    if (nowMs >= nextHeartbeatTime) {
+      playHeartbeat(0.70 + urgency * 0.45);
+      nextHeartbeatTime = nowMs + hbGap;
+    }
+  } else {
+    nextFastTickTime = 0;
+    nextHeartbeatTime = 0;
+  }
+
   // دمج ناعم (Smooth Fade In) لصوت التموج عند آخر 4 ثوانٍ
   if (remSec <= 4.0) {
-    const progress = Math.max(0, Math.min(1, (4.0 - remSec) / 4.0)); // من 0 إلى 1
-    const smoothVol = 0.12 + (0.88 * progress); // يبدأ هادي ويرتفع تدريجياً لين 1.0
+    const progress = Math.max(0, Math.min(1, (4.0 - remSec) / 4.0));
+    const smoothVol = 0.12 + (0.88 * progress);
     try {
       shockAudio.volume = Math.max(0, Math.min(1, smoothVol));
       if (!final4sPlayed) {
@@ -878,15 +945,40 @@ function playSynthTieBuzzer() {
   } catch (e) {}
 }
 
-// ==================== صوت صعقة البرق (يشغّل ملف lightning_sound.mp3.wav) ====================
+// ==================== صوت صعقة البرق (مقصوص برمجياً إلى ثانية وحدة 1000ms) ====================
 function playLightningSound() {
   try {
+    if (lightningCutTimer) { clearTimeout(lightningCutTimer); lightningCutTimer = null; }
+    if (lightningFadeInterval) { clearInterval(lightningFadeInterval); lightningFadeInterval = null; }
+
     lightningAudio.currentTime = 0;
     lightningAudio.volume = 1.0;
+
     const p = lightningAudio.play();
     if (p !== undefined) {
       p.catch(() => { playSynthLightningFallback(); });
     }
+
+    // بدء تلاشي ناعم بعد 820ms وإيقاف كامل عند 1000ms (ثانية وحدة بالضبط)
+    lightningCutTimer = setTimeout(() => {
+      let step = 0;
+      const totalSteps = 6;
+      lightningFadeInterval = setInterval(() => {
+        step++;
+        try {
+          lightningAudio.volume = Math.max(0, 1.0 - (step / totalSteps));
+        } catch (e) {}
+        if (step >= totalSteps) {
+          clearInterval(lightningFadeInterval);
+          lightningFadeInterval = null;
+          try {
+            lightningAudio.pause();
+            lightningAudio.currentTime = 0;
+            lightningAudio.volume = 1.0;
+          } catch (e) {}
+        }
+      }, 30);
+    }, 820);
   } catch (e) {
     playSynthLightningFallback();
   }
